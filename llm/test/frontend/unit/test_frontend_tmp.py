@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import signal
@@ -79,6 +80,115 @@ class ManagedFrontendTmpTest(unittest.TestCase):
         released = self.run_cli('release', str(job))
         self.assertEqual(released.returncode, 0, released.stderr)
         self.assertFalse(job.exists())
+
+    def test_success_archives_compact_receipts_then_releases_evidence(self) -> None:
+        receipt_store = self.parent / 'receipts'
+        script = (
+            "from pathlib import Path; import os; p=Path(os.environ['TMPDIR']); "
+            "(p/'nested').mkdir(); "
+            "(p/'matrix_receipt.json').write_text('{\"status\":\"verified\"}'); "
+            "(p/'nested/case_evidence.json').write_text('{\"shape\":\"2x6\"}'); "
+            "(p/'large.stdout').write_bytes(b'x' * 1048576)"
+        )
+        result = self.run_cli(
+            'run', '--kind', 'evidence', '--name', 'native-receipts',
+            '--success-receipt', 'matrix_receipt.json',
+            '--success-receipt', 'nested/case_evidence.json',
+            '--receipt-store', str(receipt_store),
+            '--receipt-bundle', 'dense-2x6-v1',
+            '--', sys.executable, '-c', script,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        lines = result.stdout.splitlines()
+        job = Path(json.loads(lines[0])['job'])
+        bundle = Path(json.loads(lines[-1])['receipt_bundle'])
+        self.assertFalse(job.exists())
+        self.assertEqual(bundle, receipt_store / 'dense-2x6-v1')
+        self.assertFalse((bundle / 'large.stdout').exists())
+        manifest = json.loads((bundle / 'receipt_manifest.json').read_text())
+        self.assertEqual(manifest['schema_version'],
+                         'waferai-frontend-compact-receipt-v1')
+        self.assertEqual([item['path'] for item in manifest['files']],
+                         ['matrix_receipt.json', 'nested/case_evidence.json'])
+        for item in manifest['files']:
+            content = (bundle / item['path']).read_bytes()
+            self.assertEqual(item['bytes'], len(content))
+            self.assertEqual(item['sha256'], hashlib.sha256(content).hexdigest())
+
+    def test_archive_failure_keeps_job_and_rejects_symlink_escape(self) -> None:
+        self.base[-1] = '1'
+        outside = self.parent / 'outside.json'
+        outside.write_text('{"outside":true}')
+        result = self.run_cli(
+            'run', '--kind', 'evidence', '--name', 'bad-receipt',
+            '--success-receipt', 'receipt.json',
+            '--receipt-store', str(self.parent / 'receipts'),
+            '--receipt-bundle', 'bad-v1',
+            '--', sys.executable, '-c',
+            "from pathlib import Path; import os; "
+            f"Path(os.environ['TMPDIR'], 'receipt.json').symlink_to({str(outside)!r})",
+        )
+        self.assertEqual(result.returncode, 2)
+        job = Path(json.loads(result.stdout.splitlines()[0])['job'])
+        self.assertTrue(job.is_dir())
+        self.assertEqual(
+            json.loads((job / '.waferai-frontend-job.json').read_text())['state'],
+            'failed',
+        )
+        self.assertFalse((self.parent / 'receipts' / 'bad-v1').exists())
+        self.assertEqual(self.run_cli('release', str(job)).returncode, 0)
+
+    def test_archive_release_existing_held_job_is_all_or_nothing(self) -> None:
+        evidence = self.run_cli(
+            'run', '--kind', 'evidence', '--name', 'held-native', '--',
+            sys.executable, '-c',
+            "from pathlib import Path; import os; p=Path(os.environ['TMPDIR']); "
+            "(p/'matrix_binding.json').write_text('{\"binding\":1}'); "
+            "(p/'huge.npup').write_bytes(b'x' * 1048576)",
+        )
+        self.assertEqual(evidence.returncode, 0, evidence.stderr)
+        job = Path(json.loads(evidence.stdout.splitlines()[0])['job'])
+        missing = self.run_cli(
+            'archive-release', str(job),
+            '--success-receipt', 'missing.json',
+            '--receipt-store', str(self.parent / 'receipts'),
+            '--receipt-bundle', 'held-v1',
+        )
+        self.assertEqual(missing.returncode, 2)
+        self.assertTrue(job.is_dir())
+        outside_directory = self.parent / 'outside-receipts'
+        outside_directory.mkdir()
+        (outside_directory / 'case.json').write_text('{"outside":true}')
+        (job / 'escape').symlink_to(outside_directory, target_is_directory=True)
+        escaped = self.run_cli(
+            'archive-release', str(job),
+            '--success-receipt', 'escape/case.json',
+            '--receipt-store', str(self.parent / 'receipts'),
+            '--receipt-bundle', 'held-v1',
+        )
+        self.assertEqual(escaped.returncode, 2)
+        self.assertTrue(job.is_dir())
+        inside = self.run_cli(
+            'archive-release', str(job),
+            '--success-receipt', 'matrix_binding.json',
+            '--receipt-store', str(job / 'archive'),
+            '--receipt-bundle', 'held-v1',
+        )
+        self.assertEqual(inside.returncode, 2)
+        self.assertTrue(job.is_dir())
+        archived = self.run_cli(
+            'archive-release', str(job),
+            '--success-receipt', 'matrix_binding.json',
+            '--receipt-store', str(self.parent / 'receipts'),
+            '--receipt-bundle', 'held-v1',
+        )
+        self.assertEqual(archived.returncode, 0, archived.stderr)
+        report = json.loads(archived.stdout)
+        self.assertEqual(report['receipt_bundle'],
+                         str(self.parent / 'receipts' / 'held-v1'))
+        self.assertFalse(job.exists())
+        self.assertFalse((self.parent / 'receipts' / 'held-v1' /
+                          'huge.npup').exists())
 
     def test_new_zero_ttl_job_cannot_delete_older_failure_evidence(self) -> None:
         self.base[-1] = '1'
