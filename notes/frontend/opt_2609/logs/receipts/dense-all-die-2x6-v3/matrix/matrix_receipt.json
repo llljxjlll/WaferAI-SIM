@@ -1,0 +1,13 @@
+{
+  "binding_sha256": "d7777f4ba9a0f1ac65b153c224ec11e862eb98bd54a950257d3602a95cf3ea68",
+  "cases": [
+    "2x6/case_evidence.json"
+  ],
+  "completed_shapes": [
+    "2x6"
+  ],
+  "shapes": [
+    "2x6"
+  ],
+  "status": "verified"
+}

@@ -1,0 +1,18 @@
+{
+  "dram_config_sha256": "ea23201734e0e72170847a7988fc4a45da17c0680a6bc50be8e6efdedbf35e09",
+  "driver_sha256": "b60d5e2a7c6428ab8989893604e5bfc40769295431f4a51b438f0e87746795c3",
+  "profile": "all_dies_scaled",
+  "runner_sha256": "94da22c39939a9f0aa3d473a9908e76afe7a3a31814c2e4be574b3305c4ab2dd",
+  "schema_version": "dense-native-mesh-matrix-binding-v4",
+  "shapes": [
+    "2x6"
+  ],
+  "shard_count": 1,
+  "shard_index": 0,
+  "tool_sha256": {
+    "finalizer": "8c1ce91461c3dc59d2b108ad704ba9740c7755f56aaf5cfd819a9afcac0fe47b",
+    "npusim": "ac1d77e59d63c86ae2956c6a51d01ca4c0ed6f8e22b5337b5bf310853050afe1",
+    "resolver": "58fe3d029a6ef2d22e90a30963cf6bb596f40b86a84b6d50675cdf457a33b822",
+    "simulation": "337f5bc3f195489e8c6ef8830d83ce709a3e79a434401bd545504bf543420afb"
+  }
+}

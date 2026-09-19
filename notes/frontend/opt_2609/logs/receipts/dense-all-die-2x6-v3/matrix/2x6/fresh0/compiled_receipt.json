@@ -1,0 +1,130 @@
+{
+  "active_die_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "children_max_rss_kib": 1348768,
+  "compiled_core_die_ids": [
+    [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ]
+  ],
+  "frontend_core_grid": [
+    2,
+    2
+  ],
+  "frontend_cores_per_die": 4,
+  "frontend_peak_rss_kib": 1348768,
+  "idle_die_ids": [],
+  "intra_die_wire_address_limit_bytes": 65536,
+  "linked_manifest_sha256": [
+    "a59829ffaab42bc648a596973a34fe7ef84fc52f8b896cefb467802fd4443a91",
+    "157e20867c08effe77c304441c5b3f62de234d7e5fd0b0db19960ef4b4a1b780",
+    "963ebf2b816fb0097e8e02f33296d838e6359d502e82ac1b883772e832bd49c9"
+  ],
+  "mesh": "2x6",
+  "native_core_grid": [
+    2,
+    2
+  ],
+  "native_cores_per_die": 4,
+  "phase_wall_seconds": {
+    "native_npusim": 570.343,
+    "production_compile": 494.61
+  },
+  "runtime_status": "verified",
+  "scaled_all_dies": true,
+  "segment_metrics": [
+    {
+      "children_max_rss_kib_so_far": 1348768,
+      "finalizer_wall_seconds": 26.097,
+      "index": 0,
+      "linked_manifest_bytes": 25234093,
+      "linked_serialization_wall_seconds": 1.268,
+      "npup_bytes": 1196544,
+      "program_io_bytes": 270694,
+      "program_io_wall_seconds": 11.448,
+      "python_peak_rss_kib_so_far": 1348768,
+      "resolver_wall_seconds": 17.501
+    },
+    {
+      "children_max_rss_kib_so_far": 1348768,
+      "finalizer_wall_seconds": 26.304,
+      "index": 1,
+      "linked_manifest_bytes": 25404626,
+      "linked_serialization_wall_seconds": 1.267,
+      "npup_bytes": 1201152,
+      "program_io_bytes": 263418,
+      "program_io_wall_seconds": 11.915,
+      "python_peak_rss_kib_so_far": 1348768,
+      "resolver_wall_seconds": 17.667
+    },
+    {
+      "children_max_rss_kib_so_far": 1348768,
+      "finalizer_wall_seconds": 26.421,
+      "index": 2,
+      "linked_manifest_bytes": 25405013,
+      "linked_serialization_wall_seconds": 1.289,
+      "npup_bytes": 1201152,
+      "program_io_bytes": 263982,
+      "program_io_wall_seconds": 12.03,
+      "python_peak_rss_kib_so_far": 1348768,
+      "resolver_wall_seconds": 17.579
+    }
+  ],
+  "sequence_digest": "d188e8e56465f0f32b362ed015cfbe718a0a58e28f91cc5fc260efd3ea60c386",
+  "source_request_sha256": "e1a4d8972231af97f9baea3f7f67ea0399048ae741b15b7137d0fdad99cb2449",
+  "source_tool_binding_sha256": "d5c70d35abad2180192f642d47a23091455ba7b3746f10e1ef52b6a3d914096f",
+  "total_wall_seconds": 1305.197,
+  "wall_seconds": 538.345,
+  "workload_case_id": "workload_case_d52597e04953b831"
+}

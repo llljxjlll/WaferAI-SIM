@@ -1,0 +1,46 @@
+{
+  "archived_at": 1789794730.2986085,
+  "bundle": "dense-all-die-2x6-v3",
+  "files": [
+    {
+      "bytes": 788,
+      "path": "matrix/matrix_binding.json",
+      "sha256": "d7777f4ba9a0f1ac65b153c224ec11e862eb98bd54a950257d3602a95cf3ea68"
+    },
+    {
+      "bytes": 229,
+      "path": "matrix/matrix_receipt.json",
+      "sha256": "142be1d516f1d8d7efbbbb4878f0bf745a34b1bc6afed6f0cf03e501fcdea73c"
+    },
+    {
+      "bytes": 10908,
+      "path": "matrix/2x6/case_evidence.json",
+      "sha256": "22ef479ba02c9d78b29d83aa4e214449031b3767e3e7a66314d4e22d12eb1d41"
+    },
+    {
+      "bytes": 2831,
+      "path": "matrix/2x6/fresh0/compiled_receipt.json",
+      "sha256": "b272d663f4ab0788f3c16b666b41feb7fb7c053938b768de334215f20a7e1551"
+    },
+    {
+      "bytes": 43061,
+      "path": "matrix/2x6/fresh0/source_tool_binding.json",
+      "sha256": "d5c70d35abad2180192f642d47a23091455ba7b3746f10e1ef52b6a3d914096f"
+    },
+    {
+      "bytes": 2831,
+      "path": "matrix/2x6/fresh1/compiled_receipt.json",
+      "sha256": "c3e995c7eb0443234978d9272ba5a198302ef153bb036c43ae5b21931656602d"
+    },
+    {
+      "bytes": 43061,
+      "path": "matrix/2x6/fresh1/source_tool_binding.json",
+      "sha256": "d5c70d35abad2180192f642d47a23091455ba7b3746f10e1ef52b6a3d914096f"
+    }
+  ],
+  "schema_version": "waferai-frontend-compact-receipt-v1",
+  "source_job_created": 1789792009.7508788,
+  "source_job_kind": "evidence",
+  "source_job_name": "job-dense-all-die-2x6-double-fresh-v3-l7d4gt3i",
+  "total_bytes": 103709
+}
