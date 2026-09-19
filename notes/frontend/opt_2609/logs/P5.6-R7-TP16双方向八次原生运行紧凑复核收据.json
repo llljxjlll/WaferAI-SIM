@@ -1,0 +1,707 @@
+{
+  "cases": [
+    {
+      "canonical_stage_artifacts": [
+        {
+          "exact_records": 15840,
+          "linked_manifest_sha256": "e7a2698a2473200f8bdf1f0345769ba31b51d53b2f9491cb6c342c0a11b3c26e",
+          "npup_sha256": "67ca9f5cb83e07c2bc0bf806f80e15f24463ab0be78a0e0a3a67a0d170c0d40e",
+          "program_io_sha256": "2b1660279e00f81b7c3bfb1dbb1052b8f2ac90bfdf7c4febaa235b58eed0c915",
+          "segment": 0
+        },
+        {
+          "exact_records": 15904,
+          "linked_manifest_sha256": "ce794faaf1efc5816fee57df5a46a6f9fc20b52ae4971154be527be72baf2ab4",
+          "npup_sha256": "0363e4a39fe2e1adf4bea57a2e513097c2dda9542c717afa00ba2320978fbac4",
+          "program_io_sha256": "9766de30fcbc20610d64a879fa96a1ad64032da16cb85b088cf82541baa91d62",
+          "segment": 1
+        },
+        {
+          "exact_records": 15904,
+          "linked_manifest_sha256": "8033cdb0de4c84eaaca0f549a148a719b5775accb22a1baa192a46786ceb65a1",
+          "npup_sha256": "9aac61663ca608a7f90294d2575d233f50e1748e355009a45038070850d26a7c",
+          "program_io_sha256": "872d443eece1fb8705d697d54e7a1bd9ff29506781b4f763d8f709d242ac464a",
+          "segment": 2
+        }
+      ],
+      "case_id": "workload_case_4a1f5c833b4b4469",
+      "fresh_roots": [
+        {
+          "compile_wall_seconds": 1797.678,
+          "compiled_receipt_runtime_status": "not_measured",
+          "compiled_receipt_sha256": "36edcf63b935eb0a9e79b515ba3c32ba6b48c5eda7bbe3adfc1e67a6e9d990a9",
+          "evidence_sha256": "3048a76b5f71c3b0b0116e874f908c3acec7a25f8ccdc8e445346d11baba5a03",
+          "executions": [
+            {
+              "execution_receipt_sha256": "133c10b31ba5ccac963b43e97502d6bb3c0429f218271b87b31905672f343153",
+              "hardware_sha256": "8e9e490f7fb0e5f1acfc78c065f92ea9a8faf66d2a3ee619cb56cd4f2bb0ec22",
+              "index": 0,
+              "npusim_exit_code": 0,
+              "npusim_peak_rss_kib": 1375044,
+              "npusim_stdout_bytes": 21056788,
+              "npusim_stdout_sha256": "a3e7fb70cab4b750de1001f9e80cdd52bb20c24881f5a92e14b4b3336426ba8d",
+              "npusim_wall_seconds": 61.066,
+              "reopened_observation_matches_execution_receipt": true,
+              "stage_hashes_match_case_canonical": true
+            },
+            {
+              "execution_receipt_sha256": "54167141461bfd80689a4d1c65c245960b6ac8767d02beae2415590e409cc5a2",
+              "hardware_sha256": "8e9e490f7fb0e5f1acfc78c065f92ea9a8faf66d2a3ee619cb56cd4f2bb0ec22",
+              "index": 1,
+              "npusim_exit_code": 0,
+              "npusim_peak_rss_kib": 1358912,
+              "npusim_stdout_bytes": 21056788,
+              "npusim_stdout_sha256": "f1a23a432902fb0a03ac154459788cb37ca2d00a3bc0972a784ee285881a4118",
+              "npusim_wall_seconds": 55.222,
+              "reopened_observation_matches_execution_receipt": true,
+              "stage_hashes_match_case_canonical": true
+            }
+          ],
+          "fresh_index": 0,
+          "frontend_peak_rss_kib": 2479196,
+          "hardware_preflight_sha256": "8e9e490f7fb0e5f1acfc78c065f92ea9a8faf66d2a3ee619cb56cd4f2bb0ec22",
+          "published_release_matrix": false,
+          "root": "/tmp/m3-tp16-geometry-1x16-v2-fresh0",
+          "source_binding_manifest_sha256": "69cbe20fb52eab9fd48dd3601617cbb26bdc4b8e5a6757c185e4be16e5a280b9",
+          "total_wall_seconds": 2527.231
+        },
+        {
+          "compile_wall_seconds": 1796.423,
+          "compiled_receipt_runtime_status": "not_measured",
+          "compiled_receipt_sha256": "2e8b10bd57175a2dcdf0e5429af7a2b8584896be7565a1b65c70143549970407",
+          "evidence_sha256": "2a26b73b0fa7c067746cc14b0e15b32227aec8c3861c1b70d341764b4499f2cf",
+          "executions": [
+            {
+              "execution_receipt_sha256": "f5c08a8e9663a4583490954946d8d0f33b095838d4213a8ca7827ed79ebf9c2a",
+              "hardware_sha256": "8e9e490f7fb0e5f1acfc78c065f92ea9a8faf66d2a3ee619cb56cd4f2bb0ec22",
+              "index": 0,
+              "npusim_exit_code": 0,
+              "npusim_peak_rss_kib": 1385792,
+              "npusim_stdout_bytes": 21056788,
+              "npusim_stdout_sha256": "f61a5e08b57dc9711877175e8e5f8e429fa6334463feaae434695a4f1c3a604c",
+              "npusim_wall_seconds": 61.567,
+              "reopened_observation_matches_execution_receipt": true,
+              "stage_hashes_match_case_canonical": true
+            },
+            {
+              "execution_receipt_sha256": "9b27aff31c1a19a89032ae24a35aab8bed36c537f2b303bd27f152a2b04c228b",
+              "hardware_sha256": "8e9e490f7fb0e5f1acfc78c065f92ea9a8faf66d2a3ee619cb56cd4f2bb0ec22",
+              "index": 1,
+              "npusim_exit_code": 0,
+              "npusim_peak_rss_kib": 1385892,
+              "npusim_stdout_bytes": 21056788,
+              "npusim_stdout_sha256": "a180912e837a937c601dac52d23e315cd86002bdc1667c79f9167df5dc33f2bc",
+              "npusim_wall_seconds": 55.703,
+              "reopened_observation_matches_execution_receipt": true,
+              "stage_hashes_match_case_canonical": true
+            }
+          ],
+          "fresh_index": 1,
+          "frontend_peak_rss_kib": 2545112,
+          "hardware_preflight_sha256": "8e9e490f7fb0e5f1acfc78c065f92ea9a8faf66d2a3ee619cb56cd4f2bb0ec22",
+          "published_release_matrix": false,
+          "root": "/tmp/m3-tp16-geometry-1x16-v2-fresh1",
+          "source_binding_manifest_sha256": "69cbe20fb52eab9fd48dd3601617cbb26bdc4b8e5a6757c185e4be16e5a280b9",
+          "total_wall_seconds": 2525.907
+        }
+      ],
+      "hardware": {
+        "active_die_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "c2c_port_overrides": [
+          {
+            "dir": "E",
+            "idx": 0,
+            "role": "c2c",
+            "side": "E"
+          },
+          {
+            "dir": "W",
+            "idx": 0,
+            "role": "c2c",
+            "side": "W"
+          }
+        ],
+        "core_stride": 4,
+        "hardware_sha256": "8e9e490f7fb0e5f1acfc78c065f92ea9a8faf66d2a3ee619cb56cd4f2bb0ec22",
+        "hbm_bytes_per_die": 1048576,
+        "hbm_stack_die_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "hbm_total_bytes": 16777216,
+        "home_range_die_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "native_core_grid_per_die": {
+          "x": 2,
+          "y": 2
+        },
+        "native_die_grid": {
+          "x": 16,
+          "y": 1
+        }
+      },
+      "mesh": {
+        "columns": 16,
+        "rows": 1
+      },
+      "model": {
+        "attention_heads": 16,
+        "decode_steps": 2,
+        "head_dim": 2,
+        "hidden": 32,
+        "intermediate": 64,
+        "kv_heads": 16,
+        "layers": 2,
+        "prefill_per_request": 1,
+        "requests": 16
+      },
+      "request_digest": "5fa0c03faa64c0e7e54ddbc6491be3b1539cbf55e9d29cfb487f6605d26a1f05",
+      "runtime": {
+        "all_observations_identical": true,
+        "all_stdout_sha256_distinct": true,
+        "balanced_nonzero_neighbor_traffic_verified": true,
+        "exact_neighbor_link_set_verified": true,
+        "execution_count": 4,
+        "neighbor_link_directions": [
+          "E",
+          "W"
+        ],
+        "physical_die_coverage_verified": true,
+        "reopened_observation": {
+          "d2d_data_packets": [
+            130560,
+            130560
+          ],
+          "kv_bytes": [
+            4096,
+            8192,
+            12288
+          ],
+          "kv_digests": [
+            "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+            "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+            "f3cc103136423a57975750907ebc1d367e2985ac6338976d4d5a439f50323f4a"
+          ],
+          "makespan_cycles": 322335,
+          "nonzero_physical_link_count": 30,
+          "one_shot_drain": [
+            [
+              "3",
+              "1"
+            ]
+          ],
+          "p2p_drained_cores": [
+            0,
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28,
+            32,
+            36,
+            40,
+            44,
+            48,
+            52,
+            56,
+            60
+          ],
+          "physical_die_ids": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "segments": [
+            [
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "0"
+            ],
+            [
+              "2",
+              "1"
+            ]
+          ]
+        },
+        "required_marker_groups_reparsed": [
+          "DENSE_SEQUENCE_SEGMENT",
+          "DENSE_SEQUENCE_KV",
+          "DENSE_SEQUENCE_DRAIN",
+          "SIM_RESULT",
+          "P5 P2P DRAIN",
+          "P5 P2P TIMING DRAIN",
+          "PROGRAM_MEMORY",
+          "D2D_LINK",
+          "D2D_DATA",
+          "DRAIN router_residual",
+          "DRAIN d2d_link_residual",
+          "CREDIT data_balanced/ctrl_balanced"
+        ]
+      },
+      "sequence_digest": "e9eb4e951e5600c49c9947b9403748713bfafd2442ba7ef17cb194f7c1ca2c54",
+      "stage_artifacts_identical_across_four_executions": true
+    },
+    {
+      "canonical_stage_artifacts": [
+        {
+          "exact_records": 15840,
+          "linked_manifest_sha256": "b073a27d1943e21b5a94607a1d4e74b59e9bfd93a9f56a4d8234f449dc087b97",
+          "npup_sha256": "1e84ee9649e8da623277245b6882243ea992898c338a99863776ed9fda45eae6",
+          "program_io_sha256": "32af6be8619a8e54ffddd9d7e3c6c79c3b1c21de3e0054433561cbf126e3b125",
+          "segment": 0
+        },
+        {
+          "exact_records": 15904,
+          "linked_manifest_sha256": "76f2a1d9d8418cdc98cc5e3635d915f6dabfde90e019b50faaa7c5574295e4d5",
+          "npup_sha256": "e5fa190329690710db7b6e076f874856b26d37d1f064cf62ad919f87270e3b7c",
+          "program_io_sha256": "2b67824dfc5059a30738ff037f21a0732bd1754697852121fbd649b693f9609c",
+          "segment": 1
+        },
+        {
+          "exact_records": 15904,
+          "linked_manifest_sha256": "7f224c16ae189d0be3244f2f74a25c826f5d7659c17c5624e9f2acae52d545db",
+          "npup_sha256": "bb2f82ba4babf608714a9bf387913f95e2213a253070746b82780f3487c19a08",
+          "program_io_sha256": "f70d46b0020a4316bdfe6baf27906746adf10c25b7898b93cd56d0c7ce32f222",
+          "segment": 2
+        }
+      ],
+      "case_id": "workload_case_3a3f282ff152428a",
+      "fresh_roots": [
+        {
+          "compile_wall_seconds": 1767.705,
+          "compiled_receipt_runtime_status": "not_measured",
+          "compiled_receipt_sha256": "dbee301a0d152090fa05bef8bfd0266adcc442273ad5bcee39e130b03a3a56f1",
+          "evidence_sha256": "d6ea6eb64a93c9b449cc55f13edaf754f3793a90c605eb9491953571a000be96",
+          "executions": [
+            {
+              "execution_receipt_sha256": "026940f7b717ab910b6118568c315d32e2990fb6540312b7c0d89c68c5104831",
+              "hardware_sha256": "53eb9cbec49fcd6e531212807afbcb1fd72a88dfb2bea71227cc5da0d27917fd",
+              "index": 0,
+              "npusim_exit_code": 0,
+              "npusim_peak_rss_kib": 1382584,
+              "npusim_stdout_bytes": 21056852,
+              "npusim_stdout_sha256": "8538043570999bdf61dc35f59f8168a9f30473b12a3e5c2f632a3052c979c15e",
+              "npusim_wall_seconds": 56.413,
+              "reopened_observation_matches_execution_receipt": true,
+              "stage_hashes_match_case_canonical": true
+            },
+            {
+              "execution_receipt_sha256": "0bf7df94912b7bbb18c7c6fdeb21188dc644e0306b012dad672624aea09a0a2b",
+              "hardware_sha256": "53eb9cbec49fcd6e531212807afbcb1fd72a88dfb2bea71227cc5da0d27917fd",
+              "index": 1,
+              "npusim_exit_code": 0,
+              "npusim_peak_rss_kib": 1385820,
+              "npusim_stdout_bytes": 21056852,
+              "npusim_stdout_sha256": "32d0825274fe602f4ee8a93ac881d50fb9f71bcc69d1810fc0cd58e38a2bcceb",
+              "npusim_wall_seconds": 53.912,
+              "reopened_observation_matches_execution_receipt": true,
+              "stage_hashes_match_case_canonical": true
+            }
+          ],
+          "fresh_index": 0,
+          "frontend_peak_rss_kib": 2479160,
+          "hardware_preflight_sha256": "53eb9cbec49fcd6e531212807afbcb1fd72a88dfb2bea71227cc5da0d27917fd",
+          "published_release_matrix": false,
+          "root": "/tmp/m3-tp16-geometry-16x1-v2-fresh0",
+          "source_binding_manifest_sha256": "69cbe20fb52eab9fd48dd3601617cbb26bdc4b8e5a6757c185e4be16e5a280b9",
+          "total_wall_seconds": 2448.576
+        },
+        {
+          "compile_wall_seconds": 1765.317,
+          "compiled_receipt_runtime_status": "not_measured",
+          "compiled_receipt_sha256": "b9ff7f941f626501bafda31f944540a4b2119d326d3486e02b597f548a0604cd",
+          "evidence_sha256": "149b08147c83d54bf2e0a39cc7af5d64b6cbc0cea450c0f26eea62e502e30c80",
+          "executions": [
+            {
+              "execution_receipt_sha256": "4cc2cac9258067bdd23b4ec50f7f284c2761ace8248dbd6d65aedc66245cc758",
+              "hardware_sha256": "53eb9cbec49fcd6e531212807afbcb1fd72a88dfb2bea71227cc5da0d27917fd",
+              "index": 0,
+              "npusim_exit_code": 0,
+              "npusim_peak_rss_kib": 1369328,
+              "npusim_stdout_bytes": 21056852,
+              "npusim_stdout_sha256": "423e15a043c6f09e5646e4d1aa4c392aba403758bd112e1c842ff55770c69d72",
+              "npusim_wall_seconds": 56.42,
+              "reopened_observation_matches_execution_receipt": true,
+              "stage_hashes_match_case_canonical": true
+            },
+            {
+              "execution_receipt_sha256": "8252470a596cff3e10260220949f59b7e2f9ee1e75302ae15ece00e5bf49588e",
+              "hardware_sha256": "53eb9cbec49fcd6e531212807afbcb1fd72a88dfb2bea71227cc5da0d27917fd",
+              "index": 1,
+              "npusim_exit_code": 0,
+              "npusim_peak_rss_kib": 1378868,
+              "npusim_stdout_bytes": 21056852,
+              "npusim_stdout_sha256": "2a51668320b9f238869df993306008b26d896fcd5ef5f870c7cfd29e5189d791",
+              "npusim_wall_seconds": 54.156,
+              "reopened_observation_matches_execution_receipt": true,
+              "stage_hashes_match_case_canonical": true
+            }
+          ],
+          "fresh_index": 1,
+          "frontend_peak_rss_kib": 2479328,
+          "hardware_preflight_sha256": "53eb9cbec49fcd6e531212807afbcb1fd72a88dfb2bea71227cc5da0d27917fd",
+          "published_release_matrix": false,
+          "root": "/tmp/m3-tp16-geometry-16x1-v2-fresh1",
+          "source_binding_manifest_sha256": "69cbe20fb52eab9fd48dd3601617cbb26bdc4b8e5a6757c185e4be16e5a280b9",
+          "total_wall_seconds": 2447.84
+        }
+      ],
+      "hardware": {
+        "active_die_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "c2c_port_overrides": [
+          {
+            "dir": "N",
+            "idx": 0,
+            "role": "c2c",
+            "side": "N"
+          },
+          {
+            "dir": "S",
+            "idx": 0,
+            "role": "c2c",
+            "side": "S"
+          }
+        ],
+        "core_stride": 4,
+        "hardware_sha256": "53eb9cbec49fcd6e531212807afbcb1fd72a88dfb2bea71227cc5da0d27917fd",
+        "hbm_bytes_per_die": 1048576,
+        "hbm_stack_die_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "hbm_total_bytes": 16777216,
+        "home_range_die_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "native_core_grid_per_die": {
+          "x": 2,
+          "y": 2
+        },
+        "native_die_grid": {
+          "x": 1,
+          "y": 16
+        }
+      },
+      "mesh": {
+        "columns": 1,
+        "rows": 16
+      },
+      "model": {
+        "attention_heads": 16,
+        "decode_steps": 2,
+        "head_dim": 2,
+        "hidden": 32,
+        "intermediate": 64,
+        "kv_heads": 16,
+        "layers": 2,
+        "prefill_per_request": 1,
+        "requests": 16
+      },
+      "request_digest": "5fb90cfe25605744af816e21fdbabca444b7202adf03c196da2cf9d1112df155",
+      "runtime": {
+        "all_observations_identical": true,
+        "all_stdout_sha256_distinct": true,
+        "balanced_nonzero_neighbor_traffic_verified": true,
+        "exact_neighbor_link_set_verified": true,
+        "execution_count": 4,
+        "neighbor_link_directions": [
+          "N",
+          "S"
+        ],
+        "physical_die_coverage_verified": true,
+        "reopened_observation": {
+          "d2d_data_packets": [
+            130560,
+            130560
+          ],
+          "kv_bytes": [
+            4096,
+            8192,
+            12288
+          ],
+          "kv_digests": [
+            "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+            "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+            "f3cc103136423a57975750907ebc1d367e2985ac6338976d4d5a439f50323f4a"
+          ],
+          "makespan_cycles": 322350,
+          "nonzero_physical_link_count": 30,
+          "one_shot_drain": [
+            [
+              "3",
+              "1"
+            ]
+          ],
+          "p2p_drained_cores": [
+            0,
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28,
+            32,
+            36,
+            40,
+            44,
+            48,
+            52,
+            56,
+            60
+          ],
+          "physical_die_ids": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "segments": [
+            [
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "0"
+            ],
+            [
+              "2",
+              "1"
+            ]
+          ]
+        },
+        "required_marker_groups_reparsed": [
+          "DENSE_SEQUENCE_SEGMENT",
+          "DENSE_SEQUENCE_KV",
+          "DENSE_SEQUENCE_DRAIN",
+          "SIM_RESULT",
+          "P5 P2P DRAIN",
+          "P5 P2P TIMING DRAIN",
+          "PROGRAM_MEMORY",
+          "D2D_LINK",
+          "D2D_DATA",
+          "DRAIN router_residual",
+          "DRAIN d2d_link_residual",
+          "CREDIT data_balanced/ctrl_balanced"
+        ]
+      },
+      "sequence_digest": "7750a7b76c84600c6e34d719a615272bff831951f6b006e04d46ad5338ac4381",
+      "stage_artifacts_identical_across_four_executions": true
+    }
+  ],
+  "completion_basis": [
+    "four evidence.json files agree with their compiled receipts and embedded execution receipts",
+    "eight execution.json files report exit-0 finalizer, resolver, and NpuSim stages",
+    "the frozen observer reparsed each original stdout and re-established sequence, KV, drain, physical-Die, link, packet, and residual closure",
+    "all bound source, tool, DRAM resource, hardware, linked, NPUP, and ProgramIO hashes were recomputed from original files"
+  ],
+  "existing_reopen_input": {
+    "path": "/tmp/m3-tp16-geometry-16x1-v2-four-execution-reopen.json",
+    "scope": "16x1 four native executions",
+    "semantic_execution_rows_revalidated": 4,
+    "sha256": "d97cfa4c5c6dbad8b947936497ffb46cc8e3299abdd56eb2f909825880fbac21",
+    "source_tool_stage_and_observation_fields_match": true
+  },
+  "generated_at_utc": "2026-09-19",
+  "limitations": [
+    "This receipt verifies only the two exact TP16 single-axis shapes 1x16 and 16x1.",
+    "The workload is the reduced two-layer Dense resident-HBM inference canary: hidden=32, intermediate=64, heads=16, head_dim=2, requests=16, prefill_per_request=1, decode_steps=2.",
+    "It does not verify Dense training, MoE inference, MoE training, offload execution, other tensor-parallel degrees, other mesh shapes, or arbitrary-size meshes.",
+    "The original frozen runner marked compiled_receipt.runtime_status as not_measured even though evidence.json and both execution receipts were written after successful native runs; completion here is re-derived from those original receipts, raw stdout, and recomputed hashes without editing the frozen outputs.",
+    "published_release_matrix is false in every original evidence file; this is an experimental extension point for M3, not proof that the M3 release matrix or M1/M2/M3 as a whole is complete.",
+    "Timing values apply only to the frozen source, tools, behavioral hardware configuration, and reduced model bound by this receipt."
+  ],
+  "schema_version": "tp16-dense-resident-inference-eight-execution-compact-reopen-v1",
+  "scope": {
+    "finalize_resolve_npusim_executions_per_fresh_root": 2,
+    "fresh_root_count": 4,
+    "independent_frontend_compilation_count": 4,
+    "memory_mode": "resident HBM",
+    "native_execution_count": 8,
+    "sequence": "Prefill -> Decode -> Decode",
+    "supported_points_verified_here": [
+      {
+        "columns": 16,
+        "rows": 1
+      },
+      {
+        "columns": 1,
+        "rows": 16
+      }
+    ],
+    "tensor_parallel_degree": 16,
+    "workload_family": "Dense inference"
+  },
+  "source_binding": {
+    "all_entries_match": true,
+    "binding_entry_hash_checks": 1160,
+    "declared_source_set_sha256": "4f6bc765cc8c5f1534ff0d51038ffb3b72cdca17b695eed2c7779156357bf8f9",
+    "git_commit": "eba0bbaf0eba0122a3beedfb5e40ddb141e3671e",
+    "manifest_count": 4,
+    "manifest_sha256": "69cbe20fb52eab9fd48dd3601617cbb26bdc4b8e5a6757c185e4be16e5a280b9",
+    "source_root": "/tmp/m3-tp16-geometry-freeze",
+    "tracked_worktree_clean_at_reopen": true,
+    "unique_file_count": 290
+  },
+  "status": "verified",
+  "tool_binding": {
+    "finalizer": {
+      "path": "/tmp/m3-tp16-geometry-tool-freeze-v2/tools/npusim_program_finalizer",
+      "sha256": "76a7e61d8b7fd4f49d225d5927d224b6198de9ddf9f1ba397dbe51d314dd25d8"
+    },
+    "npusim": {
+      "path": "/tmp/m3-tp16-geometry-tool-freeze-v2/tools/npusim",
+      "sha256": "7e2868e45cf4af4971c33a681d7db465c84c0547fe623e3df1b2368e2434cfa6"
+    },
+    "resolver": {
+      "path": "/tmp/m3-tp16-geometry-tool-freeze-v2/tools/npusim_program_io_selftest",
+      "sha256": "00eb9416ebcbc65bda2561308b27e22c283bcb8d676200d3e16603465e43c1ad"
+    },
+    "simulation": {
+      "path": "/tmp/m3-tp16-geometry-freeze/llm/test/program/p5_behavioral_simulation.json",
+      "sha256": "337f5bc3f195489e8c6ef8830d83ce709a3e79a434401bd545504bf543420afb"
+    }
+  },
+  "verification_counts": {
+    "compiled_hardware_and_linked_hash_checks": 20,
+    "dram_resource_hash_checks": 20,
+    "evidence_json_execution_embedding_checks": 4,
+    "execution_hardware_linked_npup_program_io_hash_checks": 80,
+    "existing_reopen_execution_rows_revalidated": 4,
+    "raw_stdout_observer_replays": 8,
+    "source_binding_entry_hash_checks": 1160,
+    "tool_file_hash_checks": 4
+  },
+  "verification_method": {
+    "checks_are_fail_closed": true,
+    "large_artifacts_copied": false,
+    "mode": "read_only_reopen_of_original_outputs",
+    "observer": "/tmp/m3-tp16-geometry-freeze/llm/test/frontend/integration/run_extended_dense_sequence_runtime_canary.py:observe_runtime",
+    "observer_source_commit": "eba0bbaf0eba0122a3beedfb5e40ddb141e3671e",
+    "original_tmp_files_modified_or_deleted": false
+  }
+}
