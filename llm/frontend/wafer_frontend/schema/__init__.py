@@ -1493,3 +1493,11 @@ __all__ += [
     name for name in _e2e_workload_graph_all
     if name not in __all__
 ]
+
+from .embedding_row_staging import *
+from .embedding_row_staging import __all__ as _embedding_row_staging_all
+
+__all__ += [
+    name for name in _embedding_row_staging_all
+    if name not in __all__
+]
