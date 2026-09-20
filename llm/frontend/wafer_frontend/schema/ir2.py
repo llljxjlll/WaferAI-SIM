@@ -69,10 +69,10 @@ if TYPE_CHECKING:
     from .dense_dp_sync_tasks import DenseDP2ProjectedTasks
 
 
-INTRA_DIE_DAG_SCHEMA_VERSION = "wafer_frontend.intra_die_dag/v1alpha15"
+INTRA_DIE_DAG_SCHEMA_VERSION = "wafer_frontend.intra_die_dag/v1alpha16"
 INTRA_DIE_SCHEDULE_SCHEMA_VERSION = "wafer_frontend.intra_die_schedule/v1alpha14"
 INTRA_DIE_SCHEDULE_SET_SCHEMA_VERSION = "wafer_frontend.intra_die_schedule_set/v1alpha9"
-IR2_PROJECTION_RESULT_SCHEMA_VERSION = "wafer_frontend.ir2_projection_result/v1alpha14"
+IR2_PROJECTION_RESULT_SCHEMA_VERSION = "wafer_frontend.ir2_projection_result/v1alpha15"
 SEMANTIC_FLOW_ID_SCHEMA_VERSION = "wafer_frontend.semantic_flow_identity/v1"
 STATE_STAGING_VALUE_SCHEMA_VERSION = "wafer_frontend.state_staging_value/v1alpha1"
 STATE_TRANSFER_IR2_ID_SCHEMA_VERSION = (
@@ -106,6 +106,7 @@ class OriginKind(str, Enum):
     STANDALONE_COLLECTIVE = "standalone_collective"
     STATE_IO = "state_io"
     STATE_TRANSFER = "state_transfer"
+    INTERMEDIATE_TRANSFER = "intermediate_transfer"
 
 
 @dataclass(frozen=True, slots=True)
@@ -225,6 +226,60 @@ class StateTransferOrigin:
             )
 
 
+@dataclass(frozen=True, slots=True)
+class IntermediateTransferOrigin:
+    """Provenance for a produced IR-1 value crossing dies."""
+
+    kind: OriginKind
+    transfer_ref: str
+    value_ref: str
+    producer_node_ref: str
+    consumer_node_ref: str
+    pair_route_ref: str
+    source_rank: int
+    destination_rank: int
+    signed_plan_ref: str
+    signed_flow_ref: str
+    signed_send_action_ref: str
+    signed_recv_action_ref: str
+    signed_wait_action_ref: str
+
+    def validate(self, path: str) -> None:
+        if self.kind is not OriginKind.INTERMEDIATE_TRANSFER:
+            raise SchemaError(
+                "must be intermediate_transfer", path=f"{path}.kind"
+            )
+        for field_name in (
+            "transfer_ref", "value_ref", "producer_node_ref",
+            "consumer_node_ref", "pair_route_ref", "signed_plan_ref",
+            "signed_flow_ref", "signed_send_action_ref",
+            "signed_recv_action_ref", "signed_wait_action_ref",
+        ):
+            validate_nonempty(getattr(self, field_name), f"{path}.{field_name}")
+        validate_uint64(self.source_rank, f"{path}.source_rank")
+        validate_uint64(self.destination_rank, f"{path}.destination_rank")
+        if self.source_rank == self.destination_rank:
+            raise SchemaError("transfer ranks must differ", path=path)
+        expected_ref = canonical_intermediate_transfer_id(
+            value_ref=self.value_ref,
+            producer_node_ref=self.producer_node_ref,
+            consumer_node_ref=self.consumer_node_ref,
+            pair_route_ref=self.pair_route_ref,
+            source_rank=self.source_rank,
+            destination_rank=self.destination_rank,
+            signed_plan_ref=self.signed_plan_ref,
+            signed_flow_ref=self.signed_flow_ref,
+            signed_send_action_ref=self.signed_send_action_ref,
+            signed_recv_action_ref=self.signed_recv_action_ref,
+            signed_wait_action_ref=self.signed_wait_action_ref,
+        )
+        if self.transfer_ref != expected_ref:
+            raise SchemaError(
+                "intermediate transfer identity is not canonical",
+                path=f"{path}.transfer_ref",
+            )
+
+
 NodeOrigin = (
     FusedNodeOrigin
     | SwizzleNodeOrigin
@@ -232,6 +287,7 @@ NodeOrigin = (
     | StandaloneNodeOrigin
     | StateIoOrigin
     | StateTransferOrigin
+    | IntermediateTransferOrigin
 )
 
 
@@ -388,6 +444,67 @@ class RegionLowering(str, Enum):
     STRICT_ACTIONS = "strict_actions"
     STRICT_STATE_IO = "strict_state_io"
     STRICT_STATE_TRANSFER = "strict_state_transfer"
+    STRICT_INTERMEDIATE_TRANSFER = "strict_intermediate_transfer"
+
+
+def canonical_intermediate_transfer_id(
+    *, value_ref: str, producer_node_ref: str, consumer_node_ref: str,
+    pair_route_ref: str, source_rank: int, destination_rank: int,
+    signed_plan_ref: str, signed_flow_ref: str,
+    signed_send_action_ref: str, signed_recv_action_ref: str,
+    signed_wait_action_ref: str,
+) -> str:
+    """Name a signed, source-to-consumer intermediate value transfer."""
+
+    return stable_artifact_id(
+        "intermediate_transfer",
+        {
+            "value_ref": value_ref,
+            "producer_node_ref": producer_node_ref,
+            "consumer_node_ref": consumer_node_ref,
+            "pair_route_ref": pair_route_ref,
+            "source_rank": source_rank,
+            "destination_rank": destination_rank,
+            "signed_plan_ref": signed_plan_ref,
+            "signed_flow_ref": signed_flow_ref,
+            "signed_send_action_ref": signed_send_action_ref,
+            "signed_recv_action_ref": signed_recv_action_ref,
+            "signed_wait_action_ref": signed_wait_action_ref,
+        },
+        schema_version=IR2_PROJECTION_RESULT_SCHEMA_VERSION,
+    )
+
+
+def canonical_intermediate_transfer_task_id(
+    transfer_ref: str, kind: SemanticTaskKind, die_id: int,
+) -> str:
+    validate_nonempty(transfer_ref, "transfer_ref")
+    validate_uint64(die_id, "die_id")
+    if kind not in (
+        SemanticTaskKind.SEND, SemanticTaskKind.RECV,
+        SemanticTaskKind.WAIT, SemanticTaskKind.TRANSIT,
+    ):
+        raise SchemaError(
+            "intermediate transfer requires SEND/RECV/WAIT/TRANSIT",
+            path="kind",
+        )
+    return f"task.intermediate_transfer.{transfer_ref}.{kind.value}.die.{die_id}"
+
+
+def canonical_intermediate_transfer_region_id(
+    transfer_ref: str, die_id: int,
+) -> str:
+    validate_nonempty(transfer_ref, "transfer_ref")
+    validate_uint64(die_id, "die_id")
+    return f"region.intermediate_transfer.{transfer_ref}.die.{die_id}"
+
+
+def canonical_intermediate_transfer_completion_event(
+    transfer_ref: str, kind: SemanticTaskKind, die_id: int,
+) -> str:
+    return "event." + canonical_intermediate_transfer_task_id(
+        transfer_ref, kind, die_id
+    )
 
 
 def canonical_state_task_id(
@@ -1032,7 +1149,7 @@ class SemanticTask:
                     "DmaContract is valid only for DMA_IN/DMA_OUT",
                     path=f"{path}.dma",
                 )
-        if isinstance(self.origin_ref, StateTransferOrigin):
+        if isinstance(self.origin_ref, (StateTransferOrigin, IntermediateTransferOrigin)):
             if self.kind not in (
                 SemanticTaskKind.SEND,
                 SemanticTaskKind.RECV,
@@ -1040,7 +1157,7 @@ class SemanticTask:
                 SemanticTaskKind.TRANSIT,
             ):
                 raise SchemaError(
-                    "StateTransferOrigin requires SEND/RECV/WAIT/TRANSIT",
+                    "transfer origin requires SEND/RECV/WAIT/TRANSIT",
                     path=f"{path}.kind",
                 )
             if (
@@ -1077,7 +1194,7 @@ class SemanticTask:
                 )
             ):
                 raise SchemaError(
-                    "state transfer WAIT cannot carry flow endpoints",
+                    "transfer WAIT cannot carry flow endpoints",
                     path=path,
                 )
         for field_name in ("region_id", "member_id", "flow_id"):
@@ -1238,6 +1355,7 @@ class IntraDieRegion:
     lowering: RegionLowering
     task_ids: tuple[str, ...]
     state_transfer_ref: str | None = None
+    intermediate_transfer_ref: str | None = None
 
     def validate(self, path: str) -> None:
         validate_nonempty(self.id, f"{path}.id")
@@ -1245,6 +1363,7 @@ class IntraDieRegion:
             "fusion_plan_id",
             "standalone_collective_plan_id",
             "state_transfer_ref",
+            "intermediate_transfer_ref",
         ):
             value = getattr(self, field_name)
             if value is not None:
@@ -1256,6 +1375,7 @@ class IntraDieRegion:
                 self.fusion_plan_id is None
                 or self.standalone_collective_plan_id is not None
                 or self.state_transfer_ref is not None
+                or self.intermediate_transfer_ref is not None
             ):
                 raise SchemaError("ISA region requires only fusion_plan_id", path=path)
         elif self.lowering is RegionLowering.STRICT_ACTIONS:
@@ -1263,6 +1383,7 @@ class IntraDieRegion:
                 self.standalone_collective_plan_id is None
                 or self.fusion_plan_id is not None
                 or self.state_transfer_ref is not None
+                or self.intermediate_transfer_ref is not None
             ):
                 raise SchemaError("strict-actions region requires only standalone plan", path=path)
         elif self.lowering is RegionLowering.STRICT_STATE_IO:
@@ -1270,6 +1391,7 @@ class IntraDieRegion:
                 self.fusion_plan_id is not None
                 or self.standalone_collective_plan_id is not None
                 or self.state_transfer_ref is not None
+                or self.intermediate_transfer_ref is not None
             ):
                 raise SchemaError("strict-state-io region cannot reference a plan", path=path)
         elif self.lowering is RegionLowering.STRICT_STATE_TRANSFER:
@@ -1277,15 +1399,28 @@ class IntraDieRegion:
                 self.state_transfer_ref is None
                 or self.fusion_plan_id is not None
                 or self.standalone_collective_plan_id is not None
+                or self.intermediate_transfer_ref is not None
             ):
                 raise SchemaError(
                     "strict-state-transfer region requires only state_transfer_ref",
+                    path=path,
+                )
+        elif self.lowering is RegionLowering.STRICT_INTERMEDIATE_TRANSFER:
+            if (
+                self.intermediate_transfer_ref is None
+                or self.state_transfer_ref is not None
+                or self.fusion_plan_id is not None
+                or self.standalone_collective_plan_id is not None
+            ):
+                raise SchemaError(
+                    "strict-intermediate-transfer region requires only intermediate_transfer_ref",
                     path=path,
                 )
         elif (
             self.fusion_plan_id is not None
             or self.standalone_collective_plan_id is not None
             or self.state_transfer_ref is not None
+            or self.intermediate_transfer_ref is not None
         ):
             raise SchemaError("coarse region cannot reference a collective plan", path=path)
 
@@ -2157,6 +2292,20 @@ class IntraDieDAG:
                         "state transfer task/region identity is not canonical",
                         path=f"{path}.tasks[{index}]",
                     )
+            if isinstance(origin, IntermediateTransferOrigin):
+                if (
+                    task.id != canonical_intermediate_transfer_task_id(
+                        origin.transfer_ref, task.kind, self.die_id
+                    )
+                    or task.region_id
+                    != canonical_intermediate_transfer_region_id(
+                        origin.transfer_ref, self.die_id
+                    )
+                ):
+                    raise SchemaError(
+                        "intermediate transfer task/region identity is not canonical",
+                        path=f"{path}.tasks[{index}]",
+                    )
         actual_state_transfer_ids = {
             task.origin_ref.state_transfer_ref
             for task in self.tasks
@@ -2709,6 +2858,37 @@ class IntraDieDAG:
                 ):
                     raise SchemaError(
                         "strict-state-transfer identity/partition is not canonical",
+                        path=f"{path}.regions[{index}]",
+                    )
+            if region.lowering is RegionLowering.STRICT_INTERMEDIATE_TRANSFER:
+                transfer_ref = region.intermediate_transfer_ref
+                assert transfer_ref is not None
+                origins = tuple(task.origin_ref for task in expected_tasks)
+                if (
+                    any(
+                        not isinstance(origin, IntermediateTransferOrigin)
+                        or origin.transfer_ref != transfer_ref
+                        for origin in origins
+                    )
+                    or tuple(task.kind for task in expected_tasks) not in (
+                        (SemanticTaskKind.SEND,),
+                        (SemanticTaskKind.RECV, SemanticTaskKind.WAIT),
+                        (SemanticTaskKind.TRANSIT,),
+                    )
+                    or region.id
+                    != canonical_intermediate_transfer_region_id(
+                        transfer_ref, self.die_id
+                    )
+                    or region.task_ids
+                    != tuple(
+                        canonical_intermediate_transfer_task_id(
+                            transfer_ref, task.kind, self.die_id
+                        )
+                        for task in expected_tasks
+                    )
+                ):
+                    raise SchemaError(
+                        "strict intermediate transfer partition is not canonical",
                         path=f"{path}.regions[{index}]",
                     )
             if region.lowering is RegionLowering.JSON_COARSE and any(
@@ -3425,9 +3605,21 @@ class IntraDieDAG:
                 value_id,
                 whole_unit=whole_unit,
             )
+            if not completions and value_id is not None:
+                completions = tuple(
+                    task for task in self.tasks
+                    if task.kind is SemanticTaskKind.WAIT
+                    and isinstance(
+                        task.origin_ref, IntermediateTransferOrigin
+                    )
+                    and task.origin_ref.value_ref == value_id
+                    and task.origin_ref.producer_node_ref == edge.source_node
+                    and task.origin_ref.consumer_node_ref
+                    == edge.destination_node
+                )
             if not completions:
                 raise SchemaError(
-                    "cross-coverage dependency has no completion on the entry task die",
+                    "cross-coverage dependency has no local producer or exact intermediate WAIT",
                     path=f"{path}.tasks",
                 )
             for entry in entries:
@@ -3456,7 +3648,7 @@ class IntraDieDAG:
                     dependency in task_index
                     and isinstance(
                         task_index[dependency].origin_ref,
-                        StateTransferOrigin,
+                        (StateTransferOrigin, IntermediateTransferOrigin),
                     )
                     and task_index[dependency].kind is SemanticTaskKind.WAIT
                 )
@@ -3503,8 +3695,10 @@ class IntraDieDAG:
                 source_plan = standalone_plan_index.get(origin.collective_plan_id)
                 if source_action is None:
                     raise SchemaError("standalone origin references a dangling action", path=f"{path}.tasks[{index}].origin_ref")
-            elif isinstance(origin, (StateIoOrigin, StateTransferOrigin)):
-                # State I/O and transfer tasks are validated against their
+            elif isinstance(origin, (
+                StateIoOrigin, StateTransferOrigin, IntermediateTransferOrigin,
+            )):
+                # I/O and transfer tasks are validated against their
                 # independent provenance contracts below.
                 continue
             else:
@@ -4381,13 +4575,35 @@ class IR2ProjectionResult:
             # Shard-specific Dense WGRAD/SGD has one exact owner in its TP
             # group, derived from the real parameter StateABI/forward READ.
             from ..policies.naive_project_to_ir2 import _dense_train_tp_owner_placements
+
+            def ordinary_placements(node: object):
+                group = groups[node.execution_group_ref]
+                if self.producer_pass == "moe_ep2_owner_aware_project_to_ir2":
+                    if (
+                        ir1.producer_pass != "moe_ep2_expert_reverse_ir1_candidate"
+                        or len(ir1.nodes) != 41
+                        or group.axis is not MeshAxisName.EP
+                        or group.logical_shape != (1, 2)
+                        or tuple(place.rank for place in group.placements) != (0, 1)
+                    ):
+                        raise SchemaError(
+                            "owner-aware EP2 projection requires exact expert-reverse IR-1",
+                            path=path,
+                        )
+                    if node is ir1.nodes[38]:
+                        return (group.placements[0],)
+                    if node is ir1.nodes[39]:
+                        return (group.placements[0],)
+                    if node is ir1.nodes[40]:
+                        return (group.placements[1],)
+                return _dense_train_tp_owner_placements(ir1, node, group)
+
             expected_local_ordinary_ids = tuple(
                 node.id
                 for node in ordinary_nodes
                 if any(
                     placement.die_id == dag.die_id
-                    for placement in _dense_train_tp_owner_placements(
-                        ir1, node, groups[node.execution_group_ref])
+                    for placement in ordinary_placements(node)
                 )
             )
             if dag.fusion_plan_ids != expected_local_fusion_ids:
@@ -4413,8 +4629,7 @@ class IR2ProjectionResult:
                 )
         expected_ordinary: dict[tuple[str, int], int] = {}
         for node in ordinary_nodes:
-            group = groups[node.execution_group_ref]
-            for placement in _dense_train_tp_owner_placements(ir1, node, group):
+            for placement in ordinary_placements(node):
                 expected_ordinary[(node.id, placement.rank)] = placement.die_id
         projected_ordinary: dict[
             tuple[str, int], list[tuple[IntraDieDAG, SemanticTask]]
@@ -4679,6 +4894,25 @@ class IR2ProjectionResult:
                     state_access_order[origin.state_access_ref],
                     0,
                 )
+            if isinstance(origin, IntermediateTransferOrigin):
+                if (
+                    origin.producer_node_ref not in node_order
+                    or origin.consumer_node_ref not in node_order
+                ):
+                    raise SchemaError(
+                        "intermediate transfer lacks an IR-1 source-order key",
+                        path=f"{task_path}.origin_ref",
+                    )
+                if task.kind is SemanticTaskKind.SEND:
+                    return (node_order[origin.producer_node_ref],
+                            origin.source_rank, 2, 0, 0, 0)
+                if task.kind is SemanticTaskKind.RECV:
+                    return (node_order[origin.consumer_node_ref],
+                            origin.destination_rank, 0, -2, 0, 0)
+                if task.kind is SemanticTaskKind.WAIT:
+                    return (node_order[origin.consumer_node_ref],
+                            origin.destination_rank, 0, -1, 0, 0)
+                return (len(ir1.nodes), origin.source_rank, 2, 0, 0, self.die_id)
             if isinstance(origin, StateTransferOrigin):
                 expected_key = transfer_task_order.get(task.id)
                 if expected_key is None:
@@ -5733,6 +5967,269 @@ class IR2ProjectionResult:
                 "state transfer tasks must exactly cover every contract route",
                 path=f"{path}.dags",
             )
+
+        intermediate_tasks: dict[
+            str, list[tuple[IntraDieDAG, SemanticTask]]
+        ] = {}
+        for dag in self.dags:
+            for task in dag.tasks:
+                if isinstance(task.origin_ref, IntermediateTransferOrigin):
+                    intermediate_tasks.setdefault(
+                        task.origin_ref.transfer_ref, []
+                    ).append((dag, task))
+        if intermediate_tasks and self.producer_pass != (
+            "moe_ep2_owner_aware_project_to_ir2"
+        ):
+            raise SchemaError(
+                "intermediate value transport requires its exact owner-aware producer",
+                path=f"{path}.producer_pass",
+            )
+        if self.producer_pass == "moe_ep2_owner_aware_project_to_ir2":
+            if (
+                ir1.producer_pass != "moe_ep2_expert_reverse_ir1_candidate"
+                or len(intermediate_tasks) != 1
+                or len(ir1.nodes) != 41
+            ):
+                raise SchemaError(
+                    "owner-aware EP2 projection requires one exact intermediate transfer",
+                    path=f"{path}.dags",
+                )
+            transfer_ref, located = next(iter(intermediate_tasks.items()))
+            origins = {task.origin_ref for _dag, task in located}
+            if len(origins) != 1:
+                raise SchemaError(
+                    "intermediate transfer tasks must share exact provenance",
+                    path=f"{path}.dags",
+                )
+            origin = next(iter(origins))
+            assert isinstance(origin, IntermediateTransferOrigin)
+            value = ir1_values.get(origin.value_ref)
+            producer = ir1_node_index.get(origin.producer_node_ref)
+            consumer = ir1_node_index.get(origin.consumer_node_ref)
+            group = groups.get(
+                consumer.execution_group_ref if consumer is not None else ""
+            )
+            route = route_index.get(origin.pair_route_ref)
+            expected_producer = ir1.nodes[38]
+            expected_consumer = ir1.nodes[40]
+            if (
+                value is None or producer is not expected_producer
+                or consumer is not expected_consumer
+                or value.producer != producer.id
+                or value.id not in producer.outputs
+                or value.id not in consumer.inputs
+                or (origin.source_rank, origin.destination_rank) != (0, 1)
+                or group is None or route is None
+                or route.source_rank != origin.source_rank
+                or route.destination_rank != origin.destination_rank
+            ):
+                raise SchemaError(
+                    "intermediate transfer is not the exact dExpert1 owner edge",
+                    path=f"{path}.dags",
+                )
+            die_by_rank = {
+                placement.rank: placement.die_id
+                for placement in group.placements
+            }
+            source_die = die_by_rank[origin.source_rank]
+            destination_die = die_by_rank[origin.destination_rank]
+            if route.die_path != tuple(
+                [source_die, *route.die_path[1:-1], destination_die]
+            ):
+                raise SchemaError(
+                    "intermediate transfer route disagrees with owner dies",
+                    path=f"{path}.dags",
+                )
+            source_dag = dag_by_die[source_die]
+            destination_dag = dag_by_die[destination_die]
+            source_compute = next((
+                task for task in source_dag.tasks
+                if isinstance(task.origin_ref, OrdinaryNodeOrigin)
+                and (task.origin_ref.op_id, task.origin_ref.rank)
+                == (producer.id, origin.source_rank)
+            ), None)
+            destination_compute = next((
+                task for task in destination_dag.tasks
+                if isinstance(task.origin_ref, OrdinaryNodeOrigin)
+                and (task.origin_ref.op_id, task.origin_ref.rank)
+                == (consumer.id, origin.destination_rank)
+            ), None)
+            if source_compute is None or destination_compute is None:
+                raise SchemaError(
+                    "intermediate transfer lacks unique owner compute endpoints",
+                    path=f"{path}.dags",
+                )
+            dtype_bytes = {
+                DType.FP16: 2, DType.FP32: 4, DType.INT32: 4,
+            }.get(value.dtype)
+            if dtype_bytes is None:
+                raise SchemaError(
+                    "intermediate transfer has unsupported dtype",
+                    path=f"{path}.dags",
+                )
+            payload_bytes = math.prod(value.shape) * dtype_bytes
+            tensor_slice = TensorSlice(
+                value.id, (0,) * len(value.shape), value.shape
+            )
+            send_id = canonical_intermediate_transfer_task_id(
+                transfer_ref, SemanticTaskKind.SEND, source_die
+            )
+            recv_id = canonical_intermediate_transfer_task_id(
+                transfer_ref, SemanticTaskKind.RECV, destination_die
+            )
+            wait_id = canonical_intermediate_transfer_task_id(
+                transfer_ref, SemanticTaskKind.WAIT, destination_die
+            )
+            send = SemanticTask(
+                id=send_id, kind=SemanticTaskKind.SEND,
+                origin_ref=origin,
+                region_id=canonical_intermediate_transfer_region_id(
+                    transfer_ref, source_die
+                ),
+                op_kind=OpKind.P2P, member_id=None,
+                flow_id=origin.signed_flow_ref, chunk_id=None,
+                collective_step=None, source_rank=origin.source_rank,
+                destination_rank=origin.destination_rank,
+                tensor_slice=tensor_slice, bytes=payload_bytes,
+                dtype=value.dtype, shape=value.shape,
+                read_values=(value.id,), write_values=(), compute=None,
+                reduction=None,
+                sync=SyncContract(
+                    canonical_intermediate_transfer_completion_event(
+                        transfer_ref, SemanticTaskKind.SEND, source_die
+                    ), None, None,
+                ),
+                deps=(source_compute.id,),
+            )
+            recv_event = canonical_intermediate_transfer_completion_event(
+                transfer_ref, SemanticTaskKind.RECV, destination_die
+            )
+            recv = SemanticTask(
+                id=recv_id, kind=SemanticTaskKind.RECV,
+                origin_ref=origin,
+                region_id=canonical_intermediate_transfer_region_id(
+                    transfer_ref, destination_die
+                ),
+                op_kind=OpKind.P2P, member_id=None,
+                flow_id=origin.signed_flow_ref, chunk_id=None,
+                collective_step=None, source_rank=origin.source_rank,
+                destination_rank=origin.destination_rank,
+                tensor_slice=tensor_slice, bytes=payload_bytes,
+                dtype=value.dtype, shape=value.shape,
+                read_values=(), write_values=(value.id,), compute=None,
+                reduction=None, sync=SyncContract(recv_event, None, None),
+                deps=(),
+            )
+            wait = SemanticTask(
+                id=wait_id, kind=SemanticTaskKind.WAIT,
+                origin_ref=origin,
+                region_id=canonical_intermediate_transfer_region_id(
+                    transfer_ref, destination_die
+                ),
+                op_kind=OpKind.P2P, member_id=None, flow_id=None,
+                chunk_id=None, collective_step=None, source_rank=None,
+                destination_rank=None, tensor_slice=None, bytes=0,
+                dtype=None, shape=(), read_values=(), write_values=(),
+                compute=None, reduction=None,
+                sync=SyncContract(
+                    canonical_intermediate_transfer_completion_event(
+                        transfer_ref, SemanticTaskKind.WAIT, destination_die
+                    ), recv_event, None,
+                ),
+                deps=(recv.id,),
+            )
+            expected_tasks = {
+                (source_die, SemanticTaskKind.SEND): send,
+                (destination_die, SemanticTaskKind.RECV): recv,
+                (destination_die, SemanticTaskKind.WAIT): wait,
+            }
+            for die_id in route.die_path[1:-1]:
+                transit = SemanticTask(
+                    id=canonical_intermediate_transfer_task_id(
+                        transfer_ref, SemanticTaskKind.TRANSIT, die_id
+                    ),
+                    kind=SemanticTaskKind.TRANSIT, origin_ref=origin,
+                    region_id=canonical_intermediate_transfer_region_id(
+                        transfer_ref, die_id
+                    ),
+                    op_kind=OpKind.P2P, member_id=None,
+                    flow_id=origin.signed_flow_ref, chunk_id=None,
+                    collective_step=None, source_rank=origin.source_rank,
+                    destination_rank=origin.destination_rank,
+                    tensor_slice=tensor_slice, bytes=payload_bytes,
+                    dtype=value.dtype, shape=value.shape,
+                    read_values=(), write_values=(), compute=None,
+                    reduction=None,
+                    sync=SyncContract(
+                        canonical_intermediate_transfer_completion_event(
+                            transfer_ref, SemanticTaskKind.TRANSIT, die_id
+                        ), None, None,
+                    ), deps=(),
+                )
+                expected_tasks[(die_id, SemanticTaskKind.TRANSIT)] = transit
+            actual_tasks = {
+                (dag.die_id, task.kind): task for dag, task in located
+            }
+            if actual_tasks != expected_tasks:
+                raise SchemaError(
+                    "intermediate transfer tasks differ from source owner/route",
+                    path=f"{path}.dags",
+                )
+            if wait.id not in destination_compute.deps:
+                raise SchemaError(
+                    "intermediate WAIT must gate the remote consumer",
+                    path=f"{path}.dags",
+                )
+            for die_id in route.die_path:
+                local_task = (
+                    send if die_id == source_die else
+                    recv if die_id == destination_die else
+                    expected_tasks[(die_id, SemanticTaskKind.TRANSIT)]
+                )
+                expected_flow = SemanticFlow(
+                    id=origin.signed_flow_ref,
+                    logical_channel=f"intermediate_transfer.{transfer_ref}",
+                    pair_route_ref=route.id,
+                    source_rank=origin.source_rank,
+                    destination_rank=origin.destination_rank,
+                    source_die=source_die, destination_die=destination_die,
+                    die_path=route.die_path, tensor_slice=tensor_slice,
+                    bytes=payload_bytes, dtype=value.dtype,
+                    task_ids=(local_task.id,),
+                )
+                matches = tuple(
+                    flow for flow in dag_by_die[die_id].flows
+                    if flow.id == origin.signed_flow_ref
+                )
+                if len(matches) != 1 or matches[0] != expected_flow:
+                    raise SchemaError(
+                        "intermediate transfer flow replica is not source-exact",
+                        path=f"{path}.dags",
+                    )
+                expected_flow_replicas.add((die_id, origin.signed_flow_ref))
+                expected_region = IntraDieRegion(
+                    id=canonical_intermediate_transfer_region_id(
+                        transfer_ref, die_id
+                    ),
+                    fusion_plan_id=None,
+                    standalone_collective_plan_id=None,
+                    lowering=RegionLowering.STRICT_INTERMEDIATE_TRANSFER,
+                    task_ids=(
+                        (recv.id, wait.id)
+                        if die_id == destination_die
+                        else (local_task.id,)
+                    ),
+                    intermediate_transfer_ref=transfer_ref,
+                )
+                regions = tuple(
+                    region for region in dag_by_die[die_id].regions
+                    if region.intermediate_transfer_ref == transfer_ref
+                )
+                if len(regions) != 1 or regions[0] != expected_region:
+                    raise SchemaError(
+                        "intermediate transfer region is not source-exact",
+                        path=f"{path}.dags",
+                    )
 
         if self.dp_gradient_plan_id is not None:
             assert dp_route_plan is not None and dp_projected_tasks is not None

@@ -627,7 +627,7 @@ Json Manifest() {
               {{"kind", "ir2_projection"},
                {"artifact_id", "projection"},
                {"schema_version",
-                "wafer_frontend.ir2_projection_result/v1alpha14"},
+                "wafer_frontend.ir2_projection_result/v1alpha15"},
                {"digest", std::string(64, '2')}},
               {{"kind", "schedule_set"},
               {"artifact_id", "schedules"},
