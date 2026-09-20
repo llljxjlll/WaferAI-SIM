@@ -59,6 +59,7 @@ from .persistent_state import (
     canonical_state_staging_value_id,
 )
 from .state_transfer import (
+    RemoteStateStagingContract,
     SegmentedKvStateTransferContract,
     SlicedKvStateTransferContract,
     StateTransferContract,
@@ -72,10 +73,10 @@ if TYPE_CHECKING:
     from .dense_dp_sync_tasks import DenseDP2ProjectedTasks
 
 
-INTRA_DIE_DAG_SCHEMA_VERSION = "wafer_frontend.intra_die_dag/v1alpha16"
+INTRA_DIE_DAG_SCHEMA_VERSION = "wafer_frontend.intra_die_dag/v1alpha17"
 INTRA_DIE_SCHEDULE_SCHEMA_VERSION = "wafer_frontend.intra_die_schedule/v1alpha14"
 INTRA_DIE_SCHEDULE_SET_SCHEMA_VERSION = "wafer_frontend.intra_die_schedule_set/v1alpha9"
-IR2_PROJECTION_RESULT_SCHEMA_VERSION = "wafer_frontend.ir2_projection_result/v1alpha15"
+IR2_PROJECTION_RESULT_SCHEMA_VERSION = "wafer_frontend.ir2_projection_result/v1alpha16"
 SEMANTIC_FLOW_ID_SCHEMA_VERSION = "wafer_frontend.semantic_flow_identity/v1"
 STATE_STAGING_VALUE_SCHEMA_VERSION = "wafer_frontend.state_staging_value/v1alpha1"
 STATE_TRANSFER_IR2_ID_SCHEMA_VERSION = (
@@ -1600,7 +1601,8 @@ def _require_swizzle_dense_abi(plan: SwizzleFusionPlan, path: str) -> None:
 
 def _validate_swizzle_dense_dag(dag: "IntraDieDAG", ir1: IR1, plans: tuple[SwizzleFusionPlan, ...], *, path: str) -> None:
     """Validate direct-route GEMM_RS/AG_GEMM common-IR2 shapes exactly."""
-    if dag.state_access_ids or dag.state_transfer_ids:
+    if (dag.state_access_ids or dag.state_transfer_ids
+            or dag.remote_state_staging_ids):
         raise SchemaError("Swizzle GEMM_RS cannot combine state transfer yet", path=path)
     groups = {group.id: group for group in ir1.groups}
     action_owner_rank = {
@@ -2118,6 +2120,7 @@ class IntraDieDAG:
     state_access_ids: tuple[str, ...] = ()
     state_staging_values: tuple[StateStagingValue, ...] = ()
     state_transfer_ids: tuple[str, ...] = ()
+    remote_state_staging_ids: tuple[str, ...] = ()
     swizzle_values: tuple[SwizzleIntraDieValue, ...] = ()
     dp_gradient_plan_id: str | None = None
     dp_sync_refs: tuple[str, ...] = ()
@@ -2128,6 +2131,7 @@ class IntraDieDAG:
         semantic_key.setdefault("state_access_ids", ())
         semantic_key.setdefault("state_staging_values", ())
         semantic_key.setdefault("state_transfer_ids", ())
+        semantic_key.setdefault("remote_state_staging_ids", ())
         semantic_key.setdefault("dp_gradient_plan_id", None)
         semantic_key.setdefault("dp_sync_refs", ())
         identity = dict(semantic_key)
@@ -2146,7 +2150,7 @@ class IntraDieDAG:
             "source_ir1_id", "die_id", "fusion_plan_ids", "standalone_collective_plan_ids",
             "ordinary_node_ids", "tasks", "values", "flows", "regions",
             "source_state_manifest_id", "state_access_ids", "state_staging_values",
-            "state_transfer_ids",
+            "state_transfer_ids", "remote_state_staging_ids",
         )}
         # Do not perturb historical IR2 ids for the legacy empty case.
         if self.swizzle_values:
@@ -2178,6 +2182,7 @@ class IntraDieDAG:
             "standalone_collective_plan_ids",
             "ordinary_node_ids",
             "state_transfer_ids",
+            "remote_state_staging_ids",
         ):
             refs = getattr(self, field_name)
             if len(set(refs)) != len(refs):
@@ -2310,7 +2315,9 @@ class IntraDieDAG:
             if isinstance(origin, OrdinaryNodeOrigin) and origin.op_id not in self.ordinary_node_ids:
                 raise SchemaError("dangling ordinary op origin", path=f"{path}.tasks[{index}].origin_ref.op_id")
             if isinstance(origin, StateTransferOrigin):
-                if origin.state_transfer_ref not in self.state_transfer_ids:
+                if origin.state_transfer_ref not in (
+                    self.state_transfer_ids + self.remote_state_staging_ids
+                ):
                     raise SchemaError(
                         "dangling state transfer origin",
                         path=(
@@ -2352,9 +2359,12 @@ class IntraDieDAG:
             for task in self.tasks
             if isinstance(task.origin_ref, StateTransferOrigin)
         }
-        if actual_state_transfer_ids != set(self.state_transfer_ids):
+        expected_transfer_ids = set(
+            self.state_transfer_ids + self.remote_state_staging_ids
+        )
+        if actual_state_transfer_ids != expected_transfer_ids:
             raise SchemaError(
-                "state_transfer_ids must exactly match local transfer origins",
+                "state and remote-staging ids must exactly match local transfer origins",
                 path=f"{path}.state_transfer_ids",
             )
         for index, value in enumerate(self.values):
@@ -2724,6 +2734,16 @@ class IntraDieDAG:
                     else:
                         endpoint_refs = ()
                         forbidden_refs = task.read_values + task.write_values
+                    remote_state_endpoint = (
+                        origin.state_transfer_ref
+                        in self.remote_state_staging_ids
+                    )
+                    endpoint_domain = (
+                        staging_index
+                        if task.kind is SemanticTaskKind.SEND
+                        or not remote_state_endpoint
+                        else value_index
+                    )
                     if (
                         forbidden_refs
                         or (
@@ -2731,7 +2751,7 @@ class IntraDieDAG:
                             in (SemanticTaskKind.SEND, SemanticTaskKind.RECV)
                             and (
                                 len(endpoint_refs) != 1
-                                or endpoint_refs[0] not in staging_index
+                                or endpoint_refs[0] not in endpoint_domain
                                 or task.tensor_slice.value_id != endpoint_refs[0]
                             )
                         )
@@ -2875,7 +2895,10 @@ class IntraDieDAG:
                     )
                 )
                 if (
-                    transfer_ref not in self.state_transfer_ids
+                    transfer_ref not in (
+                        self.state_transfer_ids
+                        + self.remote_state_staging_ids
+                    )
                     or any(
                         not isinstance(origin, StateTransferOrigin)
                         or origin.state_transfer_ref != transfer_ref
@@ -3110,9 +3133,24 @@ class IntraDieDAG:
                         )
                     return matches[0]
 
+                def is_remote_owner_access(access: StateAccess) -> bool:
+                    staging_id = canonical_state_staging_value_id(access.id)
+                    return any(
+                        task.kind is SemanticTaskKind.SEND
+                        and isinstance(task.origin_ref, StateTransferOrigin)
+                        and task.origin_ref.state_transfer_ref
+                        in self.remote_state_staging_ids
+                        and task.origin_ref.rank == access.rank
+                        and task.read_values == (staging_id,)
+                        for task in self.tasks
+                    )
+
                 expected_local_accesses = tuple(
                     access for access in expected_local_accesses
-                    if owner_die(access) == self.die_id
+                    if (
+                        is_remote_owner_access(access)
+                        or owner_die(access) == self.die_id
+                    )
                 )
         if self.state_access_ids != tuple(
             access.id for access in expected_local_accesses
@@ -3228,30 +3266,48 @@ class IntraDieDAG:
                 )
                 first_contract = dma_tasks[0].dma
                 assert first_contract is not None
-                expected_access_task_refs = tuple(
-                    task.id
-                    for task in self.tasks
-                    if task.kind is SemanticTaskKind.COMP
-                    and task.member_id == access.node_ref
-                    and getattr(task.origin_ref, "rank", None) == access.rank
+                remote_targets = tuple(
+                    task.id for task in self.tasks
+                    if task.kind is SemanticTaskKind.SEND
+                    and isinstance(task.origin_ref, StateTransferOrigin)
+                    and task.origin_ref.state_transfer_ref
+                    in self.remote_state_staging_ids
+                    and task.origin_ref.rank == access.rank
+                    and task.read_values == (staging.id,)
+                )
+                expected_access_task_refs = (
+                    remote_targets
+                    if remote_targets
+                    else tuple(
+                        task.id
+                        for task in self.tasks
+                        if task.kind is SemanticTaskKind.COMP
+                        and task.member_id == access.node_ref
+                        and getattr(task.origin_ref, "rank", None)
+                        == access.rank
+                    )
                 )
                 if (
                     first_contract.access_task_refs
                     != expected_access_task_refs
                 ):
                     raise SchemaError(
-                        "access_task_refs must exactly cover IR-1 node/rank compute tasks",
+                        "access_task_refs must exactly cover IR-1 state-access targets",
                         path=f"{path}.state_access_ids[{access_index}]",
                     )
-                if declaration.identity.tensor_ref is not None and any(
-                    staging.id not in task_index[target_ref].read_values
-                    or task_index[target_ref].compute is None
-                    or staging.id
-                    not in tuple(
-                        operand.value_id
-                        for operand in task_index[target_ref].compute.inputs
+                if (
+                    declaration.identity.tensor_ref is not None
+                    and not remote_targets
+                    and any(
+                        staging.id not in task_index[target_ref].read_values
+                        or task_index[target_ref].compute is None
+                        or staging.id
+                        not in tuple(
+                            operand.value_id
+                            for operand in task_index[target_ref].compute.inputs
+                        )
+                        for target_ref in first_contract.access_task_refs
                     )
-                    for target_ref in first_contract.access_task_refs
                 ):
                     raise SchemaError(
                         "state access target compute must consume the staging value",
@@ -4160,6 +4216,7 @@ class IR2ProjectionResult:
     dags: tuple[IntraDieDAG, ...]
     source_state_manifest_id: str | None = None
     state_transfers: tuple[StateTransferLike, ...] = ()
+    remote_state_stagings: tuple[RemoteStateStagingContract, ...] = ()
     dp_gradient_plan_id: str | None = None
     dp_sync_refs: tuple[str, ...] = ()
 
@@ -4167,6 +4224,7 @@ class IR2ProjectionResult:
     def create(cls, *, producer_pass: str, **semantic_key: object) -> "IR2ProjectionResult":
         semantic_key.setdefault("source_state_manifest_id", None)
         semantic_key.setdefault("state_transfers", ())
+        semantic_key.setdefault("remote_state_stagings", ())
         semantic_key.setdefault("dp_gradient_plan_id", None)
         semantic_key.setdefault("dp_sync_refs", ())
         identity = dict(semantic_key)
@@ -4194,6 +4252,7 @@ class IR2ProjectionResult:
                 "dags",
                 "source_state_manifest_id",
                 "state_transfers",
+                "remote_state_stagings",
             )
         }
         if self.dp_gradient_plan_id is not None:
@@ -4225,6 +4284,55 @@ class IR2ProjectionResult:
         if type(self.state_transfers) is not tuple:
             raise SchemaError(
                 "must be an immutable tuple", path=f"{path}.state_transfers"
+            )
+        if type(self.remote_state_stagings) is not tuple:
+            raise SchemaError(
+                "must be an immutable tuple",
+                path=f"{path}.remote_state_stagings",
+            )
+        remote_ids: set[str] = set()
+        remote_accesses: set[str] = set()
+        for index, contract in enumerate(self.remote_state_stagings):
+            contract_path = f"{path}.remote_state_stagings[{index}]"
+            if type(contract) is not RemoteStateStagingContract:
+                raise SchemaError(
+                    "must be a RemoteStateStagingContract", path=contract_path
+                )
+            contract.validate(contract_path)
+            if contract.source_ir1_id != self.source_ir1_id:
+                raise SchemaError(
+                    "references a different IR-1",
+                    path=f"{contract_path}.source_ir1_id",
+                )
+            if (
+                contract.id in remote_ids
+                or contract.source_state_access_ref in remote_accesses
+            ):
+                raise SchemaError(
+                    "duplicate remote staging id or owner access",
+                    path=contract_path,
+                )
+            remote_ids.add(contract.id)
+            remote_accesses.add(contract.source_state_access_ref)
+        if self.remote_state_stagings != tuple(sorted(
+            self.remote_state_stagings,
+            key=lambda contract: (
+                contract.source_state_access_ref,
+                contract.destination_rank,
+                contract.pair_route_ref,
+                contract.id,
+            ),
+        )):
+            raise SchemaError(
+                "remote state stagings must use canonical source-access order",
+                path=f"{path}.remote_state_stagings",
+            )
+        if remote_ids.intersection(
+            contract.id for contract in self.state_transfers
+        ):
+            raise SchemaError(
+                "state transfer and remote staging ids must be disjoint",
+                path=f"{path}.remote_state_stagings",
             )
         transfer_ids: set[str] = set()
         source_accesses: set[str] = set()
@@ -4317,6 +4425,11 @@ class IR2ProjectionResult:
                     "DAG contains an undeclared state transfer",
                     path=f"{path}.dags[{index}].state_transfer_ids",
                 )
+            if not set(dag.remote_state_staging_ids).issubset(remote_ids):
+                raise SchemaError(
+                    "DAG contains an undeclared remote state staging",
+                    path=f"{path}.dags[{index}].remote_state_staging_ids",
+                )
             dag_ids.add(dag.id)
             die_ids.add(dag.die_id)
         if {plan_id for dag in self.dags for plan_id in dag.fusion_plan_ids} != set(
@@ -4337,6 +4450,15 @@ class IR2ProjectionResult:
             raise SchemaError(
                 "state transfers must appear in at least one DAG",
                 path=f"{path}.state_transfers",
+            )
+        if {
+            transfer_id
+            for dag in self.dags
+            for transfer_id in dag.remote_state_staging_ids
+        } != remote_ids:
+            raise SchemaError(
+                "remote state stagings must appear in at least one DAG",
+                path=f"{path}.remote_state_stagings",
             )
         expected_id = stable_artifact_id(
             "ir2_projection_result",
@@ -4468,6 +4590,10 @@ class IR2ProjectionResult:
         for index, contract in enumerate(self.state_transfers):
             contract.validate_against(
                 ir1, f"{path}.state_transfers[{index}]"
+            )
+        for index, contract in enumerate(self.remote_state_stagings):
+            contract.validate_against(
+                ir1, f"{path}.remote_state_stagings[{index}]"
             )
         if self.state_transfers and type(self.state_transfers[0]) in (
             SlicedKvStateTransferContract,
@@ -4956,6 +5082,29 @@ class IR2ProjectionResult:
                         ),
                     )
 
+
+        for remote_ordinal, contract in enumerate(
+            self.remote_state_stagings, len(self.state_transfers)
+        ):
+            access = state_access_index[contract.source_state_access_ref]
+            route = route_index[contract.pair_route_ref]
+            for kind, die_id, phase in (
+                (SemanticTaskKind.SEND, route.die_path[0], 2),
+                (SemanticTaskKind.RECV, route.die_path[-1], -2),
+                (SemanticTaskKind.WAIT, route.die_path[-1], -1),
+            ):
+                transfer_task_order[canonical_state_transfer_task_id(
+                    contract.id, kind, die_id,
+                )] = (
+                    node_order[access.node_ref],
+                    access.rank if kind is SemanticTaskKind.SEND
+                    else contract.destination_rank,
+                    2 if kind is SemanticTaskKind.SEND else 0,
+                    phase,
+                    remote_ordinal,
+                    0,
+                )
+
         def canonical_task_key(
             task: SemanticTask,
             task_path: str,
@@ -5372,7 +5521,11 @@ class IR2ProjectionResult:
                     path=f"{path}.dags",
                 )
             for task in dag.tasks:
-                if isinstance(task.origin_ref, StateTransferOrigin):
+                if (
+                    isinstance(task.origin_ref, StateTransferOrigin)
+                    and task.origin_ref.state_transfer_ref
+                    in {contract.id for contract in self.state_transfers}
+                ):
                     actual_transfer_tasks.setdefault(
                         (
                             task.origin_ref.state_transfer_ref,
@@ -6049,6 +6202,339 @@ class IR2ProjectionResult:
         if set(actual_transfer_tasks) != expected_transfer_task_keys:
             raise SchemaError(
                 "state transfer tasks must exactly cover every contract route",
+                path=f"{path}.dags",
+            )
+
+        remote_contract_ids = {
+            contract.id for contract in self.remote_state_stagings
+        }
+        actual_remote_tasks: dict[
+            tuple[str, int, SemanticTaskKind], list[SemanticTask]
+        ] = {}
+        for dag in self.dags:
+            for task in dag.tasks:
+                if (
+                    isinstance(task.origin_ref, StateTransferOrigin)
+                    and task.origin_ref.state_transfer_ref
+                    in remote_contract_ids
+                ):
+                    actual_remote_tasks.setdefault(
+                        (
+                            task.origin_ref.state_transfer_ref,
+                            dag.die_id,
+                            task.kind,
+                        ),
+                        [],
+                    ).append(task)
+        expected_remote_task_keys = set()
+        for dag in self.dags:
+            expected_ids = tuple(
+                contract.id for contract in self.remote_state_stagings
+                if dag.die_id in route_index[
+                    contract.pair_route_ref
+                ].die_path
+            )
+            if dag.remote_state_staging_ids != expected_ids:
+                raise SchemaError(
+                    "remote staging ids must follow filtered contract order",
+                    path=f"{path}.dags",
+                )
+        for contract in self.remote_state_stagings:
+            access = access_index[contract.source_state_access_ref]
+            declaration = declaration_index[access.state_ref]
+            assert declaration.identity.tensor_ref is not None
+            value = ir1_values[declaration.identity.tensor_ref]
+            route = route_index[contract.pair_route_ref]
+            if len(route.die_path) != 2:
+                raise SchemaError(
+                    "remote state staging MVP requires a direct PairRoute",
+                    path=f"{path}.remote_state_stagings",
+                )
+            source_die, destination_die = route.die_path
+            source_dag = dag_by_die[source_die]
+            destination_dag = dag_by_die[destination_die]
+            staging_id = canonical_state_staging_value_id(access.id)
+            dma = next((
+                task for task in source_dag.tasks
+                if isinstance(task.origin_ref, StateIoOrigin)
+                and task.origin_ref.state_access_ref == access.id
+                and task.kind is SemanticTaskKind.DMA_IN
+            ), None)
+            send_id = canonical_state_transfer_task_id(
+                contract.id, SemanticTaskKind.SEND, source_die
+            )
+            recv_id = canonical_state_transfer_task_id(
+                contract.id, SemanticTaskKind.RECV, destination_die
+            )
+            wait_id = canonical_state_transfer_task_id(
+                contract.id, SemanticTaskKind.WAIT, destination_die
+            )
+            send_matches = actual_remote_tasks.get(
+                (contract.id, source_die, SemanticTaskKind.SEND), []
+            )
+            recv_matches = actual_remote_tasks.get(
+                (contract.id, destination_die, SemanticTaskKind.RECV), []
+            )
+            wait_matches = actual_remote_tasks.get(
+                (contract.id, destination_die, SemanticTaskKind.WAIT), []
+            )
+            expected_remote_task_keys.update({
+                (contract.id, source_die, SemanticTaskKind.SEND),
+                (contract.id, destination_die, SemanticTaskKind.RECV),
+                (contract.id, destination_die, SemanticTaskKind.WAIT),
+            })
+            if (
+                dma is None
+                or len(send_matches) != 1
+                or len(recv_matches) != 1
+                or len(wait_matches) != 1
+            ):
+                raise SchemaError(
+                    "remote staging requires one exact DMA_IN/SEND/RECV/WAIT chain",
+                    path=f"{path}.dags",
+                )
+            send = send_matches[0]
+            recv = recv_matches[0]
+            wait = wait_matches[0]
+            assert dma.dma is not None
+            shape = declaration.shape
+            source_slice = TensorSlice(
+                staging_id, (0,) * len(shape), shape
+            )
+            destination_slice = TensorSlice(
+                value.id, (0,) * len(shape), shape
+            )
+            flow_id = canonical_state_transfer_flow_id(contract.id)
+            recv_event = canonical_state_transfer_completion_event(
+                contract.id, SemanticTaskKind.RECV, destination_die
+            )
+            source_origin = StateTransferOrigin(
+                OriginKind.STATE_TRANSFER, contract.id, access.rank
+            )
+            destination_origin = StateTransferOrigin(
+                OriginKind.STATE_TRANSFER,
+                contract.id,
+                contract.destination_rank,
+            )
+            expected_send = SemanticTask(
+                id=send_id,
+                kind=SemanticTaskKind.SEND,
+                origin_ref=source_origin,
+                region_id=canonical_state_transfer_region_id(
+                    contract.id, source_die
+                ),
+                op_kind=OpKind.P2P,
+                member_id=None,
+                flow_id=flow_id,
+                chunk_id=None,
+                collective_step=None,
+                source_rank=route.source_rank,
+                destination_rank=route.destination_rank,
+                tensor_slice=source_slice,
+                bytes=declaration.tensor_bytes,
+                dtype=declaration.dtype,
+                shape=shape,
+                read_values=(staging_id,),
+                write_values=(),
+                compute=None,
+                reduction=None,
+                sync=SyncContract(
+                    canonical_state_transfer_completion_event(
+                        contract.id,
+                        SemanticTaskKind.SEND,
+                        source_die,
+                    ),
+                    None,
+                    None,
+                ),
+                deps=(dma.id,),
+            )
+            expected_recv = SemanticTask(
+                id=recv_id,
+                kind=SemanticTaskKind.RECV,
+                origin_ref=destination_origin,
+                region_id=canonical_state_transfer_region_id(
+                    contract.id, destination_die
+                ),
+                op_kind=OpKind.P2P,
+                member_id=None,
+                flow_id=flow_id,
+                chunk_id=None,
+                collective_step=None,
+                source_rank=route.source_rank,
+                destination_rank=route.destination_rank,
+                tensor_slice=destination_slice,
+                bytes=declaration.tensor_bytes,
+                dtype=declaration.dtype,
+                shape=shape,
+                read_values=(),
+                write_values=(value.id,),
+                compute=None,
+                reduction=None,
+                sync=SyncContract(recv_event, None, None),
+                deps=(),
+            )
+            expected_wait = SemanticTask(
+                id=wait_id,
+                kind=SemanticTaskKind.WAIT,
+                origin_ref=destination_origin,
+                region_id=canonical_state_transfer_region_id(
+                    contract.id, destination_die
+                ),
+                op_kind=OpKind.P2P,
+                member_id=None,
+                flow_id=None,
+                chunk_id=None,
+                collective_step=None,
+                source_rank=None,
+                destination_rank=None,
+                tensor_slice=None,
+                bytes=0,
+                dtype=None,
+                shape=(),
+                read_values=(),
+                write_values=(),
+                compute=None,
+                reduction=None,
+                sync=SyncContract(
+                    canonical_state_transfer_completion_event(
+                        contract.id,
+                        SemanticTaskKind.WAIT,
+                        destination_die,
+                    ),
+                    recv_event,
+                    None,
+                ),
+                deps=(recv.id,),
+            )
+            if (
+                (send, recv, wait)
+                != (expected_send, expected_recv, expected_wait)
+                or dma.dma.state_ref != access.state_ref
+                or dma.dma.local_value_ref != staging_id
+                or dma.dma.access_task_refs != (send.id,)
+                or dma.deps
+                or dma.tensor_slice != source_slice
+                or send.read_values != (staging_id,)
+                or send.write_values
+                or send.tensor_slice != source_slice
+                or send.flow_id != flow_id
+                or send.deps != (dma.id,)
+                or recv.read_values
+                or recv.write_values != (value.id,)
+                or recv.tensor_slice != destination_slice
+                or recv.flow_id != flow_id
+                or recv.deps
+                or wait.deps != (recv.id,)
+                or wait.sync is None
+                or wait.sync.wait_event != recv_event
+                or any(
+                    task.bytes != declaration.tensor_bytes
+                    or task.dtype is not declaration.dtype
+                    or task.shape != shape
+                    for task in (dma, send, recv)
+                )
+            ):
+                raise SchemaError(
+                    "remote staging task chain differs from contract/state",
+                    path=f"{path}.dags",
+                )
+            staging = next((
+                item for item in source_dag.state_staging_values
+                if item.id == staging_id
+            ), None)
+            if (
+                staging is None
+                or staging.state_ref != access.state_ref
+                or staging.producer_tasks != (dma.id,)
+                or staging.consumer_tasks != (send.id,)
+            ):
+                raise SchemaError(
+                    "remote source staging value closure is not exact",
+                    path=f"{path}.dags",
+                )
+            consumers = tuple(
+                task for task in destination_dag.tasks
+                if isinstance(task.origin_ref, OrdinaryNodeOrigin)
+                and task.origin_ref.op_id == access.node_ref
+                and task.origin_ref.rank == contract.destination_rank
+            )
+            if (
+                len(consumers) != 1
+                or value.id not in consumers[0].read_values
+                or wait.id not in consumers[0].deps
+            ):
+                raise SchemaError(
+                    "remote WAIT must gate the exact parameter consumer",
+                    path=f"{path}.dags",
+                )
+            for dag in self.dags:
+                for task in dag.tasks:
+                    should_wait = (
+                        dag.die_id == destination_die
+                        and task.id == consumers[0].id
+                    )
+                    if (wait.id in task.deps) != should_wait:
+                        raise SchemaError(
+                            "remote WAIT may gate only its parameter consumer",
+                            path=f"{path}.dags",
+                        )
+            logical_slice = TensorSlice(
+                canonical_state_transfer_payload_id(contract.id),
+                (0,) * len(shape), shape,
+            )
+            for die_id, local_task in (
+                (source_die, send), (destination_die, recv)
+            ):
+                expected_flow = SemanticFlow(
+                    id=flow_id,
+                    logical_channel=f"remote_state_staging.{contract.id}",
+                    pair_route_ref=route.id,
+                    source_rank=route.source_rank,
+                    destination_rank=route.destination_rank,
+                    source_die=source_die,
+                    destination_die=destination_die,
+                    die_path=route.die_path,
+                    tensor_slice=logical_slice,
+                    bytes=declaration.tensor_bytes,
+                    dtype=declaration.dtype,
+                    task_ids=(local_task.id,),
+                )
+                matches = tuple(
+                    flow for flow in dag_by_die[die_id].flows
+                    if flow.id == flow_id
+                )
+                if len(matches) != 1 or matches[0] != expected_flow:
+                    raise SchemaError(
+                        "remote staging flow replica is not contract-exact",
+                        path=f"{path}.dags",
+                    )
+                expected_flow_replicas.add((die_id, flow_id))
+                expected_region = IntraDieRegion(
+                    id=canonical_state_transfer_region_id(
+                        contract.id, die_id
+                    ),
+                    fusion_plan_id=None,
+                    standalone_collective_plan_id=None,
+                    lowering=RegionLowering.STRICT_STATE_TRANSFER,
+                    task_ids=(
+                        (recv.id, wait.id)
+                        if die_id == destination_die else (send.id,)
+                    ),
+                    state_transfer_ref=contract.id,
+                )
+                regions = tuple(
+                    region for region in dag_by_die[die_id].regions
+                    if region.state_transfer_ref == contract.id
+                )
+                if len(regions) != 1 or regions[0] != expected_region:
+                    raise SchemaError(
+                        "remote staging region is not contract-exact",
+                        path=f"{path}.dags",
+                    )
+        if set(actual_remote_tasks) != expected_remote_task_keys:
+            raise SchemaError(
+                "remote staging tasks must exactly cover every contract",
                 path=f"{path}.dags",
             )
 
@@ -7000,9 +7486,25 @@ class IntraDieSchedule:
         path: str = "intra_die_schedule",
         *,
         dp_route_plan: DenseDP2RoutePlan | None = None,
+        remote_state_stagings: tuple[RemoteStateStagingContract, ...] = (),
     ) -> None:
         self.validate(path)
         dag.validate("intra_die_dag")
+        if type(remote_state_stagings) is not tuple or any(
+            type(contract) is not RemoteStateStagingContract
+            for contract in remote_state_stagings
+        ):
+            raise SchemaError(
+                "remote state stagings must be an exact contract tuple",
+                path=f"{path}.remote_state_stagings",
+            )
+        if tuple(contract.id for contract in remote_state_stagings) != (
+            dag.remote_state_staging_ids
+        ):
+            raise SchemaError(
+                "schedule requires exactly the DAG remote-state staging contracts",
+                path=f"{path}.remote_state_stagings",
+            )
         if (dp_route_plan is None) != (dag.dp_gradient_plan_id is None) or (
             dp_route_plan is not None
             and dag.dp_gradient_plan_id != dp_route_plan.id
@@ -7010,6 +7512,10 @@ class IntraDieSchedule:
             raise SchemaError("schedule requires its exact DP2 gradient route plan",
                               path=f"{path}.dag_id")
         ir1.validate("ir1")
+        for index, contract in enumerate(remote_state_stagings):
+            contract.validate_against(
+                ir1, f"{path}.remote_state_stagings[{index}]"
+            )
         if self.dag_id != dag.id or self.die_id != dag.die_id:
             raise SchemaError("schedule does not identify the supplied DAG/die", path=path)
         if dag.source_ir1_id != ir1.id:
@@ -7696,7 +8202,11 @@ class IntraDieSchedule:
             tuple[str, int | None], list[SemanticTask]
         ] = {}
         for task in dag.tasks:
-            if isinstance(task.origin_ref, StateTransferOrigin):
+            if (
+                isinstance(task.origin_ref, StateTransferOrigin)
+                and task.origin_ref.state_transfer_ref
+                in dag.state_transfer_ids
+            ):
                 local_transfer_tasks.setdefault(
                     (
                         task.origin_ref.state_transfer_ref,
@@ -7925,6 +8435,178 @@ class IntraDieSchedule:
                     "state-transfer endpoint core lacks one SRAM region for all required initiators",
                     path=f"{path}.placements",
                 )
+        remote_contract_index = {
+            contract.id: contract for contract in remote_state_stagings
+        }
+        local_remote_tasks: dict[str, list[SemanticTask]] = {}
+        for task in dag.tasks:
+            if (
+                isinstance(task.origin_ref, StateTransferOrigin)
+                and task.origin_ref.state_transfer_ref
+                in dag.remote_state_staging_ids
+            ):
+                local_remote_tasks.setdefault(
+                    task.origin_ref.state_transfer_ref, []
+                ).append(task)
+        if set(local_remote_tasks) != set(dag.remote_state_staging_ids):
+            raise SchemaError(
+                "scheduled remote-state tasks must exactly cover local contracts",
+                path=f"{path}.placements",
+            )
+        state_access_index = {access.id: access for access in ir1.state_accesses}
+        manifest = ir1.persistent_state_manifest
+        declaration_index = (
+            {declaration.id: declaration for declaration in manifest.declarations}
+            if manifest is not None else {}
+        )
+        for contract_ref in dag.remote_state_staging_ids:
+            contract = remote_contract_index[contract_ref]
+            access = state_access_index[contract.source_state_access_ref]
+            declaration = declaration_index[access.state_ref]
+            tensor_ref = declaration.identity.tensor_ref
+            assert tensor_ref is not None
+            transfer_tasks = tuple(local_remote_tasks[contract_ref])
+            send = next((task for task in transfer_tasks
+                         if task.kind is SemanticTaskKind.SEND), None)
+            recv = next((task for task in transfer_tasks
+                         if task.kind is SemanticTaskKind.RECV), None)
+            wait = next((task for task in transfer_tasks
+                         if task.kind is SemanticTaskKind.WAIT), None)
+            if send is not None:
+                if len(transfer_tasks) != 1 or recv is not None or wait is not None:
+                    raise SchemaError(
+                        "remote-state source must contain one exact SEND",
+                        path=f"{path}.placements",
+                    )
+                dmas = tuple(
+                    task for task in dma_tasks.values()
+                    if (
+                        task.kind is SemanticTaskKind.DMA_IN
+                        and isinstance(task.origin_ref, StateIoOrigin)
+                        and task.origin_ref.state_access_ref == access.id
+                    )
+                )
+                if len(dmas) != 1:
+                    raise SchemaError(
+                        "remote-state source requires its exact owner DMA_IN",
+                        path=f"{path}.task_state_uses",
+                    )
+                dma = dmas[0]
+                assert dma.dma is not None
+                if (
+                    dma.dma.access_task_refs != (send.id,)
+                    or dma.deps
+                    or send.deps != (dma.id,)
+                    or state_uses_by_task[dma.id].access is not StateUseAccess.READ
+                    or set(state_uses_by_task).intersection(
+                        task.id for task in transfer_tasks
+                    )
+                ):
+                    raise SchemaError(
+                        "remote-state source must be HBM READ DMA_IN -> SEND",
+                        path=f"{path}.task_state_uses",
+                    )
+                if (
+                    transfer_buffer_use(
+                        dma, BufferUseRole.DMA_DESTINATION
+                    ).binding_id
+                    != transfer_buffer_use(
+                        send, BufferUseRole.SEND_SOURCE
+                    ).binding_id
+                ):
+                    raise SchemaError(
+                        "remote-state DMA_IN and SEND must share one buffer",
+                        path=f"{path}.task_buffer_uses",
+                    )
+                component = (dma, send)
+                required_initiators = {
+                    MemoryInitiator.LSU, MemoryInitiator.DTE,
+                }
+            elif recv is not None and wait is not None:
+                if len(transfer_tasks) != 2 or send is not None:
+                    raise SchemaError(
+                        "remote-state destination must contain exact RECV/WAIT",
+                        path=f"{path}.placements",
+                    )
+                consumers = tuple(
+                    task for task in dag.tasks
+                    if (
+                        isinstance(task.origin_ref, OrdinaryNodeOrigin)
+                        and task.origin_ref.op_id == access.node_ref
+                        and task.origin_ref.rank == contract.destination_rank
+                    )
+                )
+                if len(consumers) != 1:
+                    raise SchemaError(
+                        "remote-state destination requires its exact consumer",
+                        path=f"{path}.placements",
+                    )
+                consumer = consumers[0]
+                input_indices = tuple(
+                    index for index, operand in enumerate(consumer.compute.inputs)
+                    if operand.value_id == tensor_ref
+                ) if consumer.compute is not None else ()
+                consumer_uses = tuple(
+                    use for use in uses_by_task[consumer.id]
+                    if (
+                        use.role is BufferUseRole.COMP_INPUT
+                        and use.operand_index in input_indices
+                    )
+                )
+                recv_runtime = runtime_by_task.get(recv.id)
+                wait_runtime = runtime_by_task.get(wait.id)
+                if (
+                    len(input_indices) != 1
+                    or len(consumer_uses) != 1
+                    or wait.deps != (recv.id,)
+                    or wait.id not in consumer.deps
+                    or recv_runtime is None
+                    or wait_runtime is None
+                    or recv_runtime.token_symbol != wait_runtime.token_symbol
+                    or recv_runtime.event_symbol != wait_runtime.event_symbol
+                    or set(state_uses_by_task).intersection(
+                        task.id for task in (*transfer_tasks, consumer)
+                    )
+                ):
+                    raise SchemaError(
+                        "remote-state destination must be RECV -> WAIT -> consumer",
+                        path=f"{path}.core_orders",
+                    )
+                if (
+                    transfer_buffer_use(
+                        recv, BufferUseRole.RECV_DESTINATION
+                    ).binding_id != consumer_uses[0].binding_id
+                ):
+                    raise SchemaError(
+                        "remote-state RECV and consumer input must share one buffer",
+                        path=f"{path}.task_buffer_uses",
+                    )
+                component = (recv, wait, consumer)
+                required_initiators = {
+                    MemoryInitiator.NOC_RX, MemoryInitiator.COMPUTE,
+                }
+            else:
+                raise SchemaError(
+                    "remote-state endpoint must contain SEND or RECV/WAIT",
+                    path=f"{path}.placements",
+                )
+            component_core_ids = {placements[task.id] for task in component}
+            if len(component_core_ids) != 1:
+                raise SchemaError(
+                    "remote-state endpoint chain must share one core",
+                    path=f"{path}.placements",
+                )
+            component_core = cores[next(iter(component_core_ids))]
+            component_profile = profile_index[component_core.sram_profile_ref]
+            if not any(
+                required_initiators.issubset(region.access)
+                for region in component_profile.regions
+            ):
+                raise SchemaError(
+                    "remote-state endpoint core lacks a compatible SRAM region",
+                    path=f"{path}.placements",
+                )
+
         uses_by_binding: dict[str, list[TaskBufferUse]] = {
             binding.id: [] for binding in self.buffer_bindings
         }
@@ -8625,6 +9307,10 @@ class IntraDieScheduleSet:
                 dag, ir1, f"{path}.schedules[{index}]",
                 dp_route_plan=(dp_route_plan if dag.dp_gradient_plan_id is not None
                                else None),
+                remote_state_stagings=tuple(
+                    contract for contract in projection.remote_state_stagings
+                    if contract.id in dag.remote_state_staging_ids
+                ),
             )
             bindings = {binding.flow_id: binding for binding in schedule.flow_routes}
             for flow in dag.flows:

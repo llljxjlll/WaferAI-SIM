@@ -1,10 +1,9 @@
 """Exact owner-aware IR2 candidate for all produced EP2 remote payloads.
 
 The pass projects every ordinary IR-1 node to its one physical EP owner and
-materializes typed SEND/RECV/WAIT transport for produced values.  Remote
-router state remains an explicit admission gap until a typed state-transfer
-contract exists.  Scheduling, GlobalAction linking, native lowering, and
-runtime claims remain outside this pass.
+materializes typed SEND/RECV/WAIT transport for produced values and remote
+router parameters.  The result is schedule-ready; GlobalAction linking, native
+lowering, and runtime claims remain outside this pass.
 """
 
 from __future__ import annotations
@@ -28,6 +27,8 @@ from ..schema.ir2 import (
     SemanticFlow,
     SemanticTask,
     StateIoOrigin,
+    StateStagingValue,
+    StateTransferOrigin,
     SemanticTaskKind,
     SyncContract,
     TensorSlice,
@@ -36,11 +37,21 @@ from ..schema.ir2 import (
     canonical_intermediate_transfer_id,
     canonical_intermediate_transfer_region_id,
     canonical_intermediate_transfer_task_id,
+    canonical_state_staging_value_id,
+    canonical_state_transfer_completion_event,
+    canonical_state_transfer_flow_id,
+    canonical_state_transfer_payload_id,
+    canonical_state_transfer_region_id,
+    canonical_state_transfer_task_id,
 )
 from ..schema.moe_compile_sequence import MoeCompileSequence
+from ..schema.state_transfer import RemoteStateStagingContract
 from .moe_full_train_ep2_reverse_rank_plan import (
     MoeEp2RemotePayload,
     MoeEp2ReverseRankPlan,
+)
+from .moe_full_train_ep2_remote_state_staging import (
+    build_moe_ep2_remote_state_staging_candidate,
 )
 from .moe_full_train_ep2_signed_backward_source import (
     MoeEp2SignedBackwardSource,
@@ -58,7 +69,7 @@ _PRODUCER_PASS = "moe_ep2_owner_aware_project_to_ir2"
 
 @dataclass(frozen=True, slots=True)
 class MoeEp2OwnerAwareIr2Candidate:
-    """Source-recomputable owner projection, without scheduler/runtime claims."""
+    """Source-recomputable owner projection with explicit readiness claims."""
 
     source_ir1_id: str
     source_signed_plan_id: str
@@ -66,9 +77,11 @@ class MoeEp2OwnerAwareIr2Candidate:
     transfer_ref: str
     transfer_refs: tuple[str, ...]
     owner_sites: tuple[tuple[str, int, int], ...]
+    remote_state_staging_refs: tuple[str, ...]
     missing_typed_remote_state_admission: tuple[str, ...]
     projection: IR2ProjectionResult
     schedule_ready: bool
+    lowering_ready: bool
     linked: bool
     runtime_verified: bool
 
@@ -85,6 +98,19 @@ class MoeEp2OwnerAwareIr2Candidate:
                 "EP2 owner-aware IR2 differs from exact source/signed transport",
                 path="moe_ep2_owner_aware_ir2_candidate",
             )
+
+
+@dataclass(frozen=True, slots=True)
+class _RemoteStateSpec:
+    contract: RemoteStateStagingContract
+    payload: MoeEp2RemotePayload
+    dma: SemanticTask
+    staging: StateStagingValue
+    flow_id: str
+    send: SemanticTask
+    recv: SemanticTask
+    wait: SemanticTask
+    flows: tuple[tuple[int, SemanticFlow], ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -380,6 +406,165 @@ def _build_transfer(
     )
 
 
+def _build_remote_state(
+    contract: RemoteStateStagingContract,
+    payload: MoeEp2RemotePayload,
+    *,
+    ir1,
+    dag_by_die: dict[int, IntraDieDAG],
+) -> _RemoteStateSpec:
+    contract.validate_against(ir1)
+    accesses = {item.id: item for item in ir1.state_accesses}
+    declarations = {
+        item.id: item for item in ir1.persistent_state_manifest.declarations
+    }
+    access = accesses[contract.source_state_access_ref]
+    declaration = declarations[access.state_ref]
+    if (
+        payload.source_state_ref != access.state_ref
+        or payload.value_ref != declaration.identity.tensor_ref
+        or payload.consumer_node_refs != (access.node_ref,)
+        or payload.source_rank != access.rank
+        or payload.destination_rank != contract.destination_rank
+        or payload.route_ref != contract.pair_route_ref
+        or payload.bytes != declaration.tensor_bytes
+        or payload.die_path != (payload.source_die, payload.destination_die)
+    ):
+        raise SchemaError(
+            "remote state contract differs from its exact EP2 payload",
+            path=f"remote_state_stagings.{contract.id}",
+        )
+    source_dag = dag_by_die[payload.source_die]
+    dma_matches = tuple(
+        task for task in source_dag.tasks
+        if isinstance(task.origin_ref, StateIoOrigin)
+        and task.origin_ref.state_access_ref == access.id
+        and task.kind is SemanticTaskKind.DMA_IN
+    )
+    staging_id = canonical_state_staging_value_id(access.id)
+    staging_matches = tuple(
+        value for value in source_dag.state_staging_values
+        if value.id == staging_id
+    )
+    if len(dma_matches) != 1 or len(staging_matches) != 1:
+        raise SchemaError(
+            "remote owner lacks one canonical HBM DMA/staging value",
+            path=f"remote_state_stagings.{contract.id}",
+        )
+    old_dma = dma_matches[0]
+    old_staging = staging_matches[0]
+    value = next(item for item in ir1.values if item.id == payload.value_ref)
+    shape = declaration.shape
+    source_slice = TensorSlice(staging_id, (0,) * len(shape), shape)
+    logical_slice = TensorSlice(
+        canonical_state_transfer_payload_id(contract.id),
+        (0,) * len(shape),
+        shape,
+    )
+    destination_slice = TensorSlice(value.id, (0,) * len(shape), shape)
+    flow_id = canonical_state_transfer_flow_id(contract.id)
+    send_id = canonical_state_transfer_task_id(
+        contract.id, SemanticTaskKind.SEND, payload.source_die
+    )
+    recv_id = canonical_state_transfer_task_id(
+        contract.id, SemanticTaskKind.RECV, payload.destination_die
+    )
+    wait_id = canonical_state_transfer_task_id(
+        contract.id, SemanticTaskKind.WAIT, payload.destination_die
+    )
+    dma = replace(
+        old_dma,
+        deps=(),
+        dma=replace(old_dma.dma, access_task_refs=(send_id,)),
+    )
+    source_origin = StateTransferOrigin(
+        OriginKind.STATE_TRANSFER, contract.id, payload.source_rank
+    )
+    destination_origin = StateTransferOrigin(
+        OriginKind.STATE_TRANSFER, contract.id, payload.destination_rank
+    )
+    send = SemanticTask(
+        id=send_id, kind=SemanticTaskKind.SEND, origin_ref=source_origin,
+        region_id=canonical_state_transfer_region_id(
+            contract.id, payload.source_die
+        ),
+        op_kind=OpKind.P2P, member_id=None, flow_id=flow_id, chunk_id=None,
+        collective_step=None, source_rank=payload.source_rank,
+        destination_rank=payload.destination_rank,
+        tensor_slice=source_slice, bytes=payload.bytes,
+        dtype=declaration.dtype, shape=shape,
+        read_values=(staging_id,), write_values=(), compute=None,
+        reduction=None,
+        sync=SyncContract(
+            canonical_state_transfer_completion_event(
+                contract.id, SemanticTaskKind.SEND, payload.source_die
+            ), None, None,
+        ),
+        deps=(dma.id,),
+    )
+    recv_event = canonical_state_transfer_completion_event(
+        contract.id, SemanticTaskKind.RECV, payload.destination_die
+    )
+    recv = SemanticTask(
+        id=recv_id, kind=SemanticTaskKind.RECV, origin_ref=destination_origin,
+        region_id=canonical_state_transfer_region_id(
+            contract.id, payload.destination_die
+        ),
+        op_kind=OpKind.P2P, member_id=None, flow_id=flow_id, chunk_id=None,
+        collective_step=None, source_rank=payload.source_rank,
+        destination_rank=payload.destination_rank,
+        tensor_slice=destination_slice, bytes=payload.bytes,
+        dtype=declaration.dtype, shape=shape,
+        read_values=(), write_values=(value.id,), compute=None,
+        reduction=None, sync=SyncContract(recv_event, None, None), deps=(),
+    )
+    wait = SemanticTask(
+        id=wait_id, kind=SemanticTaskKind.WAIT, origin_ref=destination_origin,
+        region_id=canonical_state_transfer_region_id(
+            contract.id, payload.destination_die
+        ),
+        op_kind=OpKind.P2P, member_id=None, flow_id=None, chunk_id=None,
+        collective_step=None, source_rank=None, destination_rank=None,
+        tensor_slice=None, bytes=0, dtype=None, shape=(),
+        read_values=(), write_values=(), compute=None, reduction=None,
+        sync=SyncContract(
+            canonical_state_transfer_completion_event(
+                contract.id, SemanticTaskKind.WAIT, payload.destination_die
+            ), recv_event, None,
+        ),
+        deps=(recv.id,),
+    )
+    staging = replace(
+        old_staging,
+        producer_tasks=(dma.id,),
+        consumer_tasks=(send.id,),
+    )
+    flows = tuple(
+        (
+            die_id,
+            SemanticFlow(
+                id=flow_id,
+                logical_channel=f"remote_state_staging.{contract.id}",
+                pair_route_ref=contract.pair_route_ref,
+                source_rank=payload.source_rank,
+                destination_rank=payload.destination_rank,
+                source_die=payload.source_die,
+                destination_die=payload.destination_die,
+                die_path=payload.die_path,
+                tensor_slice=logical_slice,
+                bytes=payload.bytes,
+                dtype=declaration.dtype,
+                task_ids=((send.id,) if die_id == payload.source_die
+                          else (recv.id,)),
+            ),
+        )
+        for die_id in payload.die_path
+    )
+    return _RemoteStateSpec(
+        contract, payload, dma, staging, flow_id, send, recv, wait, flows
+    )
+
+
 def _derive(
     bridge: MoeEp2SignedBackwardSource,
     plan: MoeEp2ReverseRankPlan,
@@ -448,6 +633,37 @@ def _derive(
     base = NaiveProjectToIR2().run(ir1, (), (), state_transfers=())
     dag_by_die = {dag.die_id: dag for dag in base.dags}
     ir1_values = {value.id: value for value in ir1.values}
+    remote_candidate = build_moe_ep2_remote_state_staging_candidate(
+        plan, source, sequence
+    )
+    access_by_id = {item.id: item for item in ir1.state_accesses}
+    remote_contracts = tuple(sorted(
+        remote_candidate.contracts,
+        key=lambda item: (
+            item.source_state_access_ref,
+            item.destination_rank,
+            item.pair_route_ref,
+            item.id,
+        ),
+    ))
+    remote_specs = tuple(
+        _build_remote_state(
+            contract,
+            next(
+                payload for payload in remote_state
+                if payload.source_state_ref
+                == access_by_id[contract.source_state_access_ref].state_ref
+            ),
+            ir1=ir1,
+            dag_by_die=dag_by_die,
+        )
+        for contract in remote_contracts
+    )
+    if len(remote_specs) != 2:
+        raise SchemaError(
+            "owner projection requires two typed remote-state stagings",
+            path="remote_state_stagings",
+        )
     transfers = tuple(
         _build_transfer(
             payload, bridge=bridge, ir1_values=ir1_values,
@@ -472,6 +688,33 @@ def _derive(
     recv_by_die_value: dict[int, dict[str, str]] = {}
     transfer_tasks_by_die: dict[int, list[SemanticTask]] = {}
     transfer_flows_by_die: dict[int, list[SemanticFlow]] = {}
+    dma_replacements = {item.dma.id: item.dma for item in remote_specs}
+    remote_staging_by_id = {
+        item.staging.id: item.staging for item in remote_specs
+    }
+    for item in remote_specs:
+        payload = item.payload
+        post_by_task.setdefault(item.dma.id, []).append(item.send)
+        destination = _ordinary_task(
+            dag_by_die[payload.destination_die],
+            payload.consumer_node_refs[0],
+            payload.destination_rank,
+        )
+        pre_by_task.setdefault(destination.id, []).extend(
+            (item.recv, item.wait)
+        )
+        consumer_waits.setdefault(destination.id, []).append(item.wait.id)
+        recv_by_die_value.setdefault(payload.destination_die, {})[
+            payload.value_ref
+        ] = item.recv.id
+        for die_id, task in (
+            (payload.source_die, item.send),
+            (payload.destination_die, item.recv),
+            (payload.destination_die, item.wait),
+        ):
+            transfer_tasks_by_die.setdefault(die_id, []).append(task)
+        for die_id, flow in item.flows:
+            transfer_flows_by_die.setdefault(die_id, []).append(flow)
     for transfer in transfers:
         payload = transfer.payload
         source_compute = _ordinary_task(
@@ -507,10 +750,15 @@ def _derive(
         for die_id, flow in transfer.flows:
             transfer_flows_by_die.setdefault(die_id, []).append(flow)
 
+    remote_source_die_by_access = {
+        item.contract.source_state_access_ref: item.payload.source_die
+        for item in remote_specs
+    }
     rebuilt = []
     for base_dag in base.dags:
         filtered: list[SemanticTask] = []
         for task in base_dag.tasks:
+            task = dma_replacements.get(task.id, task)
             task_origin = task.origin_ref
             if isinstance(task_origin, OrdinaryNodeOrigin):
                 expected_rank, expected_die = owner[task_origin.op_id]
@@ -520,7 +768,11 @@ def _derive(
                 ):
                     continue
             if isinstance(task_origin, StateIoOrigin):
-                _expected_rank, expected_die = owner[task_origin.node_ref]
+                expected_die = remote_source_die_by_access.get(
+                    task_origin.state_access_ref
+                )
+                if expected_die is None:
+                    _expected_rank, expected_die = owner[task_origin.node_ref]
                 if base_dag.die_id != expected_die:
                     continue
             filtered.extend(pre_by_task.get(task.id, ()))
@@ -569,6 +821,25 @@ def _derive(
                     node_order[origin.node_ref], origin.rank,
                     0 if task.kind is SemanticTaskKind.DMA_IN else 3,
                     0, state_access_order[origin.state_access_ref], 0,
+                )
+            if isinstance(origin, StateTransferOrigin):
+                access = access_by_id[
+                    next(
+                        item.contract.source_state_access_ref
+                        for item in remote_specs
+                        if item.contract.id == origin.state_transfer_ref
+                    )
+                ]
+                node_position = node_order[access.node_ref]
+                phase = {
+                    SemanticTaskKind.RECV: -2,
+                    SemanticTaskKind.WAIT: -1,
+                    SemanticTaskKind.SEND: 2,
+                }[task.kind]
+                return (
+                    node_position, origin.rank,
+                    0 if task.kind is not SemanticTaskKind.SEND else 2,
+                    phase, state_access_order[access.id], 0,
                 )
             if isinstance(origin, IntermediateTransferOrigin):
                 if task.kind is SemanticTaskKind.SEND:
@@ -628,6 +899,28 @@ def _derive(
             transfer_regions[region.id] = region
             for task_id in task_ids:
                 region_by_task[task_id] = region.id
+        for item in remote_specs:
+            local = tuple(
+                task for task in tasks
+                if isinstance(task.origin_ref, StateTransferOrigin)
+                and task.origin_ref.state_transfer_ref == item.contract.id
+            )
+            if not local:
+                continue
+            task_ids = tuple(task.id for task in local)
+            region = IntraDieRegion(
+                id=canonical_state_transfer_region_id(
+                    item.contract.id, base_dag.die_id
+                ),
+                fusion_plan_id=None,
+                standalone_collective_plan_id=None,
+                lowering=RegionLowering.STRICT_STATE_TRANSFER,
+                task_ids=task_ids,
+                state_transfer_ref=item.contract.id,
+            )
+            transfer_regions[region.id] = region
+            for task_id in task_ids:
+                region_by_task[task_id] = region.id
         regions = []
         seen_regions = set()
         all_regions = {**ordinary_regions, **transfer_regions}
@@ -663,19 +956,22 @@ def _derive(
             if access_ref in actual_state_access_ids
         )
         local_state_staging_values = tuple(
-            replace(
-                value,
-                producer_tasks=tuple(
-                    task_ref for task_ref in value.producer_tasks
-                    if task_ref in kept_task_ids
-                ),
-                consumer_tasks=tuple(
-                    task_ref for task_ref in value.consumer_tasks
-                    if task_ref in kept_task_ids
+            remote_staging_by_id.get(
+                value.id,
+                replace(
+                    value,
+                    producer_tasks=tuple(
+                        task_ref for task_ref in value.producer_tasks
+                        if task_ref in kept_task_ids
+                    ),
+                    consumer_tasks=tuple(
+                        task_ref for task_ref in value.consumer_tasks
+                        if task_ref in kept_task_ids
+                    ),
                 ),
             )
             for value in base_dag.state_staging_values
-            if any(
+            if value.id in remote_staging_by_id or any(
                 task_ref in kept_task_ids
                 for task_ref in value.producer_tasks + value.consumer_tasks
             )
@@ -700,6 +996,10 @@ def _derive(
             state_access_ids=local_state_access_ids,
             state_staging_values=local_state_staging_values,
             state_transfer_ids=base_dag.state_transfer_ids,
+            remote_state_staging_ids=tuple(
+                item.contract.id for item in remote_specs
+                if base_dag.die_id in item.payload.die_path
+            ),
             **({"swizzle_values": base_dag.swizzle_values}
                if base_dag.swizzle_values else {}),
             dp_gradient_plan_id=base_dag.dp_gradient_plan_id,
@@ -713,6 +1013,7 @@ def _derive(
         dags=tuple(rebuilt),
         source_state_manifest_id=base.source_state_manifest_id,
         state_transfers=base.state_transfers,
+        remote_state_stagings=remote_contracts,
         dp_gradient_plan_id=base.dp_gradient_plan_id,
         dp_sync_refs=base.dp_sync_refs,
     )
@@ -732,11 +1033,13 @@ def _derive(
         transfer_ref=dexpert.origin.transfer_ref,
         transfer_refs=transfer_refs,
         owner_sites=owner_sites,
-        missing_typed_remote_state_admission=tuple(
-            payload.value_ref for payload in remote_state
+        remote_state_staging_refs=tuple(
+            item.contract.id for item in remote_specs
         ),
+        missing_typed_remote_state_admission=(),
         projection=projection,
-        schedule_ready=False,
+        schedule_ready=True,
+        lowering_ready=False,
         linked=False,
         runtime_verified=False,
     )

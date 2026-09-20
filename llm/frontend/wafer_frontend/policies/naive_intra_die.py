@@ -39,6 +39,7 @@ from ..schema.ir2 import (
     swizzle_temporary_tensor_domains,
     dense_row_major_view_byte_addend,
 )
+from ..schema.state_transfer import RemoteStateStagingContract
 from ..schema.persistent_state import (
     PersistentStateAccess,
     PersistentStateLifetime,
@@ -366,6 +367,7 @@ def _minimum_root(
 def _ordinary_schedule(
     dag: IntraDieDAG, ir1: IR1, *, wire_address_limit_bytes: int | None = None,
     dp_route_plan: DenseDP2RoutePlan | None = None,
+    remote_state_stagings: tuple[RemoteStateStagingContract, ...] = (),
 ) -> IntraDieSchedule:
     # Each replica projection still contains empty DAG shells for the other
     # replica's physical dies.  Only an owning die can carry this DP route.
@@ -1690,7 +1692,10 @@ def _ordinary_schedule(
         runtime_bindings=runtime_bindings,
         core_orders=core_orders,
     )
-    result.validate_against(dag, ir1, dp_route_plan=dp_route_plan)
+    result.validate_against(
+        dag, ir1, dp_route_plan=dp_route_plan,
+        remote_state_stagings=remote_state_stagings,
+    )
     return result
 
 
@@ -1730,6 +1735,10 @@ class NaiveIntraDiePolicy:
                 dag, ir1,
                 wire_address_limit_bytes=self.wire_address_limit_bytes,
                 dp_route_plan=dp_route_plan,
+                remote_state_stagings=tuple(
+                    contract for contract in projection.remote_state_stagings
+                    if contract.id in dag.remote_state_staging_ids
+                ),
             ) for dag in projection.dags
         )
         result = IntraDieScheduleSet.create(

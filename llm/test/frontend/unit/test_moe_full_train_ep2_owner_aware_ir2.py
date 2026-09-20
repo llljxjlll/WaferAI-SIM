@@ -26,12 +26,19 @@ from llm.frontend.wafer_frontend.passes.moe_full_train_forward_ir0 import (
 from llm.frontend.wafer_frontend.passes.moe_full_train_router_score_source import (
     build_moe_trainable_signed_router_requirements,
 )
+from llm.frontend.wafer_frontend.policies.naive_intra_die import (
+    NaiveIntraDiePolicy,
+)
 from llm.frontend.wafer_frontend.schema.ir2 import (
     INTRA_DIE_DAG_SCHEMA_VERSION,
     IR2_PROJECTION_RESULT_SCHEMA_VERSION,
+    BufferUseRole,
     IntermediateTransferOrigin,
     OrdinaryNodeOrigin,
     SemanticTaskKind,
+    StateIoOrigin,
+    StateTransferOrigin,
+    StateUseAccess,
     canonical_intermediate_transfer_flow_id,
 )
 from llm.test.frontend.unit import test_moe_full_train_ep_placement as fixture_module
@@ -112,7 +119,8 @@ class MoeEp2OwnerAwareIr2Test(unittest.TestCase):
                     bridge, plan, source,
                     self.fixture.sequence, self.router,
                 )
-                self.assertFalse(candidate.schedule_ready)
+                self.assertTrue(candidate.schedule_ready)
+                self.assertFalse(candidate.lowering_ready)
                 self.assertFalse(candidate.linked)
                 self.assertFalse(candidate.runtime_verified)
 
@@ -130,8 +138,13 @@ class MoeEp2OwnerAwareIr2Test(unittest.TestCase):
                 self.assertEqual(len(produced), 5)
                 self.assertEqual(len(remote_state), 2)
                 self.assertEqual(
-                    candidate.missing_typed_remote_state_admission,
-                    tuple(item.value_ref for item in remote_state),
+                    candidate.remote_state_staging_refs,
+                    tuple(contract.id for contract
+                          in candidate.projection.remote_state_stagings),
+                )
+                self.assertEqual(len(candidate.remote_state_staging_refs), 2)
+                self.assertEqual(
+                    candidate.missing_typed_remote_state_admission, (),
                 )
                 located = {}
                 for dag in candidate.projection.dags:
@@ -281,15 +294,117 @@ class MoeEp2OwnerAwareIr2Test(unittest.TestCase):
                 self.assertEqual(origin.signed_wait_action_ref,
                                  bridge.wait_action_ref)
 
+    def test_remote_state_contracts_schedule_exact_source_and_destination_chains(self):
+        for source, _plan, bridge, candidate in self.cases:
+            with self.subTest(step=bridge.step):
+                schedule_set = NaiveIntraDiePolicy().schedule(
+                    candidate.projection, source.physical_ir1
+                )
+                dag_by_die = {dag.die_id: dag
+                              for dag in candidate.projection.dags}
+                schedule_by_die = {schedule.die_id: schedule
+                                   for schedule in schedule_set.schedules}
+                accesses = {access.id: access
+                            for access in source.physical_ir1.state_accesses}
+                manifest = source.physical_ir1.persistent_state_manifest
+                self.assertIsNotNone(manifest)
+                declarations = {item.id: item
+                                for item in manifest.declarations}
+                for contract in candidate.projection.remote_state_stagings:
+                    access = accesses[contract.source_state_access_ref]
+                    declaration = declarations[access.state_ref]
+                    tensor_ref = declaration.identity.tensor_ref
+                    self.assertIsNotNone(tensor_ref)
+                    route = next(
+                        route
+                        for group in source.physical_ir1.groups
+                        for route in group.embedding.routes
+                        if route.id == contract.pair_route_ref
+                    )
+                    source_dag = dag_by_die[route.die_path[0]]
+                    destination_dag = dag_by_die[route.die_path[-1]]
+                    source_schedule = schedule_by_die[source_dag.die_id]
+                    destination_schedule = schedule_by_die[destination_dag.die_id]
+                    remote_tasks = tuple(
+                        task for dag in (source_dag, destination_dag)
+                        for task in dag.tasks
+                        if isinstance(task.origin_ref, StateTransferOrigin)
+                        and task.origin_ref.state_transfer_ref == contract.id
+                    )
+                    send = next(task for task in remote_tasks
+                                if task.kind is SemanticTaskKind.SEND)
+                    recv = next(task for task in remote_tasks
+                                if task.kind is SemanticTaskKind.RECV)
+                    wait = next(task for task in remote_tasks
+                                if task.kind is SemanticTaskKind.WAIT)
+                    dma = next(
+                        task for task in source_dag.tasks
+                        if isinstance(task.origin_ref, StateIoOrigin)
+                        and task.origin_ref.state_access_ref == access.id
+                    )
+                    consumer = next(
+                        task for task in destination_dag.tasks
+                        if isinstance(task.origin_ref, OrdinaryNodeOrigin)
+                        and task.origin_ref.op_id == access.node_ref
+                        and task.origin_ref.rank == contract.destination_rank
+                    )
+                    self.assertEqual(dma.dma.access_task_refs, (send.id,))
+                    self.assertEqual(send.deps, (dma.id,))
+                    self.assertEqual(wait.deps, (recv.id,))
+                    self.assertIn(wait.id, consumer.deps)
+                    source_uses = {
+                        use.role: use for use in source_schedule.task_buffer_uses
+                        if use.task_id in (dma.id, send.id)
+                    }
+                    self.assertEqual(
+                        source_uses[BufferUseRole.DMA_DESTINATION].binding_id,
+                        source_uses[BufferUseRole.SEND_SOURCE].binding_id,
+                    )
+                    recv_use = next(
+                        use for use in destination_schedule.task_buffer_uses
+                        if use.task_id == recv.id
+                        and use.role is BufferUseRole.RECV_DESTINATION
+                    )
+                    consumer_use = next(
+                        use for use in destination_schedule.task_buffer_uses
+                        if use.task_id == consumer.id
+                        and use.role is BufferUseRole.COMP_INPUT
+                        and consumer.compute.inputs[use.operand_index].value_id
+                        == tensor_ref
+                    )
+                    self.assertEqual(recv_use.binding_id,
+                                     consumer_use.binding_id)
+                    remote_state_uses = tuple(
+                        use for schedule in schedule_set.schedules
+                        for use in schedule.task_state_uses
+                        if use.task_id in {dma.id, send.id, recv.id, wait.id}
+                    )
+                    self.assertEqual(len(remote_state_uses), 1)
+                    self.assertEqual(remote_state_uses[0].task_id, dma.id)
+                    self.assertIs(remote_state_uses[0].access,
+                                  StateUseAccess.READ)
+                first_dag = next(
+                    dag for dag in candidate.projection.dags
+                    if dag.remote_state_staging_ids
+                )
+                first_schedule = schedule_by_die[first_dag.die_id]
+                with self.assertRaisesRegex(
+                    SchemaError, "requires exactly the DAG remote-state"
+                ):
+                    first_schedule.validate_against(
+                        first_dag, source.physical_ir1,
+                        remote_state_stagings=(),
+                    )
+
     def test_schema_and_candidate_tampering_fail_closed(self):
         source, plan, bridge, candidate = self.cases[0]
         self.assertEqual(
             INTRA_DIE_DAG_SCHEMA_VERSION,
-            "wafer_frontend.intra_die_dag/v1alpha16",
+            "wafer_frontend.intra_die_dag/v1alpha17",
         )
         self.assertEqual(
             IR2_PROJECTION_RESULT_SCHEMA_VERSION,
-            "wafer_frontend.ir2_projection_result/v1alpha15",
+            "wafer_frontend.ir2_projection_result/v1alpha16",
         )
         with self.assertRaisesRegex(
             SchemaError, "differs from exact source/signed transport"
@@ -306,7 +421,9 @@ class MoeEp2OwnerAwareIr2Test(unittest.TestCase):
         ):
             replace(
                 candidate,
-                missing_typed_remote_state_admission=(),
+                remote_state_staging_refs=(
+                    candidate.remote_state_staging_refs[:-1]
+                ),
             ).validate_against(
                 bridge, plan, source,
                 self.fixture.sequence, self.router,

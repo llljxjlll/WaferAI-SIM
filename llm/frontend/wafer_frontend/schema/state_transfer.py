@@ -272,9 +272,9 @@ class StateTransferContract:
 class RemoteStateStagingContract:
     """Owner-HBM parameter staged into a remote consumer SRAM.
 
-    Payload metadata and placement are resolved from IR-1. This source-only
-    contract is intentionally excluded from StateTransferLike until IR-2,
-    scheduling and lowering acquire an exact executable interpretation.
+    Payload metadata and placement are resolved from IR-1. IR-2 projection
+    and scheduling give this source-only contract an exact executable shape;
+    lowering admission remains explicit and separate from legacy KV transfers.
     """
 
     schema_version: str
