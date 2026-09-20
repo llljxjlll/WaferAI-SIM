@@ -164,6 +164,23 @@ class ProjectToIR2Context:
             raise SchemaError(
                 "must be an immutable tuple", path=f"{path}.state_transfers"
             )
+        canonical_transfers = tuple(
+            sorted(
+                self.state_transfers,
+                key=lambda transfer: (
+                    transfer.source_ir1_id,
+                    transfer.source_state_access_ref,
+                    transfer.destination_state_access_ref,
+                    transfer.pair_route_ref,
+                    transfer.id,
+                ),
+            )
+        )
+        if self.state_transfers != canonical_transfers:
+            raise SchemaError(
+                "state transfers must use canonical source/destination order",
+                path=f"{path}.state_transfers",
+            )
         transfer_ids: set[str] = set()
         source_keys: set[tuple[str, str]] = set()
         destination_keys: set[tuple[str, str]] = set()
