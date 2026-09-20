@@ -102,7 +102,7 @@ class Stage4ProjectSegmentedStateTransferTest(unittest.TestCase):
                 )
                 for dag in projection.dags
             ],
-            [(0, 112, 48, 52, 4), (1, 144, 80, 56, 8), (2, 172, 64, 52, 8)],
+            [(0, 120, 48, 52, 4), (1, 152, 80, 56, 8), (2, 172, 64, 52, 8)],
         )
         transfer_tasks = tuple(
             task

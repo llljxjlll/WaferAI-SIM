@@ -18,7 +18,7 @@ from ..schema.ir0 import (
     StateAccess,
     StateAccessMode,
 )
-from ..schema.common import TensorValue
+from ..schema.common import TensorValue, stable_artifact_id
 from ..schema.persistent_state import (
     PersistentStateDecl,
     PersistentStateIdentity,
@@ -27,6 +27,7 @@ from ..schema.persistent_state import (
 from ..schema.serde import canonical_digest
 from ..schema.stage4_pd import Stage4PdMode, Stage4PdPlan
 from .build_ir0 import build_ir0_template_for_profile
+from .discover_fusion import DISCOVER_FUSION_SCHEMA_VERSION
 from .logical_expand import logical_expand
 from .validate_ir0 import DenseIR0Validator
 
@@ -112,7 +113,25 @@ def _namespace_graph(
     candidates = tuple(
         replace(
             candidate,
-            id=f"{prefix}.{candidate.id}",
+            id=stable_artifact_id(
+                "fusion_candidate",
+                {
+                    "members": tuple(
+                        node_ids[item] for item in candidate.members
+                    ),
+                    "boundary_inputs": tuple(
+                        value_ids[item]
+                        for item in candidate.boundary_inputs
+                    ),
+                    "boundary_outputs": tuple(
+                        value_ids[item]
+                        for item in candidate.boundary_outputs
+                    ),
+                    "semantic_contract": candidate.semantic_contract,
+                    "origin": candidate.origin,
+                },
+                schema_version=DISCOVER_FUSION_SCHEMA_VERSION,
+            ),
             members=tuple(node_ids[item] for item in candidate.members),
             boundary_inputs=tuple(
                 value_ids[item] for item in candidate.boundary_inputs
