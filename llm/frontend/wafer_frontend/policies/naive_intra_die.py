@@ -35,6 +35,7 @@ from ..schema.ir2 import (
     TaskPlacement,
     TaskStateUse,
     TensorSlice,
+    transfer_task_endpoint_rank,
     swizzle_temporary_tensor_domains,
     dense_row_major_view_byte_addend,
 )
@@ -64,7 +65,7 @@ _USE_ROLE_ORDER = {
     )
 }
 NAIVE_INTRADIE_POLICY_SCHEMA_VERSION = (
-    "wafer_frontend.naive_intra_die_policy/v8"
+    "wafer_frontend.naive_intra_die_policy/v9"
 )
 _DTYPE_BYTES = {DType.FP16: 2, DType.FP32: 4, DType.INT32: 4}
 
@@ -280,10 +281,23 @@ def _ordinary_rank_local_view(
         and placement.rank == 0
         and placement.logical_coord == (0, 0)
     )
-    if not singleton_ep and (len(group.logical_shape) != 1
-                             or len(placement.logical_coord) != 1):
+    replicated_ep2 = (
+        group.axis.value == "ep"
+        and group.logical_shape == (1, 2)
+        and tuple(
+            (candidate.rank, candidate.logical_coord)
+            for candidate in group.placements
+        ) == ((0, (0, 0)), (1, (0, 1)))
+        and value.sharding.mesh_ref == group.mesh_ref
+        and all(axis is not group.axis for axis in value.sharding.dim_map)
+        and group.axis not in value.sharding.partial
+    )
+    if not (singleton_ep or replicated_ep2) and (
+        len(group.logical_shape) != 1
+        or len(placement.logical_coord) != 1
+    ):
         _fail(
-            "naive ordinary sharding requires a one-axis physical group or exact TP1/EP1 singleton",
+            "naive ordinary sharding requires a one-axis physical group, exact TP1/EP1 singleton, or exact replicated EP2 full view",
             f"ir1.groups.{group.id}.logical_shape",
         )
     mapped_dimensions = tuple(
@@ -1623,7 +1637,8 @@ def _ordinary_schedule(
             task_by_id[dependency]
             for dependency in task.deps
             if task_by_id[dependency].kind is SemanticTaskKind.RECV
-            and task_by_id[dependency].origin_ref.rank == task.origin_ref.rank
+            and transfer_task_endpoint_rank(task_by_id[dependency])
+            == transfer_task_endpoint_rank(task)
             and task_by_id[dependency].sync is not None
             and task_by_id[dependency].sync.completion_event
             == task.sync.wait_event

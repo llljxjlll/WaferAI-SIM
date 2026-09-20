@@ -1,7 +1,10 @@
-"""Exact owner-aware IR2 candidate for the EP2 dExpert1 handoff.
+"""Exact owner-aware IR2 candidate for all produced EP2 remote payloads.
 
-This pass closes only the canonical projection gap.  It keeps scheduling,
-GlobalAction linking, native lowering, and runtime claims outside its scope.
+The pass projects every ordinary IR-1 node to its one physical EP owner and
+materializes typed SEND/RECV/WAIT transport for produced values.  Remote
+router state remains an explicit admission gap until a typed state-transfer
+contract exists.  Scheduling, GlobalAction linking, native lowering, and
+runtime claims remain outside this pass.
 """
 
 from __future__ import annotations
@@ -24,16 +27,21 @@ from ..schema.ir2 import (
     RegionLowering,
     SemanticFlow,
     SemanticTask,
+    StateIoOrigin,
     SemanticTaskKind,
     SyncContract,
     TensorSlice,
     canonical_intermediate_transfer_completion_event,
+    canonical_intermediate_transfer_flow_id,
     canonical_intermediate_transfer_id,
     canonical_intermediate_transfer_region_id,
     canonical_intermediate_transfer_task_id,
 )
 from ..schema.moe_compile_sequence import MoeCompileSequence
-from .moe_full_train_ep2_reverse_rank_plan import MoeEp2ReverseRankPlan
+from .moe_full_train_ep2_reverse_rank_plan import (
+    MoeEp2RemotePayload,
+    MoeEp2ReverseRankPlan,
+)
 from .moe_full_train_ep2_signed_backward_source import (
     MoeEp2SignedBackwardSource,
 )
@@ -56,7 +64,9 @@ class MoeEp2OwnerAwareIr2Candidate:
     source_signed_plan_id: str
     source_signed_flow_ref: str
     transfer_ref: str
+    transfer_refs: tuple[str, ...]
     owner_sites: tuple[tuple[str, int, int], ...]
+    missing_typed_remote_state_admission: tuple[str, ...]
     projection: IR2ProjectionResult
     schedule_ready: bool
     linked: bool
@@ -77,6 +87,18 @@ class MoeEp2OwnerAwareIr2Candidate:
             )
 
 
+@dataclass(frozen=True, slots=True)
+class _TransferSpec:
+    payload: MoeEp2RemotePayload
+    origin: IntermediateTransferOrigin
+    flow_id: str
+    send: SemanticTask
+    recv: SemanticTask
+    wait: SemanticTask
+    transit: tuple[tuple[int, SemanticTask], ...]
+    flows: tuple[tuple[int, SemanticFlow], ...]
+
+
 def _ordinary_task(dag: IntraDieDAG, node_ref: str, rank: int) -> SemanticTask:
     matches = tuple(
         task for task in dag.tasks
@@ -92,8 +114,10 @@ def _ordinary_task(dag: IntraDieDAG, node_ref: str, rank: int) -> SemanticTask:
 
 
 def _rebuild_values(
-    base: IntraDieDAG, tasks: tuple[SemanticTask, ...],
-    *, transfer_value_ref: str, recv_id: str | None,
+    base: IntraDieDAG,
+    tasks: tuple[SemanticTask, ...],
+    *,
+    recv_by_value: dict[str, str],
 ) -> tuple[IntraDieValue, ...]:
     task_ids = {task.id for task in tasks}
     metadata = {value.id: value for value in base.values}
@@ -116,8 +140,8 @@ def _rebuild_values(
         producers = tuple(
             task_ref for task_ref in old.producer_tasks if task_ref in task_ids
         )
-        if value_ref == transfer_value_ref and recv_id is not None:
-            producers = (recv_id,)
+        if value_ref in recv_by_value:
+            producers = (recv_by_value[value_ref],)
         consumers = tuple(
             task.id for task in tasks if value_ref in task.read_values
         )
@@ -125,6 +149,235 @@ def _rebuild_values(
             old, producer_tasks=producers, consumer_tasks=consumers,
         ))
     return tuple(result)
+
+
+def _signed_refs(
+    payload: MoeEp2RemotePayload,
+    bridge: MoeEp2SignedBackwardSource,
+) -> tuple[str, str, str, str]:
+    existing = (
+        payload.existing_flow_ref,
+        payload.existing_send_action_ref,
+        payload.existing_recv_action_ref,
+        payload.existing_wait_action_ref,
+    )
+    if all(item is not None for item in existing):
+        return tuple(existing)  # type: ignore[return-value]
+    if any(item is not None for item in existing):
+        raise SchemaError(
+            "produced payload has partial signed transport provenance",
+            path=f"plan.remote_payloads.{payload.value_ref}",
+        )
+    candidate = (
+        payload.candidate_backward_flow_ref,
+        payload.candidate_backward_send_action_ref,
+        payload.candidate_backward_recv_action_ref,
+        payload.candidate_backward_wait_action_ref,
+    )
+    if (
+        payload.value_ref != bridge.dexpert_value_ref
+        or candidate[0] != bridge.backward_flow_ref
+        or candidate[1:] == (None, None, None)
+    ):
+        raise SchemaError(
+            "produced payload lacks exact signed transport provenance",
+            path=f"plan.remote_payloads.{payload.value_ref}",
+        )
+    # Re-signing preserves the physical flow identity but may change action ids.
+    return (
+        bridge.backward_flow_ref,
+        bridge.send_action_ref,
+        bridge.recv_action_ref,
+        bridge.wait_action_ref,
+    )
+
+
+def _build_transfer(
+    payload: MoeEp2RemotePayload,
+    *,
+    bridge: MoeEp2SignedBackwardSource,
+    ir1_values: dict[str, object],
+    dag_by_die: dict[int, IntraDieDAG],
+) -> _TransferSpec:
+    if payload.producer_node_ref is None or payload.source_state_ref is not None:
+        raise SchemaError(
+            "intermediate transfer requires a produced IR1 value",
+            path=f"plan.remote_payloads.{payload.value_ref}",
+        )
+    if not payload.consumer_node_refs:
+        raise SchemaError(
+            "produced payload lacks a remote consumer",
+            path=f"plan.remote_payloads.{payload.value_ref}",
+        )
+    signed_flow, signed_send, signed_recv, signed_wait = _signed_refs(
+        payload, bridge
+    )
+    transfer_ref = canonical_intermediate_transfer_id(
+        value_ref=payload.value_ref,
+        producer_node_ref=payload.producer_node_ref,
+        consumer_node_ref=payload.consumer_node_refs[0],
+        pair_route_ref=payload.route_ref,
+        source_rank=payload.source_rank,
+        destination_rank=payload.destination_rank,
+        signed_plan_ref=bridge.signed_plan.id,
+        signed_flow_ref=signed_flow,
+        signed_send_action_ref=signed_send,
+        signed_recv_action_ref=signed_recv,
+        signed_wait_action_ref=signed_wait,
+    )
+    origin = IntermediateTransferOrigin(
+        kind=OriginKind.INTERMEDIATE_TRANSFER,
+        transfer_ref=transfer_ref,
+        value_ref=payload.value_ref,
+        producer_node_ref=payload.producer_node_ref,
+        consumer_node_ref=payload.consumer_node_refs[0],
+        pair_route_ref=payload.route_ref,
+        source_rank=payload.source_rank,
+        destination_rank=payload.destination_rank,
+        signed_plan_ref=bridge.signed_plan.id,
+        signed_flow_ref=signed_flow,
+        signed_send_action_ref=signed_send,
+        signed_recv_action_ref=signed_recv,
+        signed_wait_action_ref=signed_wait,
+    )
+    origin.validate("intermediate_transfer")
+    source_dag = dag_by_die[payload.source_die]
+    destination_dag = dag_by_die[payload.destination_die]
+    source_compute = _ordinary_task(
+        source_dag, payload.producer_node_ref, payload.source_rank
+    )
+    destination_computes = tuple(
+        _ordinary_task(destination_dag, consumer, payload.destination_rank)
+        for consumer in payload.consumer_node_refs
+    )
+    value = ir1_values[payload.value_ref]
+    if prod(value.shape) * _BYTES[value.dtype] != payload.bytes:
+        raise SchemaError(
+            "produced payload bytes differ from IR1 value",
+            path=f"plan.remote_payloads.{payload.value_ref}.bytes",
+        )
+    tensor_slice = TensorSlice(
+        value.id, (0,) * len(value.shape), value.shape
+    )
+    flow_id = canonical_intermediate_transfer_flow_id(transfer_ref)
+    send_id = canonical_intermediate_transfer_task_id(
+        transfer_ref, SemanticTaskKind.SEND, payload.source_die
+    )
+    recv_id = canonical_intermediate_transfer_task_id(
+        transfer_ref, SemanticTaskKind.RECV, payload.destination_die
+    )
+    wait_id = canonical_intermediate_transfer_task_id(
+        transfer_ref, SemanticTaskKind.WAIT, payload.destination_die
+    )
+    send = SemanticTask(
+        id=send_id, kind=SemanticTaskKind.SEND, origin_ref=origin,
+        region_id=canonical_intermediate_transfer_region_id(
+            transfer_ref, payload.source_die
+        ),
+        op_kind=OpKind.P2P, member_id=None, flow_id=flow_id, chunk_id=None,
+        collective_step=None, source_rank=payload.source_rank,
+        destination_rank=payload.destination_rank,
+        tensor_slice=tensor_slice, bytes=payload.bytes, dtype=value.dtype,
+        shape=value.shape, read_values=(value.id,), write_values=(),
+        compute=None, reduction=None,
+        sync=SyncContract(
+            canonical_intermediate_transfer_completion_event(
+                transfer_ref, SemanticTaskKind.SEND, payload.source_die
+            ), None, None,
+        ), deps=(source_compute.id,),
+    )
+    recv_event = canonical_intermediate_transfer_completion_event(
+        transfer_ref, SemanticTaskKind.RECV, payload.destination_die
+    )
+    recv = SemanticTask(
+        id=recv_id, kind=SemanticTaskKind.RECV, origin_ref=origin,
+        region_id=canonical_intermediate_transfer_region_id(
+            transfer_ref, payload.destination_die
+        ),
+        op_kind=OpKind.P2P, member_id=None, flow_id=flow_id, chunk_id=None,
+        collective_step=None, source_rank=payload.source_rank,
+        destination_rank=payload.destination_rank,
+        tensor_slice=tensor_slice, bytes=payload.bytes, dtype=value.dtype,
+        shape=value.shape, read_values=(), write_values=(value.id,),
+        compute=None, reduction=None,
+        sync=SyncContract(recv_event, None, None), deps=(),
+    )
+    wait = SemanticTask(
+        id=wait_id, kind=SemanticTaskKind.WAIT, origin_ref=origin,
+        region_id=canonical_intermediate_transfer_region_id(
+            transfer_ref, payload.destination_die
+        ),
+        op_kind=OpKind.P2P, member_id=None, flow_id=None, chunk_id=None,
+        collective_step=None, source_rank=None, destination_rank=None,
+        tensor_slice=None, bytes=0, dtype=None, shape=(), read_values=(),
+        write_values=(), compute=None, reduction=None,
+        sync=SyncContract(
+            canonical_intermediate_transfer_completion_event(
+                transfer_ref, SemanticTaskKind.WAIT, payload.destination_die
+            ), recv_event, None,
+        ), deps=(recv.id,),
+    )
+    transit = tuple(
+        (
+            die_id,
+            SemanticTask(
+                id=canonical_intermediate_transfer_task_id(
+                    transfer_ref, SemanticTaskKind.TRANSIT, die_id
+                ),
+                kind=SemanticTaskKind.TRANSIT, origin_ref=origin,
+                region_id=canonical_intermediate_transfer_region_id(
+                    transfer_ref, die_id
+                ),
+                op_kind=OpKind.P2P, member_id=None, flow_id=flow_id,
+                chunk_id=None, collective_step=None,
+                source_rank=payload.source_rank,
+                destination_rank=payload.destination_rank,
+                tensor_slice=tensor_slice, bytes=payload.bytes,
+                dtype=value.dtype, shape=value.shape, read_values=(),
+                write_values=(), compute=None, reduction=None,
+                sync=SyncContract(
+                    canonical_intermediate_transfer_completion_event(
+                        transfer_ref, SemanticTaskKind.TRANSIT, die_id
+                    ), None, None,
+                ), deps=(),
+            ),
+        )
+        for die_id in payload.die_path[1:-1]
+    )
+    task_by_die = {
+        payload.source_die: send,
+        payload.destination_die: recv,
+        **dict(transit),
+    }
+    flows = tuple(
+        (
+            die_id,
+            SemanticFlow(
+                id=flow_id,
+                logical_channel=f"intermediate_transfer.{transfer_ref}",
+                pair_route_ref=payload.route_ref,
+                source_rank=payload.source_rank,
+                destination_rank=payload.destination_rank,
+                source_die=payload.source_die,
+                destination_die=payload.destination_die,
+                die_path=payload.die_path, tensor_slice=tensor_slice,
+                bytes=payload.bytes, dtype=value.dtype,
+                task_ids=(task_by_die[die_id].id,),
+            ),
+        )
+        for die_id in payload.die_path
+    )
+    # Resolve here so a malformed grouped payload fails before DAG mutation.
+    if len({task.id for task in destination_computes}) != len(
+        payload.consumer_node_refs
+    ):
+        raise SchemaError(
+            "produced payload remote consumers are not unique",
+            path=f"plan.remote_payloads.{payload.value_ref}",
+        )
+    return _TransferSpec(
+        payload, origin, flow_id, send, recv, wait, transit, flows
+    )
 
 
 def _derive(
@@ -149,185 +402,198 @@ def _derive(
             "owner projection requires exact EP2 expert reverse IR1",
             path="source.physical_ir1",
         )
-    payloads = tuple(
-        item for item in plan.remote_payloads
-        if item.value_ref == bridge.dexpert_value_ref
-    )
-    if len(payloads) != 1:
-        raise SchemaError(
-            "signed dExpert1 has no unique physical payload",
-            path="plan.remote_payloads",
-        )
-    payload = payloads[0]
     if (
-        payload.producer_node_ref != bridge.dexpert_value_ref.rsplit(
-            ".dexpert1", 1
-        )[0]
-        or payload.consumer_node_refs != (bridge.expert_consumer_ref,)
-        or payload.candidate_backward_flow_ref != bridge.backward_flow_ref
-        or payload.die_path != (payload.source_die, payload.destination_die)
+        len(plan.node_ranks) != len(ir1.nodes)
+        or tuple(item.node_ref for item in plan.node_ranks)
+        != tuple(node.id for node in ir1.nodes)
+        or len({item.node_ref for item in plan.node_ranks}) != len(ir1.nodes)
     ):
         raise SchemaError(
-            "signed dExpert1 payload differs from exact owner route",
+            "owner projection requires one ordered owner for every IR1 node",
+            path="plan.node_ranks",
+        )
+    owner = {
+        item.node_ref: (item.rank, item.die_id) for item in plan.node_ranks
+    }
+    produced = tuple(
+        payload for payload in plan.remote_payloads
+        if payload.producer_node_ref is not None
+        and payload.source_state_ref is None
+    )
+    remote_state = tuple(
+        payload for payload in plan.remote_payloads
+        if payload.producer_node_ref is None
+        and payload.source_state_ref is not None
+    )
+    if (
+        len(produced) != 5
+        or len(remote_state) != 2
+        or len(plan.remote_payloads) != 7
+        or any(
+            payload.producer_node_ref is None
+            == (payload.source_state_ref is None)
+            for payload in plan.remote_payloads
+        )
+    ):
+        raise SchemaError(
+            "EP2 owner projection requires five produced and two state payloads",
             path="plan.remote_payloads",
         )
-    transfer_ref = canonical_intermediate_transfer_id(
-        value_ref=payload.value_ref,
-        producer_node_ref=payload.producer_node_ref,
-        consumer_node_ref=payload.consumer_node_refs[0],
-        pair_route_ref=payload.route_ref,
-        source_rank=payload.source_rank,
-        destination_rank=payload.destination_rank,
-        signed_plan_ref=bridge.signed_plan.id,
-        signed_flow_ref=bridge.backward_flow_ref,
-        signed_send_action_ref=bridge.send_action_ref,
-        signed_recv_action_ref=bridge.recv_action_ref,
-        signed_wait_action_ref=bridge.wait_action_ref,
-    )
-    origin = IntermediateTransferOrigin(
-        kind=OriginKind.INTERMEDIATE_TRANSFER,
-        transfer_ref=transfer_ref,
-        value_ref=payload.value_ref,
-        producer_node_ref=payload.producer_node_ref,
-        consumer_node_ref=payload.consumer_node_refs[0],
-        pair_route_ref=payload.route_ref,
-        source_rank=payload.source_rank,
-        destination_rank=payload.destination_rank,
-        signed_plan_ref=bridge.signed_plan.id,
-        signed_flow_ref=bridge.backward_flow_ref,
-        signed_send_action_ref=bridge.send_action_ref,
-        signed_recv_action_ref=bridge.recv_action_ref,
-        signed_wait_action_ref=bridge.wait_action_ref,
-    )
-    origin.validate("intermediate_transfer")
+    if any(".router.weight." not in payload.value_ref for payload in remote_state):
+        raise SchemaError(
+            "untyped remote state gap must be the two router weights",
+            path="plan.remote_payloads",
+        )
 
     base = NaiveProjectToIR2().run(ir1, (), (), state_transfers=())
     dag_by_die = {dag.die_id: dag for dag in base.dags}
-    source_dag = dag_by_die[payload.source_die]
-    destination_dag = dag_by_die[payload.destination_die]
-    source_compute = _ordinary_task(
-        source_dag, payload.producer_node_ref, payload.source_rank
+    ir1_values = {value.id: value for value in ir1.values}
+    transfers = tuple(
+        _build_transfer(
+            payload, bridge=bridge, ir1_values=ir1_values,
+            dag_by_die=dag_by_die,
+        )
+        for payload in produced
     )
-    destination_compute = _ordinary_task(
-        destination_dag, payload.consumer_node_refs[0],
-        payload.destination_rank,
-    )
-    value = next(item for item in ir1.values if item.id == payload.value_ref)
-    if prod(value.shape) * _BYTES[value.dtype] != payload.bytes:
+    if len({item.origin.transfer_ref for item in transfers}) != 5:
         raise SchemaError(
-            "dExpert1 payload bytes differ from IR1 value",
-            path="plan.remote_payloads.bytes",
+            "produced payload transfer identities are not unique",
+            path="plan.remote_payloads",
         )
-    tensor_slice = TensorSlice(
-        value.id, (0,) * len(value.shape), value.shape
-    )
-    send_id = canonical_intermediate_transfer_task_id(
-        transfer_ref, SemanticTaskKind.SEND, payload.source_die
-    )
-    recv_id = canonical_intermediate_transfer_task_id(
-        transfer_ref, SemanticTaskKind.RECV, payload.destination_die
-    )
-    wait_id = canonical_intermediate_transfer_task_id(
-        transfer_ref, SemanticTaskKind.WAIT, payload.destination_die
-    )
-    send = SemanticTask(
-        id=send_id, kind=SemanticTaskKind.SEND, origin_ref=origin,
-        region_id=canonical_intermediate_transfer_region_id(
-            transfer_ref, payload.source_die
-        ),
-        op_kind=OpKind.P2P, member_id=None,
-        flow_id=bridge.backward_flow_ref, chunk_id=None,
-        collective_step=None, source_rank=payload.source_rank,
-        destination_rank=payload.destination_rank,
-        tensor_slice=tensor_slice, bytes=payload.bytes, dtype=value.dtype,
-        shape=value.shape, read_values=(value.id,), write_values=(),
-        compute=None, reduction=None,
-        sync=SyncContract(
-            canonical_intermediate_transfer_completion_event(
-                transfer_ref, SemanticTaskKind.SEND, payload.source_die
-            ), None, None,
-        ), deps=(source_compute.id,),
-    )
-    recv_event = canonical_intermediate_transfer_completion_event(
-        transfer_ref, SemanticTaskKind.RECV, payload.destination_die
-    )
-    recv = SemanticTask(
-        id=recv_id, kind=SemanticTaskKind.RECV, origin_ref=origin,
-        region_id=canonical_intermediate_transfer_region_id(
-            transfer_ref, payload.destination_die
-        ),
-        op_kind=OpKind.P2P, member_id=None,
-        flow_id=bridge.backward_flow_ref, chunk_id=None,
-        collective_step=None, source_rank=payload.source_rank,
-        destination_rank=payload.destination_rank,
-        tensor_slice=tensor_slice, bytes=payload.bytes, dtype=value.dtype,
-        shape=value.shape, read_values=(), write_values=(value.id,),
-        compute=None, reduction=None,
-        sync=SyncContract(recv_event, None, None), deps=(),
-    )
-    wait = SemanticTask(
-        id=wait_id, kind=SemanticTaskKind.WAIT, origin_ref=origin,
-        region_id=canonical_intermediate_transfer_region_id(
-            transfer_ref, payload.destination_die
-        ),
-        op_kind=OpKind.P2P, member_id=None, flow_id=None, chunk_id=None,
-        collective_step=None, source_rank=None, destination_rank=None,
-        tensor_slice=None, bytes=0, dtype=None, shape=(), read_values=(),
-        write_values=(), compute=None, reduction=None,
-        sync=SyncContract(
-            canonical_intermediate_transfer_completion_event(
-                transfer_ref, SemanticTaskKind.WAIT, payload.destination_die
-            ), recv_event, None,
-        ), deps=(recv.id,),
-    )
-    flow_by_die = {
-        die_id: SemanticFlow(
-            id=bridge.backward_flow_ref,
-            logical_channel=f"intermediate_transfer.{transfer_ref}",
-            pair_route_ref=payload.route_ref,
-            source_rank=payload.source_rank,
-            destination_rank=payload.destination_rank,
-            source_die=payload.source_die,
-            destination_die=payload.destination_die,
-            die_path=payload.die_path, tensor_slice=tensor_slice,
-            bytes=payload.bytes, dtype=value.dtype,
-            task_ids=((send.id,) if die_id == payload.source_die else (recv.id,)),
+    if len({item.flow_id for item in transfers}) != 5:
+        raise SchemaError(
+            "produced payload IR2 flow identities are not unique",
+            path="plan.remote_payloads",
         )
-        for die_id in payload.die_path
-    }
 
-    owner = {
-        ir1.nodes[38].id: payload.source_rank,
-        ir1.nodes[39].id: payload.source_rank,
-        ir1.nodes[40].id: payload.destination_rank,
-    }
+    pre_by_task: dict[str, list[SemanticTask]] = {}
+    post_by_task: dict[str, list[SemanticTask]] = {}
+    consumer_waits: dict[str, list[str]] = {}
+    recv_by_die_value: dict[int, dict[str, str]] = {}
+    transfer_tasks_by_die: dict[int, list[SemanticTask]] = {}
+    transfer_flows_by_die: dict[int, list[SemanticFlow]] = {}
+    for transfer in transfers:
+        payload = transfer.payload
+        source_compute = _ordinary_task(
+            dag_by_die[payload.source_die],
+            payload.producer_node_ref,
+            payload.source_rank,
+        )
+        post_by_task.setdefault(source_compute.id, []).append(transfer.send)
+        destination_dag = dag_by_die[payload.destination_die]
+        pre_by_task.setdefault(
+            _ordinary_task(
+                destination_dag,
+                payload.consumer_node_refs[0],
+                payload.destination_rank,
+            ).id,
+            [],
+        ).extend((transfer.recv, transfer.wait))
+        for consumer_ref in payload.consumer_node_refs:
+            consumer = _ordinary_task(
+                destination_dag, consumer_ref, payload.destination_rank
+            )
+            consumer_waits.setdefault(consumer.id, []).append(transfer.wait.id)
+        recv_by_die_value.setdefault(payload.destination_die, {})[
+            payload.value_ref
+        ] = transfer.recv.id
+        for die_id, task in (
+            (payload.source_die, transfer.send),
+            (payload.destination_die, transfer.recv),
+            (payload.destination_die, transfer.wait),
+            *transfer.transit,
+        ):
+            transfer_tasks_by_die.setdefault(die_id, []).append(task)
+        for die_id, flow in transfer.flows:
+            transfer_flows_by_die.setdefault(die_id, []).append(flow)
+
     rebuilt = []
     for base_dag in base.dags:
-        filtered = []
+        filtered: list[SemanticTask] = []
         for task in base_dag.tasks:
             task_origin = task.origin_ref
-            if (
-                isinstance(task_origin, OrdinaryNodeOrigin)
-                and task_origin.op_id in owner
-                and task_origin.rank != owner[task_origin.op_id]
-            ):
-                continue
-            if task.id == destination_compute.id:
-                obsolete = f"task.{payload.producer_node_ref}.rank.{payload.destination_rank}.comp"
+            if isinstance(task_origin, OrdinaryNodeOrigin):
+                expected_rank, expected_die = owner[task_origin.op_id]
+                if (
+                    task_origin.rank != expected_rank
+                    or base_dag.die_id != expected_die
+                ):
+                    continue
+            if isinstance(task_origin, StateIoOrigin):
+                _expected_rank, expected_die = owner[task_origin.node_ref]
+                if base_dag.die_id != expected_die:
+                    continue
+            filtered.extend(pre_by_task.get(task.id, ()))
+            waits = consumer_waits.get(task.id, ())
+            if waits:
+                obsolete = {
+                    f"task.{transfer.payload.producer_node_ref}.rank."
+                    f"{transfer.payload.destination_rank}.comp"
+                    for transfer in transfers
+                    if task.origin_ref.op_id
+                    in transfer.payload.consumer_node_refs
+                }
+                remaining = tuple(
+                    dependency for dependency in task.deps
+                    if dependency not in obsolete
+                )
+                state_deps = tuple(
+                    dependency for dependency in remaining
+                    if dependency.startswith("task.state.")
+                )
+                graph_deps = tuple(
+                    dependency for dependency in remaining
+                    if dependency not in state_deps
+                )
                 task = replace(
                     task,
-                    deps=(wait.id, *tuple(
-                        dependency for dependency in task.deps
-                        if dependency != obsolete
-                    )),
+                    deps=tuple(dict.fromkeys((
+                        *state_deps, *waits, *graph_deps,
+                    ))),
                 )
-                filtered.extend((recv, wait))
             filtered.append(task)
-            if task.id == source_compute.id:
-                filtered.append(send)
-        tasks = tuple(filtered)
+            filtered.extend(post_by_task.get(task.id, ()))
+        for transfer in transfers:
+            for die_id, transit in transfer.transit:
+                if die_id == base_dag.die_id:
+                    filtered.append(transit)
+        node_order = {node.id: index for index, node in enumerate(ir1.nodes)}
+        state_access_order = {
+            access.id: index for index, access in enumerate(ir1.state_accesses)
+        }
+
+        def task_key(task: SemanticTask) -> tuple[int, int, int, int, int, int]:
+            origin = task.origin_ref
+            if isinstance(origin, StateIoOrigin):
+                return (
+                    node_order[origin.node_ref], origin.rank,
+                    0 if task.kind is SemanticTaskKind.DMA_IN else 3,
+                    0, state_access_order[origin.state_access_ref], 0,
+                )
+            if isinstance(origin, IntermediateTransferOrigin):
+                if task.kind is SemanticTaskKind.SEND:
+                    return (node_order[origin.producer_node_ref],
+                            origin.source_rank, 2, 0, 0, 0)
+                if task.kind is SemanticTaskKind.RECV:
+                    return (node_order[origin.consumer_node_ref],
+                            origin.destination_rank, 0, -2, 0, 0)
+                if task.kind is SemanticTaskKind.WAIT:
+                    return (node_order[origin.consumer_node_ref],
+                            origin.destination_rank, 0, -1, 0, 0)
+                return (len(ir1.nodes), origin.source_rank, 2, 0, 0,
+                        base_dag.die_id)
+            if isinstance(origin, OrdinaryNodeOrigin):
+                return (node_order[origin.op_id], origin.rank, 1, 0, 0, 0)
+            raise SchemaError(
+                "owner-aware EP2 encountered an unsupported local task origin",
+                path=f"projection.die{base_dag.die_id}.tasks",
+            )
+
+        tasks = tuple(sorted(filtered, key=task_key))
         kept_task_ids = {task.id for task in tasks}
-        regions = []
+
+        ordinary_regions: dict[str, IntraDieRegion] = {}
+        region_by_task: dict[str, str] = {}
         for region in base_dag.regions:
             kept = tuple(
                 task_ref for task_ref in region.task_ids
@@ -336,33 +602,41 @@ def _derive(
             if not kept:
                 continue
             rewritten = replace(region, task_ids=kept)
-            if base_dag.die_id == payload.destination_die and (
-                destination_compute.id in kept
-            ):
-                regions.append(IntraDieRegion(
-                    id=canonical_intermediate_transfer_region_id(
-                        transfer_ref, payload.destination_die
-                    ),
-                    fusion_plan_id=None,
-                    standalone_collective_plan_id=None,
-                    lowering=RegionLowering.STRICT_INTERMEDIATE_TRANSFER,
-                    task_ids=(recv.id, wait.id),
-                    intermediate_transfer_ref=transfer_ref,
-                ))
-            regions.append(rewritten)
-            if base_dag.die_id == payload.source_die and (
-                source_compute.id in kept
-            ):
-                regions.append(IntraDieRegion(
-                    id=canonical_intermediate_transfer_region_id(
-                        transfer_ref, payload.source_die
-                    ),
-                    fusion_plan_id=None,
-                    standalone_collective_plan_id=None,
-                    lowering=RegionLowering.STRICT_INTERMEDIATE_TRANSFER,
-                    task_ids=(send.id,),
-                    intermediate_transfer_ref=transfer_ref,
-                ))
+            ordinary_regions[rewritten.id] = rewritten
+            for task_ref in kept:
+                region_by_task[task_ref] = rewritten.id
+        transfer_regions: dict[str, IntraDieRegion] = {}
+        for transfer in transfers:
+            local = tuple(
+                task for task in tasks
+                if isinstance(task.origin_ref, IntermediateTransferOrigin)
+                and task.origin_ref.transfer_ref == transfer.origin.transfer_ref
+            )
+            if not local:
+                continue
+            task_ids = tuple(task.id for task in local)
+            region = IntraDieRegion(
+                id=canonical_intermediate_transfer_region_id(
+                    transfer.origin.transfer_ref, base_dag.die_id
+                ),
+                fusion_plan_id=None,
+                standalone_collective_plan_id=None,
+                lowering=RegionLowering.STRICT_INTERMEDIATE_TRANSFER,
+                task_ids=task_ids,
+                intermediate_transfer_ref=transfer.origin.transfer_ref,
+            )
+            transfer_regions[region.id] = region
+            for task_id in task_ids:
+                region_by_task[task_id] = region.id
+        regions = []
+        seen_regions = set()
+        all_regions = {**ordinary_regions, **transfer_regions}
+        for task in tasks:
+            region_id = region_by_task[task.id]
+            if region_id not in seen_regions:
+                regions.append(all_regions[region_id])
+                seen_regions.add(region_id)
+
         local_ordinary = {
             task.origin_ref.op_id
             for task in tasks
@@ -373,12 +647,39 @@ def _derive(
             if node_ref in local_ordinary
         )
         flows = tuple(sorted(
-            (*base_dag.flows, flow_by_die[base_dag.die_id]),
+            (*base_dag.flows, *transfer_flows_by_die.get(base_dag.die_id, ())),
             key=lambda flow: next(
                 index for index, task in enumerate(tasks)
                 if task.id == flow.task_ids[0]
             ),
         ))
+        actual_state_access_ids = {
+            task.origin_ref.state_access_ref
+            for task in tasks
+            if isinstance(task.origin_ref, StateIoOrigin)
+        }
+        local_state_access_ids = tuple(
+            access_ref for access_ref in base_dag.state_access_ids
+            if access_ref in actual_state_access_ids
+        )
+        local_state_staging_values = tuple(
+            replace(
+                value,
+                producer_tasks=tuple(
+                    task_ref for task_ref in value.producer_tasks
+                    if task_ref in kept_task_ids
+                ),
+                consumer_tasks=tuple(
+                    task_ref for task_ref in value.consumer_tasks
+                    if task_ref in kept_task_ids
+                ),
+            )
+            for value in base_dag.state_staging_values
+            if any(
+                task_ref in kept_task_ids
+                for task_ref in value.producer_tasks + value.consumer_tasks
+            )
+        )
         rebuilt.append(IntraDieDAG.create(
             producer_pass=_PRODUCER_PASS,
             source_ir1_id=base_dag.source_ir1_id,
@@ -390,17 +691,14 @@ def _derive(
             ordinary_node_ids=ordinary_ids,
             tasks=tasks,
             values=_rebuild_values(
-                base_dag, tasks, transfer_value_ref=value.id,
-                recv_id=(
-                    recv.id if base_dag.die_id == payload.destination_die
-                    else None
-                ),
+                base_dag, tasks,
+                recv_by_value=recv_by_die_value.get(base_dag.die_id, {}),
             ),
             flows=flows,
             regions=tuple(regions),
             source_state_manifest_id=base_dag.source_state_manifest_id,
-            state_access_ids=base_dag.state_access_ids,
-            state_staging_values=base_dag.state_staging_values,
+            state_access_ids=local_state_access_ids,
+            state_staging_values=local_state_staging_values,
             state_transfer_ids=base_dag.state_transfer_ids,
             **({"swizzle_values": base_dag.swizzle_values}
                if base_dag.swizzle_values else {}),
@@ -419,17 +717,24 @@ def _derive(
         dp_sync_refs=base.dp_sync_refs,
     )
     projection.validate_against(ir1, (), ())
-    owner_sites = (
-        (ir1.nodes[38].id, payload.source_rank, payload.source_die),
-        (ir1.nodes[39].id, payload.source_rank, payload.source_die),
-        (ir1.nodes[40].id, payload.destination_rank, payload.destination_die),
+    owner_sites = tuple(
+        (item.node_ref, item.rank, item.die_id) for item in plan.node_ranks
+    )
+    transfer_refs = tuple(item.origin.transfer_ref for item in transfers)
+    dexpert = next(
+        item for item in transfers
+        if item.payload.value_ref == bridge.dexpert_value_ref
     )
     return MoeEp2OwnerAwareIr2Candidate(
         source_ir1_id=ir1.id,
         source_signed_plan_id=bridge.signed_plan.id,
         source_signed_flow_ref=bridge.backward_flow_ref,
-        transfer_ref=transfer_ref,
+        transfer_ref=dexpert.origin.transfer_ref,
+        transfer_refs=transfer_refs,
         owner_sites=owner_sites,
+        missing_typed_remote_state_admission=tuple(
+            payload.value_ref for payload in remote_state
+        ),
         projection=projection,
         schedule_ready=False,
         linked=False,

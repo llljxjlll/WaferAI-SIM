@@ -30,6 +30,9 @@ SLICED_KV_STATE_TRANSFER_CONTRACT_SCHEMA_VERSION = (
 SEGMENTED_KV_STATE_TRANSFER_CONTRACT_SCHEMA_VERSION = (
     "wafer_frontend.segmented_kv_state_transfer_contract/v1alpha1"
 )
+REMOTE_STATE_STAGING_CONTRACT_SCHEMA_VERSION = (
+    "wafer_frontend.remote_state_staging_contract/v1alpha1"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -263,6 +266,155 @@ class StateTransferContract:
                 "PairRoute rank/home endpoints disagree with state accesses",
                 path=f"{path}.pair_route_ref",
             )
+
+
+@dataclass(frozen=True, slots=True)
+class RemoteStateStagingContract:
+    """Owner-HBM parameter staged into a remote consumer SRAM.
+
+    Payload metadata and placement are resolved from IR-1. This source-only
+    contract is intentionally excluded from StateTransferLike until IR-2,
+    scheduling and lowering acquire an exact executable interpretation.
+    """
+
+    schema_version: str
+    producer_pass: str
+    id: str
+    source_ir1_id: str
+    source_state_access_ref: str
+    destination_rank: int
+    pair_route_ref: str
+
+    @classmethod
+    def create(
+        cls, *, producer_pass: str, source_ir1_id: str,
+        source_state_access_ref: str, destination_rank: int,
+        pair_route_ref: str,
+    ) -> "RemoteStateStagingContract":
+        key = {
+            "source_ir1_id": source_ir1_id,
+            "source_state_access_ref": source_state_access_ref,
+            "destination_rank": destination_rank,
+            "pair_route_ref": pair_route_ref,
+        }
+        result = cls(
+            REMOTE_STATE_STAGING_CONTRACT_SCHEMA_VERSION,
+            producer_pass,
+            stable_artifact_id(
+                "remote_state_staging_contract", key,
+                schema_version=REMOTE_STATE_STAGING_CONTRACT_SCHEMA_VERSION,
+            ),
+            **key,
+        )
+        result.validate()
+        return result
+
+    def _semantic_key(self) -> dict[str, object]:
+        return {
+            "source_ir1_id": self.source_ir1_id,
+            "source_state_access_ref": self.source_state_access_ref,
+            "destination_rank": self.destination_rank,
+            "pair_route_ref": self.pair_route_ref,
+        }
+
+    def validate(self, path: str = "remote_state_staging_contract") -> None:
+        if self.schema_version != REMOTE_STATE_STAGING_CONTRACT_SCHEMA_VERSION:
+            raise SchemaError("unsupported schema version",
+                              path=f"{path}.schema_version")
+        validate_nonempty(self.producer_pass, f"{path}.producer_pass")
+        for name in ("source_ir1_id", "source_state_access_ref",
+                     "pair_route_ref"):
+            validate_nonempty(getattr(self, name), f"{path}.{name}")
+        validate_uint64(self.destination_rank, f"{path}.destination_rank")
+        expected = stable_artifact_id(
+            "remote_state_staging_contract", self._semantic_key(),
+            schema_version=REMOTE_STATE_STAGING_CONTRACT_SCHEMA_VERSION,
+        )
+        if self.id != expected:
+            raise SchemaError(f"unstable artifact id; expected {expected!r}",
+                              path=f"{path}.id")
+
+    def validate_against(
+        self, ir1: IR1, path: str = "remote_state_staging_contract",
+    ) -> None:
+        self.validate(path)
+        if type(ir1) is not IR1:
+            raise SchemaError("must be an IR1", path="ir1")
+        ir1.validate("ir1")
+        if self.source_ir1_id != ir1.id:
+            raise SchemaError("references a different IR-1",
+                              path=f"{path}.source_ir1_id")
+        manifest = ir1.persistent_state_manifest
+        if manifest is None:
+            raise SchemaError("requires persistent-state provenance", path=path)
+        access = next((item for item in ir1.state_accesses
+                       if item.id == self.source_state_access_ref), None)
+        if access is None:
+            raise SchemaError("references an unknown IR-1 state access",
+                              path=f"{path}.source_state_access_ref")
+        if access.mode is not StateAccessMode.READ:
+            raise SchemaError("owner state access must be READ",
+                              path=f"{path}.source_state_access_ref")
+        declarations = {item.id: item for item in manifest.declarations}
+        bindings = {item.state_ref: item for item in manifest.bindings}
+        nodes = {item.id: item for item in ir1.nodes}
+        declaration = declarations.get(access.state_ref)
+        binding = bindings.get(access.state_ref)
+        node = nodes.get(access.node_ref)
+        if declaration is None or binding is None or node is None:
+            raise SchemaError(
+                "state access lacks declaration, HBM binding, or consumer",
+                path=f"{path}.source_state_access_ref",
+            )
+        identity = declaration.identity
+        if (
+            identity.kind is not StateKind.TRAINABLE_PARAMETER
+            or identity.tensor_ref is None
+            or identity.ep_owner_rank != access.rank
+            or declaration.lifetime is not PersistentStateLifetime.PERSISTENT
+            or declaration.access is not PersistentStateAccess.READ_WRITE
+        ):
+            raise SchemaError(
+                "requires one persistent trainable EP-owned parameter",
+                path=f"{path}.source_state_access_ref",
+            )
+        if node.inputs.count(identity.tensor_ref) != 1:
+            raise SchemaError("state tensor must be one exact consumer input",
+                              path=f"{path}.source_state_access_ref")
+        value = next((item for item in ir1.values
+                      if item.id == identity.tensor_ref), None)
+        if value is None or (value.shape, value.dtype) != (
+            declaration.shape, declaration.dtype,
+        ):
+            raise SchemaError("state declaration differs from its IR-1 value",
+                              path=f"{path}.source_state_access_ref")
+        group = next((item for item in ir1.groups
+                      if item.id == node.execution_group_ref), None)
+        if group is None:
+            raise SchemaError("consumer has no execution group",
+                              path=f"{path}.source_state_access_ref")
+        placements = {item.rank: item for item in group.placements}
+        source = placements.get(access.rank)
+        destination = placements.get(self.destination_rank)
+        if source is None or destination is None:
+            raise SchemaError("route rank is absent from the execution group",
+                              path=f"{path}.destination_rank")
+        if access.rank == self.destination_rank:
+            raise SchemaError("staging ranks must differ", path=path)
+        route = next((item for item in group.embedding.routes
+                      if item.id == self.pair_route_ref), None)
+        if route is None:
+            raise SchemaError("references an unknown consumer-group PairRoute",
+                              path=f"{path}.pair_route_ref")
+        if (
+            route.source_rank, route.destination_rank,
+            route.die_path[0], route.die_path[-1], binding.die_id,
+        ) != (
+            access.rank, self.destination_rank,
+            source.die_id, destination.die_id, source.die_id,
+        ):
+            raise SchemaError("PairRoute, HBM home and placements disagree",
+                              path=f"{path}.pair_route_ref")
 
 
 def _validate_local_slice(
@@ -950,10 +1102,12 @@ StateTransferLike = (
 
 
 __all__ = [
+    "REMOTE_STATE_STAGING_CONTRACT_SCHEMA_VERSION",
     "SEGMENTED_KV_STATE_TRANSFER_CONTRACT_SCHEMA_VERSION",
     "SLICED_KV_STATE_TRANSFER_CONTRACT_SCHEMA_VERSION",
     "STATE_TRANSFER_CONTRACT_SCHEMA_VERSION",
     "KvTransferSegment",
+    "RemoteStateStagingContract",
     "SegmentedKvStateTransferContract",
     "SlicedKvStateTransferContract",
     "StateTransferContract",
