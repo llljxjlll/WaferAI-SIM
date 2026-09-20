@@ -1501,3 +1501,10 @@ __all__ += [
     name for name in _embedding_row_staging_all
     if name not in __all__
 ]
+from .embedding_lookup_row_staged import *
+from .embedding_lookup_row_staged import __all__ as _embedding_lookup_row_staged_all
+
+__all__ += [
+    name for name in _embedding_lookup_row_staged_all
+    if name not in __all__
+]

@@ -59,6 +59,17 @@ private:
     void AssignExactRecord(const ExternalRecord &record) override;
 };
 
+class Embedding_lookup_row_staged_prim final : public Exact_stage2_prim_base {
+public:
+    EmbeddingLookupRowStagedOperands operands;
+
+    Embedding_lookup_row_staged_prim();
+
+private:
+    ExternalRecord ExactRecord() const override;
+    void AssignExactRecord(const ExternalRecord &record) override;
+};
+
 class Greedy_sample_prim final : public Exact_stage2_prim_base {
 public:
     GreedySampleOperands operands;

@@ -367,6 +367,7 @@ Opcode ParseOpcode(const Json &value, const std::string &path) {
     case 0x2a:
     case 0x2b:
     case 0x2c:
+    case 0x2d:
     case 0x40:
     case 0x41:
     case 0x43:
@@ -1688,6 +1689,20 @@ uint64_t OperandAccessBytes(const RelocatableRecordDto &record,
                     LiteralU64(record.operands[11], path), path), path);
         Fail(path, "EMBEDDING_LOOKUP has no such payload operand");
     }
+    case Opcode::EMBEDDING_LOOKUP_ROW_STAGED: {
+        const uint64_t rank_rows = LiteralU64(record.operands[10], path);
+        const uint64_t packed_rows = LiteralU64(record.operands[13], path);
+        const uint64_t hidden = LiteralU64(record.operands[15], path);
+        if (operand_id == SemanticOperandId::COMPUTE_INPUT_ADDRESS)
+            return CheckedMultiply(4, rank_rows, path);
+        if (operand_id == SemanticOperandId::COMPUTE_DATA_ADDRESS)
+            return CheckedMultiply(
+                2, CheckedMultiply(packed_rows, hidden, path), path);
+        if (operand_id == SemanticOperandId::COMPUTE_OUTPUT_ADDRESS)
+            return CheckedMultiply(
+                2, CheckedMultiply(rank_rows, hidden, path), path);
+        Fail(path, "EMBEDDING_LOOKUP_ROW_STAGED has no such payload operand");
+    }
     case Opcode::EMBEDDING_TABLE_WGRAD_TIMING: {
         const uint64_t rank_rows = LiteralU64(record.operands[9], path);
         const uint64_t tile_rows = LiteralU64(record.operands[13], path);
@@ -1926,6 +1941,7 @@ std::optional<BufferDTypeDto> ExpectedBufferDType(
     case Opcode::ATTENTION_EXACT:
         return BufferDTypeDto::FP16;
     case Opcode::EMBEDDING_LOOKUP:
+    case Opcode::EMBEDDING_LOOKUP_ROW_STAGED:
         return operand_id == SemanticOperandId::COMPUTE_INPUT_ADDRESS
                    ? BufferDTypeDto::INT32
                    : BufferDTypeDto::FP16;
@@ -2412,6 +2428,57 @@ ExternalRecord FinalizeRecord(
         operands.tp_degree = LiteralU64(record.operands[9], path);
         operands.vocab_size = LiteralU64(record.operands[10], path);
         operands.hidden_size = LiteralU64(record.operands[11], path);
+        result.operands = operands;
+    } else if (record.opcode == Opcode::EMBEDDING_LOOKUP_ROW_STAGED) {
+        if (record.operands.size() != 16)
+            Fail(path + ".operands",
+                 "EMBEDDING_LOOKUP_ROW_STAGED requires sixteen operands");
+        static constexpr std::array<const char *, 16> names{{
+            "abi_version", "index_space", "index_datatype", "table_datatype",
+            "output_datatype", "placement", "indices_address",
+            "table_address", "output_address", "logical_rows", "rank_rows",
+            "tp_degree", "logical_vocab_size", "packed_row_count",
+            "remapped_index_upper_bound", "hidden_size"}};
+        for (std::size_t index = 0; index < names.size(); ++index) {
+            if (index >= 6 && index <= 8) continue;
+            RequireLiteral(record.operands[index], names[index],
+                           path + ".operands[" + std::to_string(index) + "]");
+        }
+        RequireAddress(record.operands[6], names[6],
+                       SemanticOperandId::COMPUTE_INPUT_ADDRESS,
+                       path + ".operands[6]");
+        RequireAddress(record.operands[7], names[7],
+                       SemanticOperandId::COMPUTE_DATA_ADDRESS,
+                       path + ".operands[7]");
+        RequireAddress(record.operands[8], names[8],
+                       SemanticOperandId::COMPUTE_OUTPUT_ADDRESS,
+                       path + ".operands[8]");
+        EmbeddingLookupRowStagedOperands operands;
+        operands.abi_version = LiteralU64(record.operands[0], path);
+        operands.index_space =
+            LiteralEnum<EmbeddingIndexSpace>(record.operands[1], path);
+        operands.index_datatype =
+            LiteralEnum<ExternalDataType>(record.operands[2], path);
+        operands.table_datatype =
+            LiteralEnum<ExternalDataType>(record.operands[3], path);
+        operands.output_datatype =
+            LiteralEnum<ExternalDataType>(record.operands[4], path);
+        operands.placement =
+            LiteralEnum<EmbeddingPlacement>(record.operands[5], path);
+        operands.indices = absolute_address(
+            SemanticOperandId::COMPUTE_INPUT_ADDRESS);
+        operands.table = absolute_address(
+            SemanticOperandId::COMPUTE_DATA_ADDRESS);
+        operands.output = absolute_address(
+            SemanticOperandId::COMPUTE_OUTPUT_ADDRESS);
+        operands.logical_rows = LiteralU64(record.operands[9], path);
+        operands.rank_rows = LiteralU64(record.operands[10], path);
+        operands.tp_degree = LiteralU64(record.operands[11], path);
+        operands.logical_vocab_size = LiteralU64(record.operands[12], path);
+        operands.packed_row_count = LiteralU64(record.operands[13], path);
+        operands.remapped_index_upper_bound =
+            LiteralU64(record.operands[14], path);
+        operands.hidden_size = LiteralU64(record.operands[15], path);
         result.operands = operands;
     } else if (record.opcode == Opcode::EMBEDDING_TABLE_WGRAD_TIMING) {
         if (record.operands.size() != 31)
@@ -3712,6 +3779,7 @@ std::set<std::string> ValidateActionSequence(
                    opcode == Opcode::ROPE_QK_EXACT ||
                    opcode == Opcode::ATTENTION_EXACT ||
                    opcode == Opcode::EMBEDDING_LOOKUP ||
+                   opcode == Opcode::EMBEDDING_LOOKUP_ROW_STAGED ||
                    opcode == Opcode::EMBEDDING_TABLE_WGRAD_TIMING ||
                    opcode == Opcode::NORM_GAMMA_WGRAD_TIMING ||
                    opcode == Opcode::GEMM_WEIGHT_WGRAD_TIMING ||
@@ -3799,6 +3867,7 @@ std::set<std::string> ValidateActionSequence(
                  compute_opcode == Opcode::MATMUL) ? 2 :
                 (compute_opcode == Opcode::RESIDUAL ||
                  compute_opcode == Opcode::EMBEDDING_LOOKUP ||
+                 compute_opcode == Opcode::EMBEDDING_LOOKUP_ROW_STAGED ||
                  compute_opcode == Opcode::NORM_GAMMA_WGRAD_TIMING ||
                  compute_opcode == Opcode::GEMM_WEIGHT_WGRAD_TIMING ||
                  compute_opcode == Opcode::GEMM_DX_TIMING ||

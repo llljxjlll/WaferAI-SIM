@@ -151,6 +151,7 @@ class RecordOpcode(IntEnum):
     ATTENTION_BACKWARD_TIMING = 0x2A
     ROPE_BACKWARD_TIMING = 0x2B
     RESIDUAL_BACKWARD_TIMING = 0x2C
+    EMBEDDING_LOOKUP_ROW_STAGED = 0x2D
     DTE_SEND = 0x40
     DTE_RECV = 0x41
     LOCAL_REDUCE = 0x43
@@ -799,6 +800,25 @@ _EMBEDDING_LOOKUP_OPERANDS = (
     _lit("hidden_size"),
 )
 
+_EMBEDDING_LOOKUP_ROW_STAGED_OPERANDS = (
+    _lit("abi_version"),
+    _lit("index_space"),
+    _lit("index_datatype"),
+    _lit("table_datatype"),
+    _lit("output_datatype"),
+    _lit("placement"),
+    _addr("indices_address", SemanticOperandId.COMPUTE_INPUT_ADDRESS),
+    _addr("table_address", SemanticOperandId.COMPUTE_DATA_ADDRESS),
+    _addr("output_address", SemanticOperandId.COMPUTE_OUTPUT_ADDRESS),
+    _lit("logical_rows"),
+    _lit("rank_rows"),
+    _lit("tp_degree"),
+    _lit("logical_vocab_size"),
+    _lit("packed_row_count"),
+    _lit("remapped_index_upper_bound"),
+    _lit("hidden_size"),
+)
+
 _EMBEDDING_TABLE_WGRAD_OPERANDS = (
     _lit("index_datatype"),
     _lit("table_datatype"),
@@ -1007,6 +1027,8 @@ _OPERAND_SCHEMAS = {
     RecordOpcode.ROPE_QK_EXACT: _ROPE_QK_EXACT_OPERANDS,
     RecordOpcode.ATTENTION_EXACT: _ATTENTION_EXACT_OPERANDS,
     RecordOpcode.EMBEDDING_LOOKUP: _EMBEDDING_LOOKUP_OPERANDS,
+    RecordOpcode.EMBEDDING_LOOKUP_ROW_STAGED:
+        _EMBEDDING_LOOKUP_ROW_STAGED_OPERANDS,
     RecordOpcode.EMBEDDING_TABLE_WGRAD_TIMING: _EMBEDDING_TABLE_WGRAD_OPERANDS,
     RecordOpcode.NORM_GAMMA_WGRAD_TIMING: _NORM_GAMMA_WGRAD_OPERANDS,
     RecordOpcode.GEMM_WEIGHT_WGRAD_TIMING: _GEMM_WEIGHT_WGRAD_OPERANDS,
@@ -1158,6 +1180,7 @@ for _compute_opcode in (
     RecordOpcode.RESIDUAL,
     RecordOpcode.RMSNORM,
     RecordOpcode.EMBEDDING_LOOKUP,
+    RecordOpcode.EMBEDDING_LOOKUP_ROW_STAGED,
     RecordOpcode.CROSS_ENTROPY_FORWARD,
     RecordOpcode.SGD_UPDATE,
 ):
@@ -1347,6 +1370,7 @@ _FIXED_COMPUTE_OPCODES = (
     RecordOpcode.ROPE_QK_EXACT,
     RecordOpcode.ATTENTION_EXACT,
     RecordOpcode.EMBEDDING_LOOKUP,
+    RecordOpcode.EMBEDDING_LOOKUP_ROW_STAGED,
     RecordOpcode.EMBEDDING_TABLE_WGRAD_TIMING,
     RecordOpcode.NORM_GAMMA_WGRAD_TIMING,
     RecordOpcode.GEMM_WEIGHT_WGRAD_TIMING,
@@ -1953,6 +1977,57 @@ def _validate_fixed_compute_operands(
         )
         if values["logical_rows"] != values["rank_rows"] * values["tp_degree"]:
             raise SchemaError("EMBEDDING_LOOKUP rows do not preserve TP", path=path)
+        return
+
+    if opcode is RecordOpcode.EMBEDDING_LOOKUP_ROW_STAGED:
+        if (
+            values["abi_version"] != 1
+            or values["index_space"] != 0
+            or values["index_datatype"] != 2
+            or values["table_datatype"] != 1
+            or values["output_datatype"] != 1
+            or values["placement"] != 0
+        ):
+            raise SchemaError(
+                "EMBEDDING_LOOKUP_ROW_STAGED v1 requires PACKED_LOCAL INT32 indices and replicated FP16 data",
+                path=path,
+            )
+        positive(
+            "logical_rows", "rank_rows", "tp_degree",
+            "logical_vocab_size", "packed_row_count", "hidden_size",
+        )
+        if values["logical_rows"] != values["rank_rows"] * values["tp_degree"]:
+            raise SchemaError(
+                "EMBEDDING_LOOKUP_ROW_STAGED rows do not preserve TP",
+                path=path,
+            )
+        if values["packed_row_count"] > values["rank_rows"]:
+            raise SchemaError(
+                "packed rows exceed remapped index count",
+                path=f"{path}.packed_row_count",
+            )
+        if values["packed_row_count"] > values["logical_vocab_size"]:
+            raise SchemaError(
+                "packed rows exceed logical vocabulary",
+                path=f"{path}.packed_row_count",
+            )
+        if (
+            type(values["remapped_index_upper_bound"]) is not int
+            or values["remapped_index_upper_bound"] < 0
+            or values["remapped_index_upper_bound"] != values["packed_row_count"] - 1
+        ):
+            raise SchemaError(
+                "remapped index upper bound must equal packed_row_count-1",
+                path=f"{path}.remapped_index_upper_bound",
+            )
+        if any(values[name] > (1 << 32) - 1 for name in (
+            "logical_rows", "rank_rows", "tp_degree", "logical_vocab_size",
+            "packed_row_count", "hidden_size",
+        )):
+            raise SchemaError(
+                "row-staged embedding geometry must fit its uint32 wire fields",
+                path=path,
+            )
         return
 
     if opcode is RecordOpcode.EMBEDDING_TABLE_WGRAD_TIMING:
@@ -5921,6 +5996,9 @@ def _address_operand_role(
         (RecordOpcode.EMBEDDING_LOOKUP, SemanticOperandId.COMPUTE_INPUT_ADDRESS): (BufferUseRole.COMP_INPUT, 0),
         (RecordOpcode.EMBEDDING_LOOKUP, SemanticOperandId.COMPUTE_DATA_ADDRESS): (BufferUseRole.COMP_INPUT, 1),
         (RecordOpcode.EMBEDDING_LOOKUP, SemanticOperandId.COMPUTE_OUTPUT_ADDRESS): (BufferUseRole.COMP_OUTPUT, 0),
+        (RecordOpcode.EMBEDDING_LOOKUP_ROW_STAGED, SemanticOperandId.COMPUTE_INPUT_ADDRESS): (BufferUseRole.COMP_INPUT, 0),
+        (RecordOpcode.EMBEDDING_LOOKUP_ROW_STAGED, SemanticOperandId.COMPUTE_DATA_ADDRESS): (BufferUseRole.COMP_INPUT, 1),
+        (RecordOpcode.EMBEDDING_LOOKUP_ROW_STAGED, SemanticOperandId.COMPUTE_OUTPUT_ADDRESS): (BufferUseRole.COMP_OUTPUT, 0),
         (RecordOpcode.EMBEDDING_TABLE_WGRAD_TIMING, SemanticOperandId.COMPUTE_INPUT_ADDRESS): (BufferUseRole.COMP_INPUT, 0),
         (RecordOpcode.EMBEDDING_TABLE_WGRAD_TIMING, SemanticOperandId.COMPUTE_DATA_ADDRESS): (BufferUseRole.COMP_INPUT, 1),
         (RecordOpcode.EMBEDDING_TABLE_WGRAD_TIMING, SemanticOperandId.COMPUTE_AUX_ADDRESS): (BufferUseRole.COMP_INPUT, 2),
@@ -7721,6 +7799,9 @@ class LinkedProgramManifest:
             (RecordOpcode.EMBEDDING_LOOKUP, SemanticOperandId.COMPUTE_INPUT_ADDRESS): (BufferUseRole.COMP_INPUT, 0),
             (RecordOpcode.EMBEDDING_LOOKUP, SemanticOperandId.COMPUTE_DATA_ADDRESS): (BufferUseRole.COMP_INPUT, 1),
             (RecordOpcode.EMBEDDING_LOOKUP, SemanticOperandId.COMPUTE_OUTPUT_ADDRESS): (BufferUseRole.COMP_OUTPUT, 0),
+            (RecordOpcode.EMBEDDING_LOOKUP_ROW_STAGED, SemanticOperandId.COMPUTE_INPUT_ADDRESS): (BufferUseRole.COMP_INPUT, 0),
+            (RecordOpcode.EMBEDDING_LOOKUP_ROW_STAGED, SemanticOperandId.COMPUTE_DATA_ADDRESS): (BufferUseRole.COMP_INPUT, 1),
+            (RecordOpcode.EMBEDDING_LOOKUP_ROW_STAGED, SemanticOperandId.COMPUTE_OUTPUT_ADDRESS): (BufferUseRole.COMP_OUTPUT, 0),
             (RecordOpcode.EMBEDDING_TABLE_WGRAD_TIMING, SemanticOperandId.COMPUTE_INPUT_ADDRESS): (BufferUseRole.COMP_INPUT, 0),
             (RecordOpcode.EMBEDDING_TABLE_WGRAD_TIMING, SemanticOperandId.COMPUTE_DATA_ADDRESS): (BufferUseRole.COMP_INPUT, 1),
             (RecordOpcode.EMBEDDING_TABLE_WGRAD_TIMING, SemanticOperandId.COMPUTE_AUX_ADDRESS): (BufferUseRole.COMP_INPUT, 2),

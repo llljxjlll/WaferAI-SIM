@@ -138,8 +138,8 @@ IsaV1SelfTestResult CheckIsaV1OpcodeManifest() {
               "external manifest contains only public entries");
     }
 
-    Check(result, CountCategory(OpcodeCategory::COMPUTE) == 44,
-          "compute range contains 44 assigned opcodes");
+    Check(result, CountCategory(OpcodeCategory::COMPUTE) == 45,
+          "compute range contains 45 assigned opcodes");
     Check(result, CountCategory(OpcodeCategory::COMMUNICATION) == 7,
           "communication range contains 7 assigned opcodes");
     Check(result, CountCategory(OpcodeCategory::MEMORY) == 10,
@@ -214,7 +214,7 @@ IsaV1SelfTestResult CheckIsaV1OpcodeManifest() {
     }
 
     constexpr std::array<uint8_t, 7> kReservedEncoding{{
-        0x00, 0x2d, 0x47, 0x8a, 0xc7, 0xf0, 0xff,
+        0x00, 0x2e, 0x47, 0x8a, 0xc7, 0xf0, 0xff,
     }};
     for (uint8_t value : kReservedEncoding) {
         Check(result, LookupOpcode(value) == nullptr,
@@ -347,10 +347,10 @@ IsaV1SelfTestResult CheckIsaV1PrimManifest() {
             deprecated_ids.insert(PrimIdValue(entry.id));
         }
     }
-    Check(result, compute == 51 && communication == 8 && memory == 14 &&
+    Check(result, compute == 52 && communication == 8 && memory == 14 &&
                       synchronization == 4 && dynamic == 2,
           "Prim primary-category counts match frozen inventory");
-    Check(result, public_count == 34,
+    Check(result, public_count == 35,
           "Prim visibility counts match frozen inventory");
     Check(result, unsupported == 5 && experimental == 6 && deprecated == 2,
           "Prim lifecycle/support counts match frozen inventory");
@@ -358,7 +358,7 @@ IsaV1SelfTestResult CheckIsaV1PrimManifest() {
     const std::set<uint8_t> expected_public{
         1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,
         17, 18, 19, 20, 22, 23, 24, 25, 35, 49, 50, 51,
-        61, 62, 63, 64, 65, 66, 67, 68, 69,
+        61, 62, 63, 64, 65, 66, 67, 68, 69, 80,
     };
     const std::set<uint8_t> expected_unsupported{2, 12, 16, 21, 23};
     const std::set<uint8_t> expected_experimental{7, 10, 47, 49, 50, 51};
@@ -549,6 +549,11 @@ IsaV1SelfTestResult CheckIsaV1PrimFactory() {
             Check(result,
                   dynamic_cast<Embedding_lookup_prim *>(prim) != nullptr,
                   "EMBEDDING_LOOKUP manifest target has expected runtime type");
+        }
+        if (entry.id == PrimId::EMBEDDING_LOOKUP_ROW_STAGED) {
+            Check(result,
+                  dynamic_cast<Embedding_lookup_row_staged_prim *>(prim) != nullptr,
+                  "EMBEDDING_LOOKUP_ROW_STAGED manifest target has expected runtime type");
         }
         if (entry.id == PrimId::GREEDY_SAMPLE) {
             Check(result, dynamic_cast<Greedy_sample_prim *>(prim) != nullptr,

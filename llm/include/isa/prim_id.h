@@ -107,6 +107,7 @@ enum class PrimId : uint8_t {
     MOE_SCORE_WEIGHT_BACKWARD = 77,
     ROPE_BACKWARD_TIMING = 78,
     RESIDUAL_BACKWARD_TIMING = 79,
+    EMBEDDING_LOOKUP_ROW_STAGED = 80,
 };
 
 constexpr uint8_t PrimIdValue(PrimId id) {
@@ -114,4 +115,4 @@ constexpr uint8_t PrimIdValue(PrimId id) {
 }
 
 constexpr uint8_t kMaxAssignedPrimId =
-    PrimIdValue(PrimId::RESIDUAL_BACKWARD_TIMING);
+    PrimIdValue(PrimId::EMBEDDING_LOOKUP_ROW_STAGED);

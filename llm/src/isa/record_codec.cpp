@@ -18,6 +18,7 @@ constexpr uint32_t kAddressSize = 24;
 constexpr uint32_t kRopeQkExactPayloadSize = 100;
 constexpr uint32_t kAttentionExactPayloadSize = 116;
 constexpr uint32_t kEmbeddingLookupPayloadSize = 96;
+constexpr uint32_t kEmbeddingLookupRowStagedPayloadSize = 106;
 constexpr uint32_t kEmbeddingTableWGradPayloadSize = 192;
 constexpr uint32_t kNormGammaWGradPayloadSize = 92;
 constexpr uint32_t kGemmWeightWGradPayloadSize = 88;
@@ -729,6 +730,54 @@ void ValidateEmbeddingLookup(const EmbeddingLookupOperands &o) {
                      "EMBEDDING_LOOKUP memory read bytes");
     (void)Product({2, o.rank_rows, o.hidden_size},
                   "EMBEDDING_LOOKUP memory write bytes");
+}
+
+
+void ValidateEmbeddingLookupRowStaged(
+    const EmbeddingLookupRowStagedOperands &o) {
+    Require(o.abi_version == 1,
+            "EMBEDDING_LOOKUP_ROW_STAGED abi_version must be 1");
+    Require(o.index_space == EmbeddingIndexSpace::PACKED_LOCAL,
+            "EMBEDDING_LOOKUP_ROW_STAGED indices must be PACKED_LOCAL");
+    RequireExactDataType(o.index_datatype, ExternalDataType::INT32,
+                         "EMBEDDING_LOOKUP_ROW_STAGED index_datatype");
+    RequireExactDataType(o.table_datatype, ExternalDataType::FP16,
+                         "EMBEDDING_LOOKUP_ROW_STAGED table_datatype");
+    RequireExactDataType(o.output_datatype, ExternalDataType::FP16,
+                         "EMBEDDING_LOOKUP_ROW_STAGED output_datatype");
+    Require(o.placement == EmbeddingPlacement::REPLICATED,
+            "EMBEDDING_LOOKUP_ROW_STAGED placement must be REPLICATED");
+    ValidateAddress(o.indices, false, "EMBEDDING_LOOKUP_ROW_STAGED indices");
+    ValidateAddress(o.table, false, "EMBEDDING_LOOKUP_ROW_STAGED table");
+    ValidateAddress(o.output, false, "EMBEDDING_LOOKUP_ROW_STAGED output");
+    RequirePositiveU32(o.logical_rows,
+                       "EMBEDDING_LOOKUP_ROW_STAGED logical_rows");
+    RequirePositiveU32(o.rank_rows,
+                       "EMBEDDING_LOOKUP_ROW_STAGED rank_rows");
+    RequirePositiveU32(o.tp_degree,
+                       "EMBEDDING_LOOKUP_ROW_STAGED tp_degree");
+    RequirePositiveU32(o.logical_vocab_size,
+                       "EMBEDDING_LOOKUP_ROW_STAGED logical_vocab_size");
+    RequirePositiveU32(o.packed_row_count,
+                       "EMBEDDING_LOOKUP_ROW_STAGED packed_row_count");
+    RequirePositiveU32(o.hidden_size,
+                       "EMBEDDING_LOOKUP_ROW_STAGED hidden_size");
+    Require(o.logical_rows == CheckedMul(
+                o.rank_rows, o.tp_degree,
+                "EMBEDDING_LOOKUP_ROW_STAGED logical rows"),
+            "EMBEDDING_LOOKUP_ROW_STAGED logical_rows must equal rank_rows*tp_degree");
+    Require(o.packed_row_count <= o.rank_rows,
+            "EMBEDDING_LOOKUP_ROW_STAGED packed rows exceed remapped index count");
+    Require(o.packed_row_count <= o.logical_vocab_size,
+            "EMBEDDING_LOOKUP_ROW_STAGED packed rows exceed logical vocabulary");
+    Require(o.remapped_index_upper_bound == o.packed_row_count - 1,
+            "EMBEDDING_LOOKUP_ROW_STAGED remapped index bound must equal packed_row_count-1");
+    (void)Product({4, o.rank_rows},
+                  "EMBEDDING_LOOKUP_ROW_STAGED index bytes");
+    (void)Product({2, o.packed_row_count, o.hidden_size},
+                  "EMBEDDING_LOOKUP_ROW_STAGED packed table bytes");
+    (void)Product({2, o.rank_rows, o.hidden_size},
+                  "EMBEDDING_LOOKUP_ROW_STAGED output bytes");
 }
 
 struct GradientSramSpan { uint64_t begin; uint64_t end; };
@@ -1883,6 +1932,9 @@ constexpr std::array<RecordSchema, kOpcodeManifestSize> kSchemas{{
                 kDenseBackwardPayloadSize),
     FixedSchema(Opcode::RESIDUAL_BACKWARD_TIMING, RecordOperandKind::DENSE_BACKWARD,
                 kDenseBackwardPayloadSize),
+    FixedSchema(Opcode::EMBEDDING_LOOKUP_ROW_STAGED,
+                RecordOperandKind::EMBEDDING_LOOKUP_ROW_STAGED,
+                kEmbeddingLookupRowStagedPayloadSize),
     FixedSchema(Opcode::DTE_SEND, RecordOperandKind::DTE_SEND,
                 kEndpointPayloadSize),
     FixedSchema(Opcode::DTE_RECV, RecordOperandKind::DTE_RECV,
@@ -1970,6 +2022,11 @@ void ValidateOperandsForSchema(const ExternalRecord &record,
     case RecordOperandKind::EMBEDDING_LOOKUP:
         ValidateEmbeddingLookup(RequireOperands<EmbeddingLookupOperands>(
             record, "EMBEDDING_LOOKUP"));
+        return;
+    case RecordOperandKind::EMBEDDING_LOOKUP_ROW_STAGED:
+        ValidateEmbeddingLookupRowStaged(
+            RequireOperands<EmbeddingLookupRowStagedOperands>(
+                record, "EMBEDDING_LOOKUP_ROW_STAGED"));
         return;
     case RecordOperandKind::EMBEDDING_TABLE_WGRAD:
         ValidateEmbeddingTableWGrad(
@@ -2172,6 +2229,27 @@ std::vector<uint8_t> EncodePayload(const ExternalRecord &record,
         AppendLittleEndian(payload, o.rank_rows, 4);
         AppendLittleEndian(payload, o.tp_degree, 4);
         AppendLittleEndian(payload, o.vocab_size, 4);
+        AppendLittleEndian(payload, o.hidden_size, 4);
+        break;
+    }
+    case RecordOperandKind::EMBEDDING_LOOKUP_ROW_STAGED: {
+        const auto &o =
+            std::get<EmbeddingLookupRowStagedOperands>(record.operands);
+        payload.push_back(static_cast<uint8_t>(o.abi_version));
+        payload.push_back(EnumByte(o.index_space));
+        payload.push_back(EnumByte(o.index_datatype));
+        payload.push_back(EnumByte(o.table_datatype));
+        payload.push_back(EnumByte(o.output_datatype));
+        payload.push_back(EnumByte(o.placement));
+        EncodeAddress(payload, o.indices);
+        EncodeAddress(payload, o.table);
+        EncodeAddress(payload, o.output);
+        AppendLittleEndian(payload, o.logical_rows, 4);
+        AppendLittleEndian(payload, o.rank_rows, 4);
+        AppendLittleEndian(payload, o.tp_degree, 4);
+        AppendLittleEndian(payload, o.logical_vocab_size, 4);
+        AppendLittleEndian(payload, o.packed_row_count, 4);
+        AppendLittleEndian(payload, o.remapped_index_upper_bound, 4);
         AppendLittleEndian(payload, o.hidden_size, 4);
         break;
     }
@@ -2686,6 +2764,38 @@ ExternalRecord DecodePayload(Opcode opcode, const RecordSchema &schema,
             ReadLittleEndian(payload, 88, 4, "vocab_size");
         o.hidden_size =
             ReadLittleEndian(payload, 92, 4, "hidden_size");
+        record.operands = std::move(o);
+        break;
+    }
+    case RecordOperandKind::EMBEDDING_LOOKUP_ROW_STAGED: {
+        EmbeddingLookupRowStagedOperands o;
+        o.abi_version = ReadLittleEndian(payload, 0, 1, "abi_version");
+        o.index_space = DecodeEnum<EmbeddingIndexSpace>(
+            payload, 1, "index_space");
+        o.index_datatype = DecodeEnum<ExternalDataType>(
+            payload, 2, "index_datatype");
+        o.table_datatype = DecodeEnum<ExternalDataType>(
+            payload, 3, "table_datatype");
+        o.output_datatype = DecodeEnum<ExternalDataType>(
+            payload, 4, "output_datatype");
+        o.placement = DecodeEnum<EmbeddingPlacement>(
+            payload, 5, "placement");
+        o.indices = DecodeAddress(
+            payload, 6, "EMBEDDING_LOOKUP_ROW_STAGED indices");
+        o.table = DecodeAddress(
+            payload, 30, "EMBEDDING_LOOKUP_ROW_STAGED table");
+        o.output = DecodeAddress(
+            payload, 54, "EMBEDDING_LOOKUP_ROW_STAGED output");
+        o.logical_rows = ReadLittleEndian(payload, 78, 4, "logical_rows");
+        o.rank_rows = ReadLittleEndian(payload, 82, 4, "rank_rows");
+        o.tp_degree = ReadLittleEndian(payload, 86, 4, "tp_degree");
+        o.logical_vocab_size = ReadLittleEndian(
+            payload, 90, 4, "logical_vocab_size");
+        o.packed_row_count = ReadLittleEndian(
+            payload, 94, 4, "packed_row_count");
+        o.remapped_index_upper_bound = ReadLittleEndian(
+            payload, 98, 4, "remapped_index_upper_bound");
+        o.hidden_size = ReadLittleEndian(payload, 102, 4, "hidden_size");
         record.operands = std::move(o);
         break;
     }

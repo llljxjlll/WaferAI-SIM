@@ -174,7 +174,8 @@ bool ValidRelocationOperand(const ExternalRecord &record,
         return id == SemanticOperandId::COMPUTE_INPUT_ADDRESS ||
                id == SemanticOperandId::COMPUTE_OUTPUT_ADDRESS;
     }
-    if (std::holds_alternative<EmbeddingLookupOperands>(record.operands)) {
+    if (std::holds_alternative<EmbeddingLookupOperands>(record.operands) ||
+        std::holds_alternative<EmbeddingLookupRowStagedOperands>(record.operands)) {
         return id == SemanticOperandId::COMPUTE_INPUT_ADDRESS ||
                id == SemanticOperandId::COMPUTE_DATA_ADDRESS ||
                id == SemanticOperandId::COMPUTE_OUTPUT_ADDRESS;

@@ -160,6 +160,18 @@ LoweredPrimList LowerExactStage2(const ExternalRecord &record,
         prim->initialize();
         break;
     }
+    case Opcode::EMBEDDING_LOOKUP_ROW_STAGED: {
+        auto *prim =
+            dynamic_cast<Embedding_lookup_row_staged_prim *>(base.get());
+        if (prim == nullptr)
+            LoweringFailure(
+                entry,
+                "target Prim is not Embedding_lookup_row_staged_prim");
+        prim->operands =
+            std::get<EmbeddingLookupRowStagedOperands>(record.operands);
+        prim->initialize();
+        break;
+    }
     case Opcode::GREEDY_SAMPLE: {
         auto *prim = dynamic_cast<Greedy_sample_prim *>(base.get());
         if (prim == nullptr)
@@ -1384,6 +1396,7 @@ LoweredPrimList LowerExternalRecord(const ExternalRecord &record,
     case Opcode::ROPE_QK_EXACT:
     case Opcode::ATTENTION_EXACT:
     case Opcode::EMBEDDING_LOOKUP:
+    case Opcode::EMBEDDING_LOOKUP_ROW_STAGED:
     case Opcode::GREEDY_SAMPLE:
     case Opcode::CROSS_ENTROPY_FORWARD:
     case Opcode::CROSS_ENTROPY_BACKWARD:

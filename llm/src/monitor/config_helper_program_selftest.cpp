@@ -160,6 +160,21 @@ ExternalRecord EmbeddingLookupRecord() {
     return {Opcode::EMBEDDING_LOOKUP, operands};
 }
 
+ExternalRecord EmbeddingLookupRowStagedRecord() {
+    EmbeddingLookupRowStagedOperands operands;
+    operands.indices = AbsoluteAddress(10);
+    operands.table = AbsoluteAddress(11);
+    operands.output = AbsoluteAddress(12);
+    operands.logical_rows = 4;
+    operands.rank_rows = 2;
+    operands.tp_degree = 2;
+    operands.logical_vocab_size = 128;
+    operands.packed_row_count = 2;
+    operands.remapped_index_upper_bound = 1;
+    operands.hidden_size = 8;
+    return {Opcode::EMBEDDING_LOOKUP_ROW_STAGED, operands};
+}
+
 ExternalRecord GreedySampleRecord() {
     GreedySampleOperands operands;
     operands.logits = AbsoluteAddress(8);
@@ -836,7 +851,8 @@ ProgramArtifact FixedRelocationArtifact() {
     };
     artifact.cores = {{0, {RopeQkExactRecord(), AttentionExactRecord(),
                            EmbeddingLookupRecord(), GreedySampleRecord(),
-                           CrossEntropyForwardRecord(), AdamwUpdateRecord()}}};
+                           CrossEntropyForwardRecord(), AdamwUpdateRecord(),
+                           EmbeddingLookupRowStagedRecord()}}};
     auto relocation = [](uint64_t instruction, SemanticOperandId operand,
                          int64_t addend) {
         return SemanticRelocation{
@@ -867,6 +883,9 @@ ProgramArtifact FixedRelocationArtifact() {
         relocation(5, SemanticOperandId::COMPUTE_UPDATED_FIRST_MOMENT_ADDRESS, 0x400),
         relocation(5, SemanticOperandId::COMPUTE_UPDATED_SECOND_MOMENT_ADDRESS, 0x500),
         relocation(5, SemanticOperandId::COMPUTE_UPDATED_STEP_ADDRESS, 0x600),
+        relocation(6, SemanticOperandId::COMPUTE_INPUT_ADDRESS, 0x700),
+        relocation(6, SemanticOperandId::COMPUTE_DATA_ADDRESS, 0x710),
+        relocation(6, SemanticOperandId::COMPUTE_OUTPUT_ADDRESS, 0x720),
     };
     artifact.envelope.active_cores = {0};
     artifact.envelope.expected_ack_cores = {0};
@@ -1083,6 +1102,17 @@ void CheckFixedRelocations(Checks &checks) {
             embedding.output.kind == SramAddressKind::ABSOLUTE &&
             embedding.output.absolute_address_bytes == 0x1070,
         "EMBEDDING_LOOKUP relocates indices/table/output fixed fields exactly");
+    const auto &row_staged =
+        std::get<EmbeddingLookupRowStagedOperands>(
+            artifact.cores[0].records[6].operands);
+    checks.Check(
+        row_staged.indices.kind == SramAddressKind::ABSOLUTE &&
+            row_staged.indices.absolute_address_bytes == 0x1700 &&
+            row_staged.table.kind == SramAddressKind::ABSOLUTE &&
+            row_staged.table.absolute_address_bytes == 0x1710 &&
+            row_staged.output.kind == SramAddressKind::ABSOLUTE &&
+            row_staged.output.absolute_address_bytes == 0x1720,
+        "EMBEDDING_LOOKUP_ROW_STAGED relocates packed indices/table/output exactly");
     const auto &greedy = std::get<GreedySampleOperands>(
         artifact.cores[0].records[3].operands);
     checks.Check(

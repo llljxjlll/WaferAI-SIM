@@ -52,6 +52,8 @@ PublishedNpuWork EvaluatePublishedNpuWork(
 PublishedNpuWork EvaluatePublishedNpuWork(
     const EmbeddingLookupOperands &operands);
 PublishedNpuWork EvaluatePublishedNpuWork(
+    const EmbeddingLookupRowStagedOperands &operands);
+PublishedNpuWork EvaluatePublishedNpuWork(
     const GreedySampleOperands &operands);
 PublishedNpuWork EvaluatePublishedNpuWork(
     const CrossEntropyForwardOperands &operands);

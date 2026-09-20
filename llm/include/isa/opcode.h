@@ -58,6 +58,7 @@ enum class Opcode : uint8_t {
     ATTENTION_BACKWARD_TIMING = 0x2a,
     ROPE_BACKWARD_TIMING = 0x2b,
     RESIDUAL_BACKWARD_TIMING = 0x2c,
+    EMBEDDING_LOOKUP_ROW_STAGED = 0x2d,
 
     DTE_SEND = 0x40,
     DTE_RECV = 0x41,
@@ -242,6 +243,8 @@ constexpr OpcodeLowering OpcodeLoweringFor(Opcode opcode) noexcept {
         return DirectPrim(PrimId::ATTENTION_EXACT);
     case Opcode::EMBEDDING_LOOKUP:
         return DirectPrim(PrimId::EMBEDDING_LOOKUP);
+    case Opcode::EMBEDDING_LOOKUP_ROW_STAGED:
+        return DirectPrim(PrimId::EMBEDDING_LOOKUP_ROW_STAGED);
     case Opcode::GREEDY_SAMPLE:
         return DirectPrim(PrimId::GREEDY_SAMPLE);
     case Opcode::CROSS_ENTROPY_FORWARD:
@@ -345,7 +348,7 @@ constexpr uint8_t OpcodeValue(Opcode opcode) noexcept {
 }
 
 inline constexpr uint8_t kComputeOpcodeFirst = 0x01;
-inline constexpr uint8_t kComputeOpcodeLast = 0x2c;
+inline constexpr uint8_t kComputeOpcodeLast = 0x2d;
 inline constexpr uint8_t kCommunicationOpcodeFirst = 0x40;
 inline constexpr uint8_t kCommunicationOpcodeLast = 0x43;
 inline constexpr uint8_t kMemoryOpcodeFirst = 0x80;
@@ -354,7 +357,7 @@ inline constexpr uint8_t kSynchronizationOpcodeFirst = 0xc0;
 inline constexpr uint8_t kSynchronizationOpcodeLast = 0xc6;
 inline constexpr uint8_t kReservedOpcodeFirst = 0xf0;
 inline constexpr uint8_t kReservedOpcodeLast = 0xff;
-inline constexpr std::size_t kOpcodeManifestSize = 68;
+inline constexpr std::size_t kOpcodeManifestSize = 69;
 
 // The returned array is sorted by numeric opcode and has static lifetime.
 const std::array<OpcodeManifestEntry, kOpcodeManifestSize> &

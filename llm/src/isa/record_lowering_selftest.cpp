@@ -171,6 +171,21 @@ ExternalRecord MakeRecord(const RecordSchema &schema) {
         record.operands = operands;
         break;
     }
+    case RecordOperandKind::EMBEDDING_LOOKUP_ROW_STAGED: {
+        EmbeddingLookupRowStagedOperands operands;
+        operands.indices = Absolute(0x1000);
+        operands.table = Absolute(0x2000);
+        operands.output = Absolute(0x3000);
+        operands.logical_rows = 8;
+        operands.rank_rows = 4;
+        operands.tp_degree = 2;
+        operands.logical_vocab_size = 32;
+        operands.packed_row_count = 3;
+        operands.remapped_index_upper_bound = 2;
+        operands.hidden_size = 16;
+        record.operands = operands;
+        break;
+    }
     case RecordOperandKind::EMBEDDING_TABLE_WGRAD: {
         EmbeddingTableWGradOperands operands;
         operands.indices = Absolute(0);
@@ -550,6 +565,7 @@ bool IsP2Supported(Opcode opcode) noexcept {
     case Opcode::ROPE_QK_EXACT:
     case Opcode::ATTENTION_EXACT:
     case Opcode::EMBEDDING_LOOKUP:
+    case Opcode::EMBEDDING_LOOKUP_ROW_STAGED:
     case Opcode::GREEDY_SAMPLE:
     case Opcode::CROSS_ENTROPY_FORWARD:
     case Opcode::CROSS_ENTROPY_BACKWARD:
@@ -778,6 +794,7 @@ void CheckSupportedFields(Checks &checks, const ExternalRecord &record,
     if (record.opcode == Opcode::ROPE_QK_EXACT ||
         record.opcode == Opcode::ATTENTION_EXACT ||
         record.opcode == Opcode::EMBEDDING_LOOKUP ||
+        record.opcode == Opcode::EMBEDDING_LOOKUP_ROW_STAGED ||
         record.opcode == Opcode::GREEDY_SAMPLE ||
         record.opcode == Opcode::CROSS_ENTROPY_FORWARD ||
         record.opcode == Opcode::CROSS_ENTROPY_BACKWARD ||
@@ -794,6 +811,9 @@ void CheckSupportedFields(Checks &checks, const ExternalRecord &record,
         else if (auto *prim = dynamic_cast<Attention_exact_prim *>(exact))
             lowered.operands = prim->operands;
         else if (auto *prim = dynamic_cast<Embedding_lookup_prim *>(exact))
+            lowered.operands = prim->operands;
+        else if (auto *prim =
+                     dynamic_cast<Embedding_lookup_row_staged_prim *>(exact))
             lowered.operands = prim->operands;
         else if (auto *prim = dynamic_cast<Greedy_sample_prim *>(exact))
             lowered.operands = prim->operands;
@@ -816,6 +836,7 @@ void CheckSupportedFields(Checks &checks, const ExternalRecord &record,
                      "exact Stage2 operands preserved byte-for-byte");
         const std::vector<int> expected_inputs =
             (record.opcode == Opcode::EMBEDDING_LOOKUP ||
+             record.opcode == Opcode::EMBEDDING_LOOKUP_ROW_STAGED ||
              record.opcode == Opcode::CROSS_ENTROPY_FORWARD)
                 ? std::vector<int>{1, 1}
             : record.opcode == Opcode::CROSS_ENTROPY_BACKWARD
@@ -1258,7 +1279,7 @@ void CheckManifestMatrix(Checks &checks) {
                                     error.what());
         }
     }
-    checks.Check(supported == 58,
+    checks.Check(supported == 59,
                  "supported opcode count including exact Stage2 records");
     checks.Check(deferred == 1, "remaining P6 deferred opcode count");
     checks.Check(gated == 4, "capability-gated opcode count");

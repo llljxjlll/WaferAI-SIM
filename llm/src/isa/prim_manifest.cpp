@@ -182,6 +182,9 @@ constexpr std::array<E, kPrimManifestSize> kManifest{{
     {PrimId::RESIDUAL_BACKWARD_TIMING,
      "residual_backward_timing", C::COMPUTE, V::INTERNAL,
      L::STABLE, S::AVAILABLE},
+    {PrimId::EMBEDDING_LOOKUP_ROW_STAGED,
+     "Embedding_lookup_row_staged_prim", C::COMPUTE, V::PUBLIC,
+     L::STABLE, S::AVAILABLE},
 }};
 
 bool SetError(std::string *error, std::string message) {

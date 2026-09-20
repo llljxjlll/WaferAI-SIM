@@ -209,6 +209,21 @@ ExternalRecord MakeRecord(const RecordSchema &schema, Boundary boundary) {
         record.operands = std::move(operands);
         break;
     }
+    case RecordOperandKind::EMBEDDING_LOOKUP_ROW_STAGED: {
+        EmbeddingLookupRowStagedOperands operands;
+        operands.indices = Address(boundary);
+        operands.table = Address(boundary);
+        operands.output = Address(boundary);
+        operands.logical_rows = 8;
+        operands.rank_rows = 4;
+        operands.tp_degree = 2;
+        operands.logical_vocab_size = 32;
+        operands.packed_row_count = 3;
+        operands.remapped_index_upper_bound = 2;
+        operands.hidden_size = 16;
+        record.operands = std::move(operands);
+        break;
+    }
     case RecordOperandKind::EMBEDDING_TABLE_WGRAD: {
         EmbeddingTableWGradOperands operands;
         operands.indices = {SramAddressKind::ABSOLUTE, 0, 0, 0};
@@ -733,7 +748,7 @@ void CheckBoundariesAndStream(Checks &checks) {
             MakeRecord(schema, Boundary::TYPICAL), CapabilitiesFor(entry));
         stream.insert(stream.end(), typical.begin(), typical.end());
     }
-    checks.Check(executable_count == 63, "executable opcode count");
+    checks.Check(executable_count == 64, "executable opcode count");
     const uint64_t all_caps = CapabilityBit(IsaCapability::PD_CONTEXT) |
                               CapabilityBit(IsaCapability::EXPERIMENTAL_FUSED);
     checks.Accept("record stream decode", [&] {
@@ -1687,6 +1702,35 @@ void CheckExactStage2Rejections(Checks &checks) {
     embedding.vocab_size = uint64_t{UINT32_MAX} + 1;
     checks.Reject("EMBEDDING vocab u32 overflow",
                   [&] { EncodeExternalRecord(record); });
+
+    record = MakeRecord(
+        *LookupRecordSchema(Opcode::EMBEDDING_LOOKUP_ROW_STAGED),
+        Boundary::TYPICAL);
+    auto &row_staged =
+        std::get<EmbeddingLookupRowStagedOperands>(record.operands);
+    checks.Accept("row-staged EMBEDDING v1 exact",
+                  [&] { EncodeExternalRecord(record); });
+    row_staged.abi_version = 2;
+    checks.Reject("row-staged EMBEDDING version gate",
+                  [&] { EncodeExternalRecord(record); });
+    row_staged.abi_version = 1;
+    row_staged.index_space = static_cast<EmbeddingIndexSpace>(1);
+    checks.Reject("row-staged EMBEDDING packed-local gate",
+                  [&] { EncodeExternalRecord(record); });
+    row_staged.index_space = EmbeddingIndexSpace::PACKED_LOCAL;
+    row_staged.packed_row_count = 5;
+    checks.Reject("row-staged EMBEDDING packed rows bounded by indices",
+                  [&] { EncodeExternalRecord(record); });
+    row_staged.packed_row_count = 3;
+    row_staged.remapped_index_upper_bound = 1;
+    checks.Reject("row-staged EMBEDDING remapped index upper bound",
+                  [&] { EncodeExternalRecord(record); });
+    row_staged.remapped_index_upper_bound = 2;
+    const auto row_staged_bytes = EncodeExternalRecord(record);
+    checks.Check(
+        EncodeExternalRecord(DecodeExternalRecordExact(row_staged_bytes)) ==
+            row_staged_bytes,
+        "row-staged EMBEDDING wire round-trip");
 
     record = MakeRecord(*LookupRecordSchema(Opcode::GREEDY_SAMPLE),
                         Boundary::TYPICAL);

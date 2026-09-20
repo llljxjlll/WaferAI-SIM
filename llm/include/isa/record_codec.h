@@ -59,6 +59,8 @@ enum class ExactAttentionMode : uint8_t {
 };
 enum class AttentionPackedLayout : uint8_t { Q_K_V = 0 };
 enum class EmbeddingPlacement : uint8_t { REPLICATED = 0 };
+// Row-staged ABI v1 accepts indices already remapped into the packed table.
+enum class EmbeddingIndexSpace : uint8_t { PACKED_LOCAL = 0 };
 enum class NormGradientMode : uint8_t { RMS = 0, LAYER = 1 };
 enum class GreedySampleMode : uint8_t { GREEDY = 0 };
 enum class GreedyRowSelection : uint8_t { LAST_PER_SEQUENCE = 0 };
@@ -137,6 +139,26 @@ struct EmbeddingLookupOperands {
     uint64_t rank_rows = 1;
     uint64_t tp_degree = 1;
     uint64_t vocab_size = 1;
+    uint64_t hidden_size = 1;
+};
+
+struct EmbeddingLookupRowStagedOperands {
+    // Payload-level versioning keeps future remap/table contracts fail-closed.
+    uint64_t abi_version = 1;
+    EmbeddingIndexSpace index_space = EmbeddingIndexSpace::PACKED_LOCAL;
+    ExternalDataType index_datatype = ExternalDataType::INT32;
+    ExternalDataType table_datatype = ExternalDataType::FP16;
+    ExternalDataType output_datatype = ExternalDataType::FP16;
+    EmbeddingPlacement placement = EmbeddingPlacement::REPLICATED;
+    SramAddressOperand indices;
+    SramAddressOperand table;
+    SramAddressOperand output;
+    uint64_t logical_rows = 1;
+    uint64_t rank_rows = 1;
+    uint64_t tp_degree = 1;
+    uint64_t logical_vocab_size = 1;
+    uint64_t packed_row_count = 1;
+    uint64_t remapped_index_upper_bound = 0;
     uint64_t hidden_size = 1;
 };
 
@@ -497,6 +519,7 @@ struct GroupSyncOperands {
 using RecordOperands =
     std::variant<ComputeOperands, RopeQkExactOperands,
                  AttentionExactOperands, EmbeddingLookupOperands,
+                 EmbeddingLookupRowStagedOperands,
                  EmbeddingTableWGradOperands, NormGammaWGradOperands,
                  GemmWeightWGradOperands, GemmInputDxOperands, DenseBackwardOperands,
                  MoeScoreWeightedForwardOperands, MoeScoreWeightBackwardOperands,
@@ -523,6 +546,7 @@ enum class RecordOperandKind : uint8_t {
     ROPE_QK_EXACT,
     ATTENTION_EXACT,
     EMBEDDING_LOOKUP,
+    EMBEDDING_LOOKUP_ROW_STAGED,
     EMBEDDING_TABLE_WGRAD,
     NORM_GAMMA_WGRAD,
     GEMM_WEIGHT_WGRAD,

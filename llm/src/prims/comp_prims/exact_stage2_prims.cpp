@@ -11,6 +11,8 @@
 REGISTER_PRIM(Rope_qk_exact_prim, PrimId::ROPE_QK_EXACT);
 REGISTER_PRIM(Attention_exact_prim, PrimId::ATTENTION_EXACT);
 REGISTER_PRIM(Embedding_lookup_prim, PrimId::EMBEDDING_LOOKUP);
+REGISTER_PRIM(Embedding_lookup_row_staged_prim,
+              PrimId::EMBEDDING_LOOKUP_ROW_STAGED);
 REGISTER_PRIM(Greedy_sample_prim, PrimId::GREEDY_SAMPLE);
 REGISTER_PRIM(Cross_entropy_forward_prim, PrimId::CROSS_ENTROPY_FORWARD);
 REGISTER_PRIM(Cross_entropy_backward_prim, PrimId::CROSS_ENTROPY_BACKWARD);
@@ -74,6 +76,9 @@ PublishedNpuWork ExactWork(const ExternalRecord &record) {
     case Opcode::EMBEDDING_LOOKUP:
         return EvaluatePublishedNpuWork(
             std::get<EmbeddingLookupOperands>(record.operands));
+    case Opcode::EMBEDDING_LOOKUP_ROW_STAGED:
+        return EvaluatePublishedNpuWork(
+            std::get<EmbeddingLookupRowStagedOperands>(record.operands));
     case Opcode::GREEDY_SAMPLE:
         return EvaluatePublishedNpuWork(
             std::get<GreedySampleOperands>(record.operands));
@@ -107,6 +112,7 @@ Exact_stage2_prim_base::Exact_stage2_prim_base(
 
 void Exact_stage2_prim_base::initialize() {
     data_size_input = (exact_opcode_ == Opcode::EMBEDDING_LOOKUP ||
+                       exact_opcode_ == Opcode::EMBEDDING_LOOKUP_ROW_STAGED ||
                        exact_opcode_ == Opcode::CROSS_ENTROPY_FORWARD)
                           ? vector<int>{1, 1}
                       : exact_opcode_ == Opcode::CROSS_ENTROPY_BACKWARD
@@ -237,6 +243,19 @@ ExternalRecord Embedding_lookup_prim::ExactRecord() const {
 
 void Embedding_lookup_prim::AssignExactRecord(const ExternalRecord &record) {
     operands = std::get<EmbeddingLookupOperands>(record.operands);
+}
+
+Embedding_lookup_row_staged_prim::Embedding_lookup_row_staged_prim()
+    : Exact_stage2_prim_base("Embedding_lookup_row_staged_prim",
+                             Opcode::EMBEDDING_LOOKUP_ROW_STAGED) {}
+
+ExternalRecord Embedding_lookup_row_staged_prim::ExactRecord() const {
+    return {Opcode::EMBEDDING_LOOKUP_ROW_STAGED, operands};
+}
+
+void Embedding_lookup_row_staged_prim::AssignExactRecord(
+    const ExternalRecord &record) {
+    operands = std::get<EmbeddingLookupRowStagedOperands>(record.operands);
 }
 
 Greedy_sample_prim::Greedy_sample_prim()

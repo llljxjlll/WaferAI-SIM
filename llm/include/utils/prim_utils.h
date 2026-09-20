@@ -408,6 +408,7 @@ LegacyTransportSegments(const std::vector<sc_bv<128>> &wire,
         id == PrimIdValue(PrimId::ROPE_QK_EXACT) ||
         id == PrimIdValue(PrimId::ATTENTION_EXACT) ||
         id == PrimIdValue(PrimId::EMBEDDING_LOOKUP) ||
+        id == PrimIdValue(PrimId::EMBEDDING_LOOKUP_ROW_STAGED) ||
         id == PrimIdValue(PrimId::GREEDY_SAMPLE))
         throw std::invalid_argument(
             name + " is strict-only and cannot use legacy transport");

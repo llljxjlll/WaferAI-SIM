@@ -150,6 +150,10 @@ constexpr std::array<E, kOpcodeManifestSize> kManifest{{
     {Opcode::RESIDUAL_BACKWARD_TIMING,
      "RESIDUAL_BACKWARD_TIMING", OpcodeVisibility::PUBLIC,
      OpcodeLifecycle::STABLE, OpcodeSupport::AVAILABLE, OpcodeCategory::COMPUTE},
+    {Opcode::EMBEDDING_LOOKUP_ROW_STAGED,
+     "EMBEDDING_LOOKUP_ROW_STAGED", OpcodeVisibility::PUBLIC,
+     OpcodeLifecycle::STABLE, OpcodeSupport::AVAILABLE,
+     OpcodeCategory::COMPUTE},
 
     {Opcode::DTE_SEND, "DTE_SEND", OpcodeVisibility::PUBLIC,
      OpcodeLifecycle::STABLE, OpcodeSupport::AVAILABLE,

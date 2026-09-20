@@ -189,6 +189,19 @@ void ApplyRelocation(ExternalRecord &record,
         return;
     }
     if (auto *value =
+            std::get_if<EmbeddingLookupRowStagedOperands>(&record.operands)) {
+        RequireAbsolute(relocation, "EMBEDDING_LOOKUP_ROW_STAGED address");
+        if (operand == SemanticOperandId::COMPUTE_INPUT_ADDRESS)
+            SetAddress(value->indices, relocation, symbol);
+        else if (operand == SemanticOperandId::COMPUTE_DATA_ADDRESS)
+            SetAddress(value->table, relocation, symbol);
+        else if (operand == SemanticOperandId::COMPUTE_OUTPUT_ADDRESS)
+            SetAddress(value->output, relocation, symbol);
+        else
+            Fail("invalid EMBEDDING_LOOKUP_ROW_STAGED relocation operand_id");
+        return;
+    }
+    if (auto *value =
             std::get_if<EmbeddingTableWGradOperands>(&record.operands)) {
         RequireAbsolute(relocation, "EMBEDDING_TABLE_WGRAD_TIMING address");
         if (operand == SemanticOperandId::COMPUTE_INPUT_ADDRESS)

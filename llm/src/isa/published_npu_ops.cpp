@@ -403,6 +403,25 @@ PublishedNpuWork EvaluatePublishedNpuWork(
 }
 
 PublishedNpuWork EvaluatePublishedNpuWork(
+    const EmbeddingLookupRowStagedOperands &operands) {
+    ValidateExternalRecord(
+        ExternalRecord{Opcode::EMBEDDING_LOOKUP_ROW_STAGED, operands});
+    PublishedNpuWork result;
+    // Logical execution still reads one selected row per rank-local index.
+    // packed_row_count controls only the physical staged-table SRAM extent.
+    result.memory_read_bytes = Product(
+        {operands.rank_rows,
+         CheckedAdd(4, CheckedMultiply(2, operands.hidden_size,
+                                       "row-staged EMBEDDING row bytes"),
+                    "row-staged EMBEDDING row bytes")},
+        "row-staged EMBEDDING memory read bytes");
+    result.memory_write_bytes = Product(
+        {2, operands.rank_rows, operands.hidden_size},
+        "row-staged EMBEDDING memory write bytes");
+    return result;
+}
+
+PublishedNpuWork EvaluatePublishedNpuWork(
     const GreedySampleOperands &operands) {
     ValidateExternalRecord(
         ExternalRecord{Opcode::GREEDY_SAMPLE, operands});

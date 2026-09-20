@@ -150,6 +150,19 @@ Json Stage2Compute(const std::string &action, uint64_t opcode) {
             Literal("logical_rows", 1), Literal("rank_rows", 1),
             Literal("tp_degree", 1), Literal("vocab_size", 8),
             Literal("hidden_size", 8)}));
+    if (opcode == 0x2d)
+        return Record(action, opcode, Json::array({
+            Literal("abi_version", 1), Literal("index_space", 0),
+            Literal("index_datatype", 2), Literal("table_datatype", 1),
+            Literal("output_datatype", 1), Literal("placement", 0),
+            Address("indices_address", 1, "p_abs_input"),
+            Address("table_address", 2, "p_abs_data"),
+            Address("output_address", 3, "p_abs_output"),
+            Literal("logical_rows", 8), Literal("rank_rows", 4),
+            Literal("tp_degree", 2), Literal("logical_vocab_size", 128),
+            Literal("packed_row_count", 2),
+            Literal("remapped_index_upper_bound", 1),
+            Literal("hidden_size", 8)}));
     if (opcode == 0x1d)
         return Record(action, opcode, Json::array({
             Literal("logits_datatype", 1), Literal("output_datatype", 2),
@@ -614,7 +627,7 @@ Json Manifest() {
               {{"kind", "ir2_projection"},
                {"artifact_id", "projection"},
                {"schema_version",
-                "wafer_frontend.ir2_projection_result/v1alpha13"},
+                "wafer_frontend.ir2_projection_result/v1alpha14"},
                {"digest", std::string(64, '2')}},
               {{"kind", "schedule_set"},
               {"artifact_id", "schedules"},
@@ -775,12 +788,13 @@ Json Stage2Manifest(uint64_t opcode) {
     Json manifest = Manifest();
     Json &fragment = manifest["fragments"][0];
     const bool has_data = opcode == 0x10 || opcode == 0x1c ||
-                          opcode == 0x1e || opcode == 0x1f ||
+                          opcode == 0x2d || opcode == 0x1e || opcode == 0x1f ||
                           opcode == 0x20 || opcode == 0x23 ||
                           opcode == 0x24 || opcode == 0x25 ||
                           opcode == 0x26;
     const bool has_aux = opcode == 0x1f || opcode == 0x23;
-    const bool binds_data = opcode == 0x1c || opcode == 0x1e ||
+    const bool binds_data = opcode == 0x1c || opcode == 0x2d ||
+                            opcode == 0x1e ||
                             opcode == 0x1f || opcode == 0x20 ||
                             opcode == 0x23 || opcode == 0x24 ||
                             opcode == 0x25 || opcode == 0x26;
@@ -802,6 +816,14 @@ Json Stage2Manifest(uint64_t opcode) {
         input_size = 4;
         data_size = 128;
         output_size = 16;
+        input_dtype = "int32";
+    } else if (opcode == 0x2d) {
+        input_shape = Json::array({4});
+        data_shape = Json::array({2, 8});
+        output_shape = Json::array({4, 8});
+        input_size = 16;
+        data_size = 32;
+        output_size = 64;
         input_dtype = "int32";
     } else if (opcode == 0x1d) {
         input_shape = Json::array({1, 8});
@@ -2194,9 +2216,9 @@ void Run() {
     ExpectFailure([&] { finalizer.FinalizeJson(missing_local_wait.dump()); },
                   "LOCAL_NOC missing destination WAIT");
 
-    for (uint64_t opcode : std::array<uint64_t, 12>{{
+    for (uint64_t opcode : std::array<uint64_t, 13>{{
              0x10, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x20,
-             0x23, 0x24, 0x25, 0x26}}) {
+             0x23, 0x24, 0x25, 0x26, 0x2d}}) {
         const Json stage2 = Stage2Manifest(opcode);
         const auto stage2_dto =
             ProgramArtifactFinalizer::Parse(stage2.dump());
@@ -2369,6 +2391,20 @@ void Run() {
     RefreshManifestIds(non_absolute);
     ExpectFailure([&] { finalizer.FinalizeJson(non_absolute.dump()); },
                   "fixed record non-absolute relocation");
+    Json bad_row_staged_version = Stage2Manifest(0x2d);
+    for (Json &stream : bad_row_staged_version["fragments"][0]["core_streams"])
+        stream["records"][4]["operands"][0]["literal_value"] = 2;
+    RefreshManifestIds(bad_row_staged_version);
+    ExpectFailure(
+        [&] { finalizer.FinalizeJson(bad_row_staged_version.dump()); },
+        "EMBEDDING_LOOKUP_ROW_STAGED version gate");
+    Json bad_row_staged_table_extent = Stage2Manifest(0x2d);
+    for (Json &abi : bad_row_staged_table_extent["fragments"][0]["buffer_abi"])
+        if (abi["binding_id"] == "abs_data") abi["size_bytes"] = 16;
+    RefreshManifestIds(bad_row_staged_table_extent);
+    ExpectFailure(
+        [&] { finalizer.FinalizeJson(bad_row_staged_table_extent.dump()); },
+        "EMBEDDING_LOOKUP_ROW_STAGED packed table extent");
     Json wrong_fixed_dtype = Stage2Manifest(0x1c);
     for (Json &abi : wrong_fixed_dtype["fragments"][0]["buffer_abi"])
         if (abi["binding_id"] == "abs_input")
