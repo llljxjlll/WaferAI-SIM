@@ -8,6 +8,7 @@ from ..errors import SchemaError
 from ..lowering.context import LoweringContext
 from ..lowering.interfaces import (
     CoarseLowering,
+    IntermediateTransferLowering,
     IsaRegionLowering,
     StateDmaLowering,
     StateTransferLowering,
@@ -21,6 +22,7 @@ from ..schema.artifact_manifest import (
 from ..schema.ir0 import OpKind
 from ..schema.ir2 import (
     FusedNodeOrigin,
+    IntermediateTransferOrigin,
     SwizzleNodeOrigin,
     OrdinaryNodeOrigin,
     SemanticTaskKind,
@@ -51,6 +53,7 @@ class _LoweringDependencies:
     standalone: StandaloneCollectiveLowering
     state: StateDmaLowering
     state_transfer: StateTransferLowering
+    intermediate_transfer: IntermediateTransferLowering
     validate_intermediates: bool
 
 
@@ -60,6 +63,7 @@ def _resolve_dependencies(
     standalone_lowerer: StandaloneCollectiveLowering | None,
     state_dma_lowerer: StateDmaLowering | None,
     state_transfer_lowerer: StateTransferLowering | None,
+    intermediate_transfer_lowerer: IntermediateTransferLowering | None = None,
 ) -> _LoweringDependencies:
     use_fast_path = (
         coarse_lowerer is None
@@ -67,6 +71,7 @@ def _resolve_dependencies(
         and standalone_lowerer is None
         and state_dma_lowerer is None
         and state_transfer_lowerer is None
+        and intermediate_transfer_lowerer is None
     )
     if coarse_lowerer is None:
         from ..lowering.coarse import NaiveCoarseLowering
@@ -92,12 +97,21 @@ def _resolve_dependencies(
         state_transfer_lowerer = NaiveStateTransferLowering(
             validate_output=False
         )
+    if intermediate_transfer_lowerer is None:
+        from ..lowering.intermediate_transfer import (
+            NaiveIntermediateTransferLowering,
+        )
+
+        intermediate_transfer_lowerer = NaiveIntermediateTransferLowering(
+            validate_output=False
+        )
     return _LoweringDependencies(
         coarse=coarse_lowerer,
         isa=isa_lowerer,
         standalone=standalone_lowerer,
         state=state_dma_lowerer,
         state_transfer=state_transfer_lowerer,
+        intermediate_transfer=intermediate_transfer_lowerer,
         validate_intermediates=not use_fast_path,
     )
 
@@ -317,6 +331,73 @@ def _lower_fragments(
             if action.task_kind is SemanticTaskKind.TRANSIT
         )
 
+    # Produced-value transfers have no separate contract sidecar. Their
+    # canonical origin is the ownership boundary: lower one executable
+    # fragment per endpoint die and retain route TRANSIT actions as provenance.
+    intermediate_refs = tuple(dict.fromkeys(
+        action.origin_ref.transfer_ref
+        for action in actions
+        if isinstance(action.origin_ref, IntermediateTransferOrigin)
+    ))
+    for transfer_index, transfer_ref in enumerate(intermediate_refs):
+        transfer_actions = tuple(
+            action
+            for action in actions
+            if isinstance(action.origin_ref, IntermediateTransferOrigin)
+            and action.origin_ref.transfer_ref == transfer_ref
+        )
+        send = tuple(
+            action for action in transfer_actions
+            if action.task_kind is SemanticTaskKind.SEND
+        )
+        recv = tuple(
+            action for action in transfer_actions
+            if action.task_kind is SemanticTaskKind.RECV
+        )
+        if (
+            len(send) != 1
+            or len(recv) != 1
+            or send[0].flow is None
+            or recv[0].flow is None
+            or send[0].flow.source_die != recv[0].flow.source_die
+            or send[0].flow.destination_die != recv[0].flow.destination_die
+        ):
+            raise SchemaError(
+                "intermediate transfer requires one exact SEND/RECV endpoint pair",
+                path=f"source.global_dag.actions.intermediate[{transfer_index}]",
+            )
+        endpoint_dies = (
+            send[0].flow.source_die,
+            send[0].flow.destination_die,
+        )
+        for endpoint_index, die_id in enumerate(endpoint_dies):
+            endpoint_actions = tuple(
+                action
+                for action in transfer_actions
+                if action.logical_core is not None
+                and action.logical_core.die_id == die_id
+            )
+            fragment = dependencies.intermediate_transfer.lower(
+                endpoint_actions, context
+            )
+            fragments.append(
+                _decorate_fragment(
+                    fragment,
+                    context,
+                    path=(
+                        f"intermediate_transfer_fragments[{transfer_index}]"
+                        f"[{endpoint_index}]"
+                    ),
+                    validate=dependencies.validate_intermediates,
+                )
+            )
+            consumed.update(action.id for action in endpoint_actions)
+        consumed.update(
+            action.id
+            for action in transfer_actions
+            if action.task_kind is SemanticTaskKind.TRANSIT
+        )
+
     # One ISA lowering call per plan, in the exact context plan order.  Transit
     # tasks are not executable ISA-region leaves.
     for plan_index, plan in enumerate(context.fusion_plans):
@@ -445,6 +526,7 @@ def lower_profile(
     standalone_lowerer: StandaloneCollectiveLowering | None = None,
     state_dma_lowerer: StateDmaLowering | None = None,
     state_transfer_lowerer: StateTransferLowering | None = None,
+    intermediate_transfer_lowerer: IntermediateTransferLowering | None = None,
 ) -> LoweredProgramProfile:
     """Lower one exact N5 global-action profile into canonical leaves."""
 
@@ -459,6 +541,7 @@ def lower_profile(
         standalone_lowerer,
         state_dma_lowerer,
         state_transfer_lowerer,
+        intermediate_transfer_lowerer,
     )
     return _lower_profile(source, dependencies)
 
@@ -481,7 +564,7 @@ def lower_stage4(source: Stage4GlobalAction) -> Stage4LoweredProgram:
         global_dag=source.global_dag,
     )
     context.validate("lowering_context")
-    dependencies = _resolve_dependencies(None, None, None, None, None)
+    dependencies = _resolve_dependencies(None, None, None, None, None, None)
     result = Stage4LoweredProgram.create(
         source=source,
         fragments=_lower_fragments(context, dependencies),
@@ -497,6 +580,7 @@ def lower_bundle(
     standalone_lowerer: StandaloneCollectiveLowering | None = None,
     state_dma_lowerer: StateDmaLowering | None = None,
     state_transfer_lowerer: StateTransferLowering | None = None,
+    intermediate_transfer_lowerer: IntermediateTransferLowering | None = None,
 ) -> LoweredProgramBundle:
     """Lower every source profile once in canonical bundle order."""
 
@@ -512,6 +596,7 @@ def lower_bundle(
         standalone_lowerer,
         state_dma_lowerer,
         state_transfer_lowerer,
+        intermediate_transfer_lowerer,
     )
     entries = tuple(
         _lower_profile(entry, dependencies)

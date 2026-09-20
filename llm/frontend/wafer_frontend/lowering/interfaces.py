@@ -38,6 +38,14 @@ class StateTransferLowering(Protocol):
     ) -> CommandFragment: ...
 
 
+class IntermediateTransferLowering(Protocol):
+    def lower(
+        self,
+        actions: tuple[GlobalAction, ...],
+        context: LoweringContext,
+    ) -> CommandFragment: ...
+
+
 class StandaloneCollectiveLowering(Protocol):
     def lower(
         self,

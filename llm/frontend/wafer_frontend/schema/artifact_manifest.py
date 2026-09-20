@@ -73,6 +73,7 @@ from .ir2 import (
     FlowRouteRole,
     IR2ProjectionResult,
     IntraDieScheduleSet,
+    IntermediateTransferOrigin,
     RegionLowering,
     SemanticTaskKind,
     StandaloneNodeOrigin,
@@ -107,6 +108,7 @@ class FragmentKind(str, Enum):
     ISA_REGION = "isa_region"
     STATE_IO = "state_io"
     STATE_TRANSFER = "state_transfer"
+    INTERMEDIATE_TRANSFER = "intermediate_transfer"
     MOE_TRANSFER = "moe_transfer"
     S2_LITE_ROOTED_AR = "s2_lite_rooted_ar"
     SWIZZLE = "swizzle"
@@ -121,6 +123,8 @@ _FRAGMENT_KIND_BY_LOWERING = {
     RegionLowering.ISA_REGION: FragmentKind.ISA_REGION,
     RegionLowering.STRICT_STATE_IO: FragmentKind.STATE_IO,
     RegionLowering.STRICT_STATE_TRANSFER: FragmentKind.STATE_TRANSFER,
+    RegionLowering.STRICT_INTERMEDIATE_TRANSFER:
+        FragmentKind.INTERMEDIATE_TRANSFER,
 }
 
 
@@ -3134,8 +3138,26 @@ def _fused_recv_wait_pairs(
             == recv.origin_ref.state_transfer_ref
             and wait.origin_ref.rank == recv.origin_ref.rank
         )
+        intermediate_pair = (
+            isinstance(wait.origin_ref, IntermediateTransferOrigin)
+            and isinstance(recv.origin_ref, IntermediateTransferOrigin)
+            and wait.origin_ref == recv.origin_ref
+            and wait.origin_ref.transfer_ref == recv.origin_ref.transfer_ref
+            and wait.origin_ref.destination_rank
+            == recv.origin_ref.destination_rank
+            and recv.destination_rank == recv.origin_ref.destination_rank
+            and recv.source_rank == recv.origin_ref.source_rank
+            and wait.destination_rank is None
+            and wait.source_rank is None
+        )
         if (
-            not (fused_pair or swizzle_pair or standalone_pair or transfer_pair)
+            not (
+                fused_pair
+                or swizzle_pair
+                or standalone_pair
+                or transfer_pair
+                or intermediate_pair
+            )
             or wait.runtime_binding is None
             or recv.runtime_binding is None
             or wait.runtime_binding.token_symbol is None
@@ -4383,6 +4405,125 @@ class CommandFragment:
             if used_program_symbols != set(program_symbols):
                 raise SchemaError(
                     "STATE_TRANSFER program symbols must have exact relocation witnesses",
+                    path=f"{path}.program_symbols",
+                )
+        if self.kind is FragmentKind.INTERMEDIATE_TRANSFER:
+            claimed = tuple(
+                actions[action_id] for action_id in self.claimed_action_ids
+            )
+            if any(
+                not isinstance(
+                    action.origin_ref, IntermediateTransferOrigin
+                )
+                for action in claimed
+            ):
+                raise SchemaError(
+                    "INTERMEDIATE_TRANSFER may claim only IntermediateTransferOrigin actions",
+                    path=f"{path}.claimed_action_ids",
+                )
+            origins = {action.origin_ref for action in claimed}
+            logical_cores = {action.logical_core for action in claimed}
+            if (
+                len(origins) != 1
+                or len(logical_cores) != 1
+                or None in logical_cores
+                or len(self.core_streams) != 1
+                or self.core_streams[0].logical_core
+                != next(iter(logical_cores))
+            ):
+                raise SchemaError(
+                    "INTERMEDIATE_TRANSFER requires one exact origin on one executable endpoint core",
+                    path=f"{path}.claimed_action_ids",
+                )
+            origin = next(iter(origins))
+            logical_core = next(iter(logical_cores))
+            assert isinstance(origin, IntermediateTransferOrigin)
+            assert logical_core is not None
+            expected_action_ids = tuple(sorted(
+                action.id
+                for action in dag.actions
+                if isinstance(
+                    action.origin_ref, IntermediateTransferOrigin
+                )
+                and action.origin_ref.transfer_ref == origin.transfer_ref
+                and action.logical_core is not None
+                and action.logical_core.die_id == logical_core.die_id
+            ))
+            if self.claimed_action_ids != expected_action_ids:
+                raise SchemaError(
+                    "INTERMEDIATE_TRANSFER must exactly claim one transfer/die endpoint action set",
+                    path=f"{path}.claimed_action_ids",
+                )
+            ordered_claimed = tuple(sorted(
+                claimed, key=lambda action: action.core_order_index
+            ))
+            kinds = tuple(
+                action.task_kind for action in ordered_claimed
+            )
+            source_endpoint = (
+                kinds == (SemanticTaskKind.SEND,)
+                and ordered_claimed[0].flow_route is not None
+                and ordered_claimed[0].flow_route.role
+                is FlowRouteRole.SOURCE
+                and ordered_claimed[0].source_rank == origin.source_rank
+                and ordered_claimed[0].destination_rank
+                == origin.destination_rank
+            )
+            destination_endpoint = (
+                kinds == (SemanticTaskKind.RECV, SemanticTaskKind.WAIT)
+                and ordered_claimed[0].origin_ref
+                == ordered_claimed[1].origin_ref
+                == origin
+                and ordered_claimed[0].flow_route is not None
+                and ordered_claimed[0].flow_route.role
+                is FlowRouteRole.DESTINATION
+                and ordered_claimed[0].source_rank == origin.source_rank
+                and ordered_claimed[0].destination_rank
+                == origin.destination_rank
+                and ordered_claimed[1].source_rank is None
+                and ordered_claimed[1].destination_rank is None
+                and ordered_claimed[1].flow_route is None
+                and ordered_claimed[1].deps.count(
+                    ordered_claimed[0].id
+                ) == 1
+            )
+            if not (source_endpoint or destination_endpoint):
+                raise SchemaError(
+                    "INTERMEDIATE_TRANSFER endpoint must be exact SEND or same-origin/transfer_ref/destination-rank RECV/WAIT",
+                    path=f"{path}.claimed_action_ids",
+                )
+            expected_buffer_keys = tuple(sorted({
+                (action.source.schedule_id, use.binding_id)
+                for action in claimed
+                for use in action.buffer_uses
+            }))
+            actual_buffer_keys = tuple(sorted(
+                (abi.schedule_id, abi.binding_id)
+                for abi in self.buffer_abi
+            ))
+            if actual_buffer_keys != expected_buffer_keys:
+                raise SchemaError(
+                    "INTERMEDIATE_TRANSFER BufferABI must exactly cover its local endpoint uses",
+                    path=f"{path}.buffer_abi",
+                )
+            used_runtime_symbols = {
+                relocation.symbol_ref
+                for stream in self.core_streams
+                for relocation in stream.runtime_relocations
+            }
+            used_program_symbols = {
+                relocation.symbol_ref
+                for stream in self.core_streams
+                for relocation in stream.address_relocations
+            }
+            if used_runtime_symbols != set(runtime_symbols):
+                raise SchemaError(
+                    "INTERMEDIATE_TRANSFER runtime symbols must have exact relocation witnesses",
+                    path=f"{path}.runtime_symbols",
+                )
+            if used_program_symbols != set(program_symbols):
+                raise SchemaError(
+                    "INTERMEDIATE_TRANSFER program symbols must have exact relocation witnesses",
                     path=f"{path}.program_symbols",
                 )
         allowed_opcodes = {

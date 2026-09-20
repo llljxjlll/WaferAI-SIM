@@ -252,6 +252,8 @@ FragmentKindDto ParseFragmentKind(const Json &value,
         return FragmentKindDto::STATE_IO;
     if (raw == "state_transfer")
         return FragmentKindDto::STATE_TRANSFER;
+    if (raw == "intermediate_transfer")
+        return FragmentKindDto::INTERMEDIATE_TRANSFER;
     if (raw == "moe_transfer")
         return FragmentKindDto::MOE_TRANSFER;
     if (raw == "s2_lite_rooted_ar")
@@ -7143,6 +7145,7 @@ ProgramArtifact ProgramArtifactFinalizer::Finalize(
                    fragment.kind == FragmentKindDto::STANDALONE_COLLECTIVE ||
                    fragment.kind == FragmentKindDto::STATE_IO ||
                    fragment.kind == FragmentKindDto::STATE_TRANSFER ||
+                   fragment.kind == FragmentKindDto::INTERMEDIATE_TRANSFER ||
                    fragment.kind == FragmentKindDto::MOE_TRANSFER ||
                    fragment.kind == FragmentKindDto::S2_LITE_ROOTED_AR ||
                    fragment.kind == FragmentKindDto::SWIZZLE ||
@@ -8833,13 +8836,15 @@ ProgramArtifact ProgramArtifactFinalizer::Finalize(
             }
             const auto owner_fragment = fragments.find(binding.fragment_id);
             if (owner_fragment != fragments.end() &&
-                owner_fragment->second->kind ==
-                    FragmentKindDto::STATE_TRANSFER &&
+                (owner_fragment->second->kind ==
+                     FragmentKindDto::STATE_TRANSFER ||
+                 owner_fragment->second->kind ==
+                     FragmentKindDto::INTERMEDIATE_TRANSFER) &&
                 binding.buffer_abi_ids !=
                     std::vector<std::string>{
                         owner_fragment->second->buffer_abi.front().id})
                 Fail("linked_program_manifest.address_operand_bindings",
-                     "STATE_TRANSFER address and lifecycle witnesses must use its one local BufferABI");
+                     "transport address and lifecycle witnesses must use its one local BufferABI");
             const auto stream = fragment_streams.find(
                 std::make_pair(binding.fragment_id, binding.logical_core));
             if (stream == fragment_streams.end() ||

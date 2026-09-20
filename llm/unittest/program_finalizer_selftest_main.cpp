@@ -3128,6 +3128,20 @@ void Run() {
             moe_fragment_dto.fragments.front()).kind ==
             FragmentKindDto::MOE_SWIZZLE,
         "MoE Swizzle FragmentKind parser changed");
+
+    Json intermediate_fragment = valid;
+    intermediate_fragment["fragments"][0]["kind"] =
+        "intermediate_transfer";
+    intermediate_fragment["fragments"][0]["producer_pass"] =
+        "intermediate_transfer_lowering";
+    RefreshManifestIds(intermediate_fragment);
+    const auto intermediate_fragment_dto =
+        ProgramArtifactFinalizer::Parse(intermediate_fragment.dump());
+    Require(
+        std::get<CommandFragmentDto>(
+            intermediate_fragment_dto.fragments.front()).kind ==
+            FragmentKindDto::INTERMEDIATE_TRANSFER,
+        "IntermediateTransfer FragmentKind parser changed");
     ExpectFailure(
         [&] { finalizer.FinalizeJson(moe_fragment.dump()); },
         "MoE Swizzle fragment under a foreign top producer");

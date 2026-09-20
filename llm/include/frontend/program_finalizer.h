@@ -49,6 +49,7 @@ enum class FragmentKindDto {
     ISA_REGION,
     STATE_IO,
     STATE_TRANSFER,
+    INTERMEDIATE_TRANSFER,
     MOE_TRANSFER,
     S2_LITE_ROOTED_AR,
     SWIZZLE,
