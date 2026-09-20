@@ -15,6 +15,7 @@ from llm.frontend.wafer_frontend.schema.artifact_manifest import (
     CommandFragment,
     FragmentKind,
     RecordOpcode,
+    RegionManifest,
 )
 from llm.frontend.wafer_frontend.schema.common import stable_artifact_id
 from llm.frontend.wafer_frontend.schema.ir2 import (
@@ -271,7 +272,21 @@ class LowerProgramStateTransferTest(unittest.TestCase):
         )
         transfer_ids = {fragment.id for fragment in transfer_fragments}
         self.assertEqual(len(manifest.fragments), 56)
-        self.assertEqual(len(manifest.address_operand_bindings), 446)
+        leaf_fragments = tuple(
+            linked.fragment
+            if type(linked) is RegionManifest
+            else linked
+            for linked in manifest.fragments
+        )
+        self.assertEqual(
+            len(manifest.address_operand_bindings)
+            + len(manifest.state_operand_bindings),
+            sum(
+                len(stream.address_relocations)
+                for fragment in leaf_fragments
+                for stream in fragment.core_streams
+            ),
+        )
         self.assertEqual(
             sum(
                 binding.fragment_id in transfer_ids
