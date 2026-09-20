@@ -4063,7 +4063,7 @@ ProgramArtifact ProgramArtifactFinalizer::Finalize(
               "wafer_frontend.intra_die_schedule_set/v1alpha9"}},
             {ManifestInputKindDto::GLOBAL_ACTION_DAG,
              {manifest.source_global_dag_id,
-              "wafer_frontend.global_action_dag/v1alpha11"}},
+              "wafer_frontend.global_action_dag/v1alpha12"}},
         };
         const std::map<ManifestInputKindDto, std::string>
             train_lineage_schemas{
@@ -4074,7 +4074,7 @@ ProgramArtifact ProgramArtifactFinalizer::Finalize(
                 {ManifestInputKindDto::SCHEDULE_SET,
                  "wafer_frontend.intra_die_schedule_set/v1alpha9"},
                 {ManifestInputKindDto::GLOBAL_ACTION_DAG,
-                 "wafer_frontend.global_action_dag/v1alpha11"},
+                 "wafer_frontend.global_action_dag/v1alpha12"},
             };
         std::set<std::tuple<ManifestInputKindDto, std::string, std::string>>
             expected_inputs;

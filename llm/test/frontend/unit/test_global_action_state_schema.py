@@ -119,11 +119,11 @@ class GlobalActionStateSchemaTest(unittest.TestCase):
     def test_versions_and_directional_state_dma_round_trip(self) -> None:
         self.assertEqual(
             GLOBAL_ACTION_SCHEMA_VERSION,
-            "wafer_frontend.global_action/v1alpha8",
+            "wafer_frontend.global_action/v1alpha9",
         )
         self.assertEqual(
             GLOBAL_ACTION_DAG_SCHEMA_VERSION,
-            "wafer_frontend.global_action_dag/v1alpha11",
+            "wafer_frontend.global_action_dag/v1alpha12",
         )
         for kind in (SemanticTaskKind.DMA_IN, SemanticTaskKind.DMA_OUT):
             with self.subTest(kind=kind):

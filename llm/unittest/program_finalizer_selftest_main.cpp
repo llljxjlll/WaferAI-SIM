@@ -637,7 +637,7 @@ Json Manifest() {
               {{"kind", "global_action_dag"},
               {"artifact_id", "global"},
                {"schema_version",
-                "wafer_frontend.global_action_dag/v1alpha11"},
+                "wafer_frontend.global_action_dag/v1alpha12"},
                {"digest", std::string(64, '4')}}})},
         {"fragments", Json::array({std::move(fragment)})},
         {"fragment_interfaces",
@@ -2567,7 +2567,7 @@ void Run() {
              {"ir1", "wafer_frontend.ir1/v1alpha12"},
              {"ir2_projection", "wafer_frontend.ir2_projection_result/v1alpha12"},
              {"schedule_set", "wafer_frontend.intra_die_schedule_set/v1alpha8"},
-             {"global_action_dag", "wafer_frontend.global_action_dag/v1alpha10"}}}) {
+             {"global_action_dag", "wafer_frontend.global_action_dag/v1alpha11"}}}) {
         Json old_trust = Manifest();
         for (Json &digest : old_trust["input_digests"])
             if (digest["kind"] == stale.first)

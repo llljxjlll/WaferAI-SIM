@@ -83,11 +83,11 @@ class Stage4SegmentedScheduleGlobalTest(unittest.TestCase):
                 GLOBAL_ACTION_DAG_SCHEMA_VERSION,
             ),
             (
-                "wafer_frontend.naive_intra_die_policy/v8",
+                "wafer_frontend.naive_intra_die_policy/v9",
                 "wafer_frontend.intra_die_schedule/v1alpha14",
                 "wafer_frontend.intra_die_schedule_set/v1alpha9",
-                "wafer_frontend.global_action/v1alpha8",
-                "wafer_frontend.global_action_dag/v1alpha11",
+                "wafer_frontend.global_action/v1alpha9",
+                "wafer_frontend.global_action_dag/v1alpha12",
             ),
         )
         schedules.validate_against(projection, planned.graph)
@@ -112,8 +112,8 @@ class Stage4SegmentedScheduleGlobalTest(unittest.TestCase):
                 for schedule in schedules.schedules
             ),
             (
-                (0, 112, 69, 168, 19, 48),
-                (1, 112, 69, 168, 19, 80),
+                (0, 120, 69, 184, 19, 48),
+                (1, 120, 69, 184, 19, 80),
                 (2, 172, 45, 152, 19, 64),
             ),
         )
@@ -124,12 +124,12 @@ class Stage4SegmentedScheduleGlobalTest(unittest.TestCase):
             )
             for schedule in schedules.schedules
         }
-        self.assertEqual(max_end_by_die, {0: 17536, 1: 17536, 2: 15904})
+        self.assertEqual(max_end_by_die, {0: 16768, 1: 16768, 2: 15904})
         self.assertEqual(
             len(global_dag.actions),
             sum(len(dag.tasks) for dag in projection.dags),
         )
-        self.assertEqual(len(global_dag.actions), 428)
+        self.assertEqual(len(global_dag.actions), 444)
         self.assertEqual(
             len(state_transfer_wave_task_dependencies(projection, schedules)),
             55,

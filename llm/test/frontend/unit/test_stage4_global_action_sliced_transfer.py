@@ -52,11 +52,11 @@ class Stage4GlobalActionSlicedTransferTest(unittest.TestCase):
         )
         self.assertEqual(
             GLOBAL_ACTION_SCHEMA_VERSION,
-            "wafer_frontend.global_action/v1alpha8",
+            "wafer_frontend.global_action/v1alpha9",
         )
         self.assertEqual(
             GLOBAL_ACTION_DAG_SCHEMA_VERSION,
-            "wafer_frontend.global_action_dag/v1alpha11",
+            "wafer_frontend.global_action_dag/v1alpha12",
         )
         dag.validate_against(ir1, projection, schedules)
         self.assertEqual(len(dag.actions), 100)

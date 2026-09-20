@@ -18,7 +18,9 @@ from .ir2 import (
     DmaContract,
     BufferUseRole,
     FlowRouteBinding,
+    FlowRouteRole,
     IR2ProjectionResult,
+    IntermediateTransferOrigin,
     IntraDieScheduleSet,
     LogicalRuntimeBinding,
     NodeOrigin,
@@ -38,8 +40,8 @@ from .state_transfer import (
 )
 
 
-GLOBAL_ACTION_SCHEMA_VERSION = "wafer_frontend.global_action/v1alpha8"
-GLOBAL_ACTION_DAG_SCHEMA_VERSION = "wafer_frontend.global_action_dag/v1alpha11"
+GLOBAL_ACTION_SCHEMA_VERSION = "wafer_frontend.global_action/v1alpha9"
+GLOBAL_ACTION_DAG_SCHEMA_VERSION = "wafer_frontend.global_action_dag/v1alpha12"
 STATE_TRANSFER_ENDPOINT_SESSION_CAPACITY = 3
 
 
@@ -451,6 +453,20 @@ class GlobalAction:
             SemanticTaskKind.DMA_OUT: StateUseAccess.WRITE,
         }.get(self.task_kind)
         is_state_transfer = isinstance(self.origin_ref, StateTransferOrigin)
+        is_intermediate_transfer = isinstance(
+            self.origin_ref, IntermediateTransferOrigin
+        )
+        if (
+            is_intermediate_transfer
+            != (
+                self.lowering
+                is RegionLowering.STRICT_INTERMEDIATE_TRANSFER
+            )
+        ):
+            raise SchemaError(
+                "intermediate-transfer origin and STRICT_INTERMEDIATE_TRANSFER lowering must exactly accompany each other",
+                path=f"{path}.lowering",
+            )
         if expected_state_access is None:
             if self.state_uses:
                 raise SchemaError(
@@ -819,6 +835,9 @@ class GlobalActionDAG:
         state_actions: dict[
             tuple[str, int, SemanticTaskKind], list[GlobalAction]
         ] = {}
+        intermediate_actions: dict[
+            tuple[str, int, SemanticTaskKind], list[GlobalAction]
+        ] = {}
         for action in self.actions:
             die_id = dag_die[action.source.dag_id]
             if isinstance(action.origin_ref, StateTransferOrigin):
@@ -839,6 +858,17 @@ class GlobalActionDAG:
                     ),
                     [],
                 ).append(action)
+            elif isinstance(
+                action.origin_ref, IntermediateTransferOrigin
+            ):
+                intermediate_actions.setdefault(
+                    (
+                        action.origin_ref.transfer_ref,
+                        die_id,
+                        action.task_kind,
+                    ),
+                    [],
+                ).append(action)
 
         access_index = {access.id: access for access in ir1.state_accesses}
         declaration_index = (
@@ -852,6 +882,14 @@ class GlobalActionDAG:
             for route in group.embedding.routes
         }
         cross_routes = {route.id: route for route in ir1.cross_routes}
+        route_catalog = dict(pair_routes)
+        for route_id, route in cross_routes.items():
+            if route_id in route_catalog:
+                raise SchemaError(
+                    "physical route ids must be globally unique",
+                    path=f"{path}.actions",
+                )
+            route_catalog[route_id] = route
 
         def one_action(
             matches: list[GlobalAction] | None,
@@ -890,6 +928,204 @@ class GlobalActionDAG:
             if len(candidates) != 1:
                 raise SchemaError(message, path=f"{path}.actions")
             return candidates[0]
+
+        projection_intermediate: dict[
+            tuple[str, int, SemanticTaskKind], list[tuple[object, object]]
+        ] = {}
+        ordered_intermediate_refs: list[str] = []
+        for dag in projection.dags:
+            for task in dag.tasks:
+                origin = task.origin_ref
+                if not isinstance(origin, IntermediateTransferOrigin):
+                    continue
+                if origin.transfer_ref not in ordered_intermediate_refs:
+                    ordered_intermediate_refs.append(origin.transfer_ref)
+                projection_intermediate.setdefault(
+                    (origin.transfer_ref, dag.die_id, task.kind), []
+                ).append((dag, task))
+        actual_intermediate_refs = {
+            transfer_ref
+            for transfer_ref, _die_id, _kind in intermediate_actions
+        }
+        if actual_intermediate_refs != set(ordered_intermediate_refs):
+            raise SchemaError(
+                "intermediate-transfer actions must exactly cover projection transfer refs",
+                path=f"{path}.actions",
+            )
+
+        for transfer_ref in ordered_intermediate_refs:
+            located = tuple(
+                action
+                for action in self.actions
+                if isinstance(
+                    action.origin_ref, IntermediateTransferOrigin
+                )
+                and action.origin_ref.transfer_ref == transfer_ref
+            )
+            origins = {action.origin_ref for action in located}
+            if len(origins) != 1:
+                raise SchemaError(
+                    "one intermediate transfer must preserve one exact origin",
+                    path=f"{path}.actions",
+                )
+            origin = next(iter(origins))
+            route = route_catalog.get(origin.pair_route_ref)
+            if route is None:
+                raise SchemaError(
+                    "intermediate transfer references an unknown physical route",
+                    path=f"{path}.actions",
+                )
+            source_die = route.die_path[0]
+            destination_die = route.die_path[-1]
+            expected_keys = {
+                (transfer_ref, source_die, SemanticTaskKind.SEND),
+                (transfer_ref, destination_die, SemanticTaskKind.RECV),
+                (transfer_ref, destination_die, SemanticTaskKind.WAIT),
+                *(
+                    (transfer_ref, die_id, SemanticTaskKind.TRANSIT)
+                    for die_id in route.die_path[1:-1]
+                ),
+            }
+            actual_keys = {
+                key for key in intermediate_actions
+                if key[0] == transfer_ref
+            }
+            source_keys = {
+                key for key in projection_intermediate
+                if key[0] == transfer_ref
+            }
+            if (
+                actual_keys != expected_keys
+                or source_keys != expected_keys
+                or any(
+                    len(intermediate_actions[key]) != 1
+                    or len(projection_intermediate[key]) != 1
+                    for key in expected_keys
+                )
+            ):
+                raise SchemaError(
+                    "intermediate transfer requires exact SEND/RECV/WAIT and route TRANSIT coverage",
+                    path=f"{path}.actions",
+                )
+            send = intermediate_actions[(
+                transfer_ref, source_die, SemanticTaskKind.SEND
+            )][0]
+            recv = intermediate_actions[(
+                transfer_ref, destination_die, SemanticTaskKind.RECV
+            )][0]
+            wait = intermediate_actions[(
+                transfer_ref, destination_die, SemanticTaskKind.WAIT
+            )][0]
+            transport = (
+                (send, FlowRouteRole.SOURCE),
+                (recv, FlowRouteRole.DESTINATION),
+                *(
+                    (
+                        intermediate_actions[(
+                            transfer_ref, die_id,
+                            SemanticTaskKind.TRANSIT,
+                        )][0],
+                        FlowRouteRole.TRANSIT,
+                    )
+                    for die_id in route.die_path[1:-1]
+                ),
+            )
+            flow_ids = {action.flow_id for action, _role in transport}
+            if (
+                any(
+                    action.origin_ref != origin
+                    or action.lowering
+                    is not RegionLowering.STRICT_INTERMEDIATE_TRANSFER
+                    or action.source_rank != origin.source_rank
+                    or action.destination_rank != origin.destination_rank
+                    or action.flow is None
+                    or action.flow_route is None
+                    or action.flow.id != action.flow_id
+                    or action.flow.pair_route_ref != route.id
+                    or action.flow_route.pair_route_ref != route.id
+                    or action.flow_route.role is not role
+                    for action, role in transport
+                )
+                or len(flow_ids) != 1
+                or None in flow_ids
+            ):
+                raise SchemaError(
+                    "intermediate transfer endpoint ranks/flow/route are not source exact",
+                    path=f"{path}.actions",
+                )
+            if (
+                wait.origin_ref != recv.origin_ref
+                or wait.lowering
+                is not RegionLowering.STRICT_INTERMEDIATE_TRANSFER
+                or wait.source_rank is not None
+                or wait.destination_rank is not None
+                or wait.flow_id is not None
+                or wait.flow is not None
+                or wait.flow_route is not None
+                or recv.id not in wait.deps
+                or recv.logical_core != wait.logical_core
+                or recv.runtime_binding is None
+                or wait.runtime_binding is None
+                or recv.runtime_binding.token_symbol is None
+                or recv.runtime_binding.token_symbol
+                != wait.runtime_binding.token_symbol
+                or recv.sync is None
+                or wait.sync is None
+                or recv.sync.completion_event != wait.sync.wait_event
+            ):
+                raise SchemaError(
+                    "intermediate WAIT must exactly pair with its destination-rank RECV dependency/token",
+                    path=f"{path}.actions",
+                )
+            send_uses = tuple(
+                use for use in send.buffer_uses
+                if use.role is BufferUseRole.SEND_SOURCE
+            )
+            recv_uses = tuple(
+                use for use in recv.buffer_uses
+                if use.role is BufferUseRole.RECV_DESTINATION
+            )
+            if (
+                len(send_uses) != 1
+                or len(recv_uses) != 1
+                or wait.buffer_uses
+                or any(
+                    action.logical_core is not None
+                    or action.core_order_index is not None
+                    or action.runtime_binding is not None
+                    or action.buffer_uses
+                    or action.state_uses
+                    for action, role in transport
+                    if role is FlowRouteRole.TRANSIT
+                )
+            ):
+                raise SchemaError(
+                    "intermediate transfer resource quotient is not exact",
+                    path=f"{path}.actions",
+                )
+            destination_source_wait = projection_intermediate[(
+                transfer_ref, destination_die, SemanticTaskKind.WAIT
+            )][0][1]
+            destination_dag = next(
+                dag for dag in projection.dags
+                if dag.die_id == destination_die
+            )
+            consumer_task_ids = tuple(
+                task.id for task in destination_dag.tasks
+                if destination_source_wait.id in task.deps
+            )
+            consumer_actions = tuple(
+                local_action_index[(destination_die, task_id)]
+                for task_id in consumer_task_ids
+            )
+            if (
+                not consumer_actions
+                or any(wait.id not in action.deps for action in consumer_actions)
+            ):
+                raise SchemaError(
+                    "intermediate WAIT must gate every IR2 source consumer",
+                    path=f"{path}.actions",
+                )
 
         for contract in projection.state_transfers:
             source_access = access_index[contract.source_state_access_ref]

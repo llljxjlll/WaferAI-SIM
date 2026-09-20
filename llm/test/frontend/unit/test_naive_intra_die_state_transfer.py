@@ -560,7 +560,7 @@ class NaiveIntraDieStateTransferTest(unittest.TestCase):
     def test_p2_versions_and_contract_are_frozen(self) -> None:
         self.assertEqual(
             NAIVE_INTRADIE_POLICY_SCHEMA_VERSION,
-            "wafer_frontend.naive_intra_die_policy/v8",
+            "wafer_frontend.naive_intra_die_policy/v9",
         )
         self.assertEqual(
             INTRA_DIE_SCHEDULE_SCHEMA_VERSION,
@@ -585,11 +585,11 @@ class NaiveIntraDieStateTransferTest(unittest.TestCase):
         )
         self.assertEqual(
             GLOBAL_ACTION_SCHEMA_VERSION,
-            "wafer_frontend.global_action/v1alpha8",
+            "wafer_frontend.global_action/v1alpha9",
         )
         self.assertEqual(
             GLOBAL_ACTION_DAG_SCHEMA_VERSION,
-            "wafer_frontend.global_action_dag/v1alpha11",
+            "wafer_frontend.global_action_dag/v1alpha12",
         )
         self.assertEqual(
             GLOBAL_ACTION_BUNDLE_SCHEMA_VERSION,
