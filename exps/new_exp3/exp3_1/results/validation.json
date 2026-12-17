@@ -1,0 +1,43 @@
+{
+  "status": "passed",
+  "schema_version": "new_exp3.exp3_1.v2",
+  "logical_cases": 48,
+  "state_rows": 288,
+  "comparisons": 144,
+  "shared_wafer_baseline": "canonical C00; W00 is an identical alias",
+  "shared_baseline_verified_cases": 48,
+  "unchanged_optimized_execution_times": true,
+  "unchanged_green_and_gpu_curves": true,
+  "unchanged_search_results": true,
+  "original_gemm_cases_and_gpu_measurement_requests_unchanged": true,
+  "original_detail_plot_code_unchanged": true,
+  "svg_count": 21,
+  "overview_mesh_segments": 18,
+  "overview_shape_markers": 144,
+  "figure_csv_matches_results": true,
+  "exp1_aligned_cases": 4,
+  "regression_tests_passed": 6,
+  "speedup_statistics": {
+    "native_full": {
+      "min": 1.0312881590179528,
+      "mean": 1.646285149149151,
+      "max": 11.275985203909778
+    },
+    "native_inter_only": {
+      "min": 0.9999999999999996,
+      "mean": 1.152869561415314,
+      "max": 1.6240226059642096
+    },
+    "gpu_inter": {
+      "min": 1.0007901145944815,
+      "mean": 1.046221488031805,
+      "max": 1.1715146345423118
+    }
+  },
+  "wafer_selected_collectives": {
+    "reduce_scatter": 12,
+    "all_gather+reduce_scatter": 9,
+    "all_to_all": 24,
+    "reduce_scatter+all_gather": 3
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "input_digest": "3d198a1b5e2336bfee39",
+  "checks": {
+    "joint_PD_budget_geometry_SLO_capacity": 24,
+    "HBM_service_once": 79366,
+    "physical_resource_floor_and_serial_accounting": 63718,
+    "attention_no_collective_credit": 15648,
+    "fused_EP_boundary": 11296,
+    "padding_accounted_layers": 4548,
+    "padding_bound_GEMMs": 63718,
+    "resident_KV_configs": 48,
+    "configs": 72,
+    "physical_topologies": 441,
+    "cases": 36
+  },
+  "representative_pairs": 442,
+  "full_pairs": 9697,
+  "simulation_invoked": false
+}

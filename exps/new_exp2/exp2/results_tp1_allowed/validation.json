@@ -1,0 +1,286 @@
+{
+  "passed": true,
+  "case_checks": [
+    {
+      "case_id": "training__llama2_7b__SS",
+      "checks": [
+        "fixed_global_batch",
+        "same_wafer_budget",
+        "all_stages_fit_HBM",
+        "PP_recipe_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "inference__llama2_7b__SS",
+      "checks": [
+        "same_joint_wafer_budget",
+        "P_D_no_overlap",
+        "P_D_source_agreement",
+        "all_instances_fit_HBM",
+        "full_generation_decode_steps",
+        "prefill_decode_KV_bottleneck_included",
+        "service_SLO_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "training__llama2_7b__LS",
+      "checks": [
+        "fixed_global_batch",
+        "same_wafer_budget",
+        "all_stages_fit_HBM",
+        "PP_recipe_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "inference__llama2_7b__LS",
+      "checks": [
+        "same_joint_wafer_budget",
+        "P_D_no_overlap",
+        "P_D_source_agreement",
+        "all_instances_fit_HBM",
+        "full_generation_decode_steps",
+        "prefill_decode_KV_bottleneck_included",
+        "service_SLO_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "training__llama3_8b__SS",
+      "checks": [
+        "fixed_global_batch",
+        "same_wafer_budget",
+        "all_stages_fit_HBM",
+        "PP_recipe_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "inference__llama3_8b__SS",
+      "checks": [
+        "same_joint_wafer_budget",
+        "P_D_no_overlap",
+        "P_D_source_agreement",
+        "all_instances_fit_HBM",
+        "full_generation_decode_steps",
+        "prefill_decode_KV_bottleneck_included",
+        "service_SLO_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "training__llama3_8b__LS",
+      "checks": [
+        "fixed_global_batch",
+        "same_wafer_budget",
+        "all_stages_fit_HBM",
+        "PP_recipe_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "inference__llama3_8b__LS",
+      "checks": [
+        "same_joint_wafer_budget",
+        "P_D_no_overlap",
+        "P_D_source_agreement",
+        "all_instances_fit_HBM",
+        "full_generation_decode_steps",
+        "prefill_decode_KV_bottleneck_included",
+        "service_SLO_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "training__gpt3_175b__SS",
+      "checks": [
+        "fixed_global_batch",
+        "same_wafer_budget",
+        "all_stages_fit_HBM",
+        "PP_recipe_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "inference__gpt3_175b__SS",
+      "checks": [
+        "same_joint_wafer_budget",
+        "P_D_no_overlap",
+        "P_D_source_agreement",
+        "all_instances_fit_HBM",
+        "full_generation_decode_steps",
+        "prefill_decode_KV_bottleneck_included",
+        "service_SLO_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "training__gpt3_175b__LS",
+      "checks": [
+        "fixed_global_batch",
+        "same_wafer_budget",
+        "all_stages_fit_HBM",
+        "PP_recipe_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "inference__gpt3_175b__LS",
+      "checks": [
+        "same_joint_wafer_budget",
+        "P_D_no_overlap",
+        "P_D_source_agreement",
+        "all_instances_fit_HBM",
+        "full_generation_decode_steps",
+        "prefill_decode_KV_bottleneck_included",
+        "service_SLO_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "training__llama3_1_405b__SS",
+      "checks": [
+        "fixed_global_batch",
+        "same_wafer_budget",
+        "all_stages_fit_HBM",
+        "PP_recipe_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "inference__llama3_1_405b__SS",
+      "checks": [
+        "same_joint_wafer_budget",
+        "P_D_no_overlap",
+        "P_D_source_agreement",
+        "all_instances_fit_HBM",
+        "full_generation_decode_steps",
+        "prefill_decode_KV_bottleneck_included",
+        "service_SLO_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "training__llama3_1_405b__LS",
+      "checks": [
+        "fixed_global_batch",
+        "same_wafer_budget",
+        "all_stages_fit_HBM",
+        "PP_recipe_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "inference__llama3_1_405b__LS",
+      "checks": [
+        "same_joint_wafer_budget",
+        "P_D_no_overlap",
+        "P_D_source_agreement",
+        "all_instances_fit_HBM",
+        "full_generation_decode_steps",
+        "prefill_decode_KV_bottleneck_included",
+        "service_SLO_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "training__mixtral_8x7b__SS",
+      "checks": [
+        "fixed_global_batch",
+        "same_wafer_budget",
+        "all_stages_fit_HBM",
+        "PP_recipe_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "inference__mixtral_8x7b__SS",
+      "checks": [
+        "same_joint_wafer_budget",
+        "P_D_no_overlap",
+        "P_D_source_agreement",
+        "all_instances_fit_HBM",
+        "full_generation_decode_steps",
+        "prefill_decode_KV_bottleneck_included",
+        "service_SLO_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "training__mixtral_8x7b__LS",
+      "checks": [
+        "fixed_global_batch",
+        "same_wafer_budget",
+        "all_stages_fit_HBM",
+        "PP_recipe_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "inference__mixtral_8x7b__LS",
+      "checks": [
+        "same_joint_wafer_budget",
+        "P_D_no_overlap",
+        "P_D_source_agreement",
+        "all_instances_fit_HBM",
+        "full_generation_decode_steps",
+        "prefill_decode_KV_bottleneck_included",
+        "service_SLO_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "training__deepseek_v3__SS",
+      "checks": [
+        "fixed_global_batch",
+        "same_wafer_budget",
+        "all_stages_fit_HBM",
+        "PP_recipe_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "inference__deepseek_v3__SS",
+      "checks": [
+        "same_joint_wafer_budget",
+        "P_D_no_overlap",
+        "P_D_source_agreement",
+        "all_instances_fit_HBM",
+        "full_generation_decode_steps",
+        "prefill_decode_KV_bottleneck_included",
+        "service_SLO_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "training__deepseek_v3__LS",
+      "checks": [
+        "fixed_global_batch",
+        "same_wafer_budget",
+        "all_stages_fit_HBM",
+        "PP_recipe_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    },
+    {
+      "case_id": "inference__deepseek_v3__LS",
+      "checks": [
+        "same_joint_wafer_budget",
+        "P_D_no_overlap",
+        "P_D_source_agreement",
+        "all_instances_fit_HBM",
+        "full_generation_decode_steps",
+        "prefill_decode_KV_bottleneck_included",
+        "service_SLO_reconstructed",
+        "GEMM_nodes_fully_matched"
+      ]
+    }
+  ],
+  "training_cases": 12,
+  "inference_cases": 12,
+  "configs_verified": 72,
+  "GEMM_comparisons": 43826,
+  "simulation_invoked": false
+}

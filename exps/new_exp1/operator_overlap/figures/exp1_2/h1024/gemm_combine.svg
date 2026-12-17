@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="781">
+<rect width="100%" height="100%" fill="white"/>
+<defs><pattern id="hatch-serial-0" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="white"/><rect width="3" height="6" fill="#B99AD3"/></pattern><pattern id="hatch-eps-0" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="white"/><rect width="3" height="6" fill="#B99AD3"/><rect width="6" height="3" fill="#B99AD3"/></pattern><pattern id="hatch-serial-1" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="white"/><rect width="3" height="6" fill="#E7A74F"/></pattern><pattern id="hatch-eps-1" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="white"/><rect width="3" height="6" fill="#E7A74F"/><rect width="6" height="3" fill="#E7A74F"/></pattern></defs>
+<text x="490.0" y="31" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="bold">Gemm Combine · H1024</text>
+<text x="490.0" y="55" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#444">Exp1-2 routed-expert MoE · nine EP groups with 6x6 routes and transit-die NoC contention</text>
+<text x="490.0" y="73" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#666">normalized by the highest value in each model group: Mixtral max = 3884.4 TFLOP/s; DeepSeek max = 3770.0 TFLOP/s</text>
+<line x1="82" y1="576.48" x2="886" y2="576.48" stroke="#c5c5c5" stroke-width="1"/>
+<text x="73" y="580.48" text-anchor="end" font-family="sans-serif" font-size="11">0.0</text>
+<text x="895" y="580.48" font-family="sans-serif" font-size="11">0%</text>
+<line x1="82" y1="495.38" x2="886" y2="495.38" stroke="#c5c5c5" stroke-width="1"/>
+<text x="73" y="499.38" text-anchor="end" font-family="sans-serif" font-size="11">0.2</text>
+<text x="895" y="499.38" font-family="sans-serif" font-size="11">20%</text>
+<line x1="82" y1="414.29" x2="886" y2="414.29" stroke="#c5c5c5" stroke-width="1"/>
+<text x="73" y="418.29" text-anchor="end" font-family="sans-serif" font-size="11">0.4</text>
+<text x="895" y="418.29" font-family="sans-serif" font-size="11">40%</text>
+<line x1="82" y1="333.19" x2="886" y2="333.19" stroke="#c5c5c5" stroke-width="1"/>
+<text x="73" y="337.19" text-anchor="end" font-family="sans-serif" font-size="11">0.6</text>
+<text x="895" y="337.19" font-family="sans-serif" font-size="11">60%</text>
+<line x1="82" y1="252.09" x2="886" y2="252.09" stroke="#c5c5c5" stroke-width="1"/>
+<text x="73" y="256.09" text-anchor="end" font-family="sans-serif" font-size="11">0.8</text>
+<text x="895" y="256.09" font-family="sans-serif" font-size="11">80%</text>
+<line x1="82" y1="171.00" x2="886" y2="171.00" stroke="#c5c5c5" stroke-width="1"/>
+<text x="73" y="175.00" text-anchor="end" font-family="sans-serif" font-size="11">1.0</text>
+<text x="895" y="175.00" font-family="sans-serif" font-size="11">100%</text>
+<rect data-role="no-overlap-bar" data-case="h1024__gemm_combine__compact__mixtral_8x7b__s2304" x="91.25" y="277.25" width="26.00" height="299.23" fill="url(#hatch-serial-0)" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__compact__mixtral_8x7b__s2304: optimized 3133.2, serial 2866.5, grid+eps 2819.8 TFLOP/s; attainment 98.2%; Sigma=e+k/t+n</title></rect>
+<rect data-role="grid-epsilon-bar" data-case="h1024__gemm_combine__compact__mixtral_8x7b__s2304" x="119.25" y="282.13" width="26.00" height="294.35" fill="url(#hatch-eps-0)" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__compact__mixtral_8x7b__s2304: optimized 3133.2, serial 2866.5, grid+eps 2819.8 TFLOP/s; attainment 98.2%; Sigma=e+k/t+n</title></rect>
+<rect data-role="optimized-bar" data-case="h1024__gemm_combine__compact__mixtral_8x7b__s2304" x="147.25" y="249.41" width="26.00" height="327.07" fill="#B99AD3" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__compact__mixtral_8x7b__s2304: optimized 3133.2, serial 2866.5, grid+eps 2819.8 TFLOP/s; attainment 98.2%; Sigma=e+k/t+n</title></rect>
+<text x="132.25" y="594.48" text-anchor="middle" font-family="sans-serif" font-size="10">S=2304</text>
+<rect data-role="no-overlap-bar" data-case="h1024__gemm_combine__compact__mixtral_8x7b__s36864" x="191.75" y="209.13" width="26.00" height="367.34" fill="url(#hatch-serial-1)" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__compact__mixtral_8x7b__s36864: optimized 3884.4, serial 3519.0, grid+eps 3851.2 TFLOP/s; attainment 98.0%; Sigma=e+k/t+n</title></rect>
+<rect data-role="grid-epsilon-bar" data-case="h1024__gemm_combine__compact__mixtral_8x7b__s36864" x="219.75" y="174.46" width="26.00" height="402.02" fill="url(#hatch-eps-1)" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__compact__mixtral_8x7b__s36864: optimized 3884.4, serial 3519.0, grid+eps 3851.2 TFLOP/s; attainment 98.0%; Sigma=e+k/t+n</title></rect>
+<rect data-role="optimized-bar" data-case="h1024__gemm_combine__compact__mixtral_8x7b__s36864" x="247.75" y="171.00" width="26.00" height="405.48" fill="#E7A74F" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__compact__mixtral_8x7b__s36864: optimized 3884.4, serial 3519.0, grid+eps 3851.2 TFLOP/s; attainment 98.0%; Sigma=e+k/t+n</title></rect>
+<text x="232.75" y="594.48" text-anchor="middle" font-family="sans-serif" font-size="10">S=36864</text>
+<rect data-role="no-overlap-bar" data-case="h1024__gemm_combine__compact__deepseek_v3__s2304" x="292.25" y="415.27" width="26.00" height="161.21" fill="url(#hatch-serial-0)" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__compact__deepseek_v3__s2304: optimized 2028.6, serial 1498.9, grid+eps 1892.4 TFLOP/s; attainment 93.1%; Sigma=e+n/t+k</title></rect>
+<rect data-role="grid-epsilon-bar" data-case="h1024__gemm_combine__compact__deepseek_v3__s2304" x="320.25" y="372.94" width="26.00" height="203.54" fill="url(#hatch-eps-0)" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__compact__deepseek_v3__s2304: optimized 2028.6, serial 1498.9, grid+eps 1892.4 TFLOP/s; attainment 93.1%; Sigma=e+n/t+k</title></rect>
+<rect data-role="optimized-bar" data-case="h1024__gemm_combine__compact__deepseek_v3__s2304" x="348.25" y="358.29" width="26.00" height="218.19" fill="#B99AD3" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__compact__deepseek_v3__s2304: optimized 2028.6, serial 1498.9, grid+eps 1892.4 TFLOP/s; attainment 93.1%; Sigma=e+n/t+k</title></rect>
+<text x="333.25" y="594.48" text-anchor="middle" font-family="sans-serif" font-size="10">S=2304</text>
+<rect data-role="no-overlap-bar" data-case="h1024__gemm_combine__compact__deepseek_v3__s36864" x="392.75" y="280.39" width="26.00" height="296.09" fill="url(#hatch-serial-1)" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__compact__deepseek_v3__s36864: optimized 3770.0, serial 2753.0, grid+eps 3738.8 TFLOP/s; attainment 92.8%; Sigma=e+n/t+k</title></rect>
+<rect data-role="grid-epsilon-bar" data-case="h1024__gemm_combine__compact__deepseek_v3__s36864" x="420.75" y="174.36" width="26.00" height="402.12" fill="url(#hatch-eps-1)" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__compact__deepseek_v3__s36864: optimized 3770.0, serial 2753.0, grid+eps 3738.8 TFLOP/s; attainment 92.8%; Sigma=e+n/t+k</title></rect>
+<rect data-role="optimized-bar" data-case="h1024__gemm_combine__compact__deepseek_v3__s36864" x="448.75" y="171.00" width="26.00" height="405.48" fill="#E7A74F" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__compact__deepseek_v3__s36864: optimized 3770.0, serial 2753.0, grid+eps 3738.8 TFLOP/s; attainment 92.8%; Sigma=e+n/t+k</title></rect>
+<text x="433.75" y="594.48" text-anchor="middle" font-family="sans-serif" font-size="10">S=36864</text>
+<text x="182.50" y="646.48" text-anchor="middle" font-family="sans-serif" font-size="12">Mixtral</text>
+<text x="383.50" y="646.48" text-anchor="middle" font-family="sans-serif" font-size="12">DeepSeek</text>
+<text x="283.00" y="676.48" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold">Compact / adjacent</text>
+<rect data-role="no-overlap-bar" data-case="h1024__gemm_combine__noncompact__mixtral_8x7b__s2304" x="493.25" y="280.27" width="26.00" height="296.21" fill="url(#hatch-serial-0)" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__noncompact__mixtral_8x7b__s2304: optimized 3133.1, serial 2837.5, grid+eps 2819.7 TFLOP/s; attainment 98.2%; Sigma=e+k/t+n</title></rect>
+<rect data-role="grid-epsilon-bar" data-case="h1024__gemm_combine__noncompact__mixtral_8x7b__s2304" x="521.25" y="282.14" width="26.00" height="294.34" fill="url(#hatch-eps-0)" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__noncompact__mixtral_8x7b__s2304: optimized 3133.1, serial 2837.5, grid+eps 2819.7 TFLOP/s; attainment 98.2%; Sigma=e+k/t+n</title></rect>
+<rect data-role="optimized-bar" data-case="h1024__gemm_combine__noncompact__mixtral_8x7b__s2304" x="549.25" y="249.42" width="26.00" height="327.06" fill="#B99AD3" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__noncompact__mixtral_8x7b__s2304: optimized 3133.1, serial 2837.5, grid+eps 2819.7 TFLOP/s; attainment 98.2%; Sigma=e+k/t+n</title></rect>
+<text x="534.25" y="594.48" text-anchor="middle" font-family="sans-serif" font-size="10">S=2304</text>
+<rect data-role="no-overlap-bar" data-case="h1024__gemm_combine__noncompact__mixtral_8x7b__s36864" x="593.75" y="215.89" width="26.00" height="360.59" fill="url(#hatch-serial-1)" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__noncompact__mixtral_8x7b__s36864: optimized 3884.4, serial 3454.3, grid+eps 3851.2 TFLOP/s; attainment 98.0%; Sigma=e+k/t+n</title></rect>
+<rect data-role="grid-epsilon-bar" data-case="h1024__gemm_combine__noncompact__mixtral_8x7b__s36864" x="621.75" y="174.46" width="26.00" height="402.02" fill="url(#hatch-eps-1)" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__noncompact__mixtral_8x7b__s36864: optimized 3884.4, serial 3454.3, grid+eps 3851.2 TFLOP/s; attainment 98.0%; Sigma=e+k/t+n</title></rect>
+<rect data-role="optimized-bar" data-case="h1024__gemm_combine__noncompact__mixtral_8x7b__s36864" x="649.75" y="171.00" width="26.00" height="405.48" fill="#E7A74F" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__noncompact__mixtral_8x7b__s36864: optimized 3884.4, serial 3454.3, grid+eps 3851.2 TFLOP/s; attainment 98.0%; Sigma=e+k/t+n</title></rect>
+<text x="634.75" y="594.48" text-anchor="middle" font-family="sans-serif" font-size="10">S=36864</text>
+<rect data-role="no-overlap-bar" data-case="h1024__gemm_combine__noncompact__deepseek_v3__s2304" x="694.25" y="425.45" width="26.00" height="151.03" fill="url(#hatch-serial-0)" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__noncompact__deepseek_v3__s2304: optimized 2028.6, serial 1404.3, grid+eps 1892.4 TFLOP/s; attainment 93.1%; Sigma=e+n/t+k</title></rect>
+<rect data-role="grid-epsilon-bar" data-case="h1024__gemm_combine__noncompact__deepseek_v3__s2304" x="722.25" y="372.95" width="26.00" height="203.53" fill="url(#hatch-eps-0)" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__noncompact__deepseek_v3__s2304: optimized 2028.6, serial 1404.3, grid+eps 1892.4 TFLOP/s; attainment 93.1%; Sigma=e+n/t+k</title></rect>
+<rect data-role="optimized-bar" data-case="h1024__gemm_combine__noncompact__deepseek_v3__s2304" x="750.25" y="358.30" width="26.00" height="218.18" fill="#B99AD3" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__noncompact__deepseek_v3__s2304: optimized 2028.6, serial 1404.3, grid+eps 1892.4 TFLOP/s; attainment 93.1%; Sigma=e+n/t+k</title></rect>
+<text x="735.25" y="594.48" text-anchor="middle" font-family="sans-serif" font-size="10">S=2304</text>
+<rect data-role="no-overlap-bar" data-case="h1024__gemm_combine__noncompact__deepseek_v3__s36864" x="794.75" y="339.43" width="26.00" height="237.05" fill="url(#hatch-serial-1)" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__noncompact__deepseek_v3__s36864: optimized 3770.0, serial 2204.0, grid+eps 3738.8 TFLOP/s; attainment 92.8%; Sigma=e+n/t+k</title></rect>
+<rect data-role="grid-epsilon-bar" data-case="h1024__gemm_combine__noncompact__deepseek_v3__s36864" x="822.75" y="174.36" width="26.00" height="402.12" fill="url(#hatch-eps-1)" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__noncompact__deepseek_v3__s36864: optimized 3770.0, serial 2204.0, grid+eps 3738.8 TFLOP/s; attainment 92.8%; Sigma=e+n/t+k</title></rect>
+<rect data-role="optimized-bar" data-case="h1024__gemm_combine__noncompact__deepseek_v3__s36864" x="850.75" y="171.00" width="26.00" height="405.48" fill="#E7A74F" stroke="#111" stroke-width="0.8"><title>h1024__gemm_combine__noncompact__deepseek_v3__s36864: optimized 3770.0, serial 2204.0, grid+eps 3738.8 TFLOP/s; attainment 92.8%; Sigma=e+n/t+k</title></rect>
+<text x="835.75" y="594.48" text-anchor="middle" font-family="sans-serif" font-size="10">S=36864</text>
+<text x="584.50" y="646.48" text-anchor="middle" font-family="sans-serif" font-size="12">Mixtral</text>
+<text x="785.50" y="646.48" text-anchor="middle" font-family="sans-serif" font-size="12">DeepSeek</text>
+<text x="685.00" y="676.48" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold">Non-compact / corners</text>
+<polyline data-placement="compact" points="132.25,178.35 232.75,179.20 333.25,198.91 433.75,200.17" fill="none" stroke="#007F86" stroke-width="10.125" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="132.25" cy="178.35" r="12.375" fill="white" stroke="#007F86" stroke-width="6.75"/>
+<circle cx="232.75" cy="179.20" r="12.375" fill="white" stroke="#007F86" stroke-width="6.75"/>
+<circle cx="333.25" cy="198.91" r="12.375" fill="white" stroke="#007F86" stroke-width="6.75"/>
+<circle cx="433.75" cy="200.17" r="12.375" fill="white" stroke="#007F86" stroke-width="6.75"/>
+<polyline data-placement="noncompact" points="534.25,178.37 634.75,179.20 735.25,198.92 835.75,200.17" fill="none" stroke="#007F86" stroke-width="10.125" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="534.25" cy="178.37" r="12.375" fill="white" stroke="#007F86" stroke-width="6.75"/>
+<circle cx="634.75" cy="179.20" r="12.375" fill="white" stroke="#007F86" stroke-width="6.75"/>
+<circle cx="735.25" cy="198.92" r="12.375" fill="white" stroke="#007F86" stroke-width="6.75"/>
+<circle cx="835.75" cy="200.17" r="12.375" fill="white" stroke="#007F86" stroke-width="6.75"/>
+<rect x="82" y="130.45" width="804" height="446.0285714285714" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="22" y="353.46428571428567" text-anchor="middle" font-family="sans-serif" font-size="13" transform="rotate(-90 22 353.46428571428567)">Normalized performance</text>
+<text x="962" y="353.46428571428567" text-anchor="middle" font-family="sans-serif" font-size="13" transform="rotate(90 962 353.46428571428567)">Ideal-overlap attainment</text>
+<rect x="82" y="730.4785714285714" width="18" height="12" fill="url(#hatch-serial-0)" stroke="#111" stroke-width="0.8"/>
+<text x="106" y="740.4785714285714" font-family="sans-serif" font-size="11">Serial phases</text>
+<rect x="200" y="730.4785714285714" width="18" height="12" fill="url(#hatch-eps-0)" stroke="#111" stroke-width="0.8"/>
+<text x="224" y="740.4785714285714" font-family="sans-serif" font-size="11">Grid + ε</text>
+<rect x="300" y="730.4785714285714" width="18" height="12" fill="#B99AD3" stroke="#111" stroke-width="0.8"/>
+<rect x="324" y="730.4785714285714" width="18" height="12" fill="#E7A74F" stroke="#111" stroke-width="0.8"/>
+<text x="348" y="740.4785714285714" font-family="sans-serif" font-size="11">Optimized: short S=2304 / long S=36864</text>
+<line x1="620" y1="736.4785714285714" x2="660" y2="736.4785714285714" stroke="#007F86" stroke-width="10.125"/>
+<circle cx="640" cy="736.4785714285714" r="12.375" fill="white" stroke="#007F86" stroke-width="6.75"/>
+<text x="672" y="740.4785714285714" font-family="sans-serif" font-size="11">Ideal-overlap attainment</text>
+</svg>

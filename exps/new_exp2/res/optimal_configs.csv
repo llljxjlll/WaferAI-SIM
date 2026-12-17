@@ -1,0 +1,73 @@
+﻿model,scenario,phase,mode,sequence_length,context_length,batch,micro_batch,array_rows,array_cols,TP,EP_expert_TP,DP,PP,wafer_budget,ZeRO,recompute,weight_padding,service_or_iteration_s,training_tokens_per_s,PD_requests_per_s,max_HBM_GB_per_die,file
+deepseek_v3,prefill_LS_s32768,prefill,base,32768,0,4,1,6,6,36,"[[4, 9]]",1,1,2,0,none,True,10.321738446320053,,0.31002529434766646,39.894525890333334,deepseek_v3/prefill_LS_s32768/config_base_star.json
+deepseek_v3,prefill_LS_s32768,prefill,W,32768,0,8,1,6,6,36,"[[4, 9]]",1,1,2,0,none,True,18.400242635359806,,0.3478215003372347,39.96392083433334,deepseek_v3/prefill_LS_s32768/config_W_star.json
+deepseek_v3,decode_LS_s32768,decode,base,1,33279,1,1,5,5,25,"[[1, 25]]",1,1,2,0,none,True,0.003600276793017607,,0.31002529434766646,56.13524518368,deepseek_v3/decode_LS_s32768/config_base_star.json
+deepseek_v3,decode_LS_s32768,decode,W,1,33279,1,1,5,5,25,"[[1, 25]]",1,1,2,0,none,True,0.0033883753445034413,,0.3478215003372347,56.13524518368,deepseek_v3/decode_LS_s32768/config_W_star.json
+deepseek_v3,training_LS_s32768,training,base,32768,0,1024,1,3,3,9,"[[1, 9]]",4,6,6,3,full,True,1329.7981534199519,25232.72566870791,,55.24720051833334,deepseek_v3/training_LS_s32768/config_base_star.json
+deepseek_v3,training_LS_s32768,training,W,32768,0,1024,2,6,3,18,"[[2, 9]]",2,6,6,3,full,True,1246.8746988689757,26910.829155838033,,55.32388306033334,deepseek_v3/training_LS_s32768/config_W_star.json
+deepseek_v3,prefill_SS_s2048,prefill,base,2048,0,1,1,4,6,24,"[[8, 3]]",1,1,2,0,none,True,0.07319256319208635,,5.447101146485547,56.562310235,deepseek_v3/prefill_SS_s2048/config_base_star.json
+deepseek_v3,prefill_SS_s2048,prefill,W,2048,0,1,1,4,6,24,"[[8, 3]]",1,1,2,0,none,True,0.062377196750683664,,5.819241563189228,56.562310235,deepseek_v3/prefill_SS_s2048/config_W_star.json
+deepseek_v3,decode_SS_s2048,decode,base,1,2559,128,1,6,6,36,"[[4, 9]]",1,1,2,0,none,True,0.03678863014353557,,5.447101146485547,38.24298645122222,deepseek_v3/decode_SS_s2048/config_base_star.json
+deepseek_v3,decode_SS_s2048,decode,W,1,2559,128,1,6,6,36,"[[4, 9]]",1,1,2,0,none,True,0.03443599775958795,,5.819241563189228,38.24298645122222,deepseek_v3/decode_SS_s2048/config_W_star.json
+deepseek_v3,training_SS_s2048,training,base,2048,0,1024,4,6,6,36,"[[4, 9]]",1,6,6,0,selective,True,35.29799983536568,59412.77153893652,,55.66113533233334,deepseek_v3/training_SS_s2048/config_base_star.json
+deepseek_v3,training_SS_s2048,training,W,2048,0,1024,2,6,6,36,"[[4, 9]]",1,6,6,0,selective,True,27.37329648964814,76613.05976768592,,57.54800157566667,deepseek_v3/training_SS_s2048/config_W_star.json
+gpt3_175b,prefill_LS_s32768,prefill,base,32768,0,1,1,6,2,12,[],1,1,1,0,none,False,11.961544286579148,,0.1337619927382788,42.25406976,gpt3_175b/prefill_LS_s32768/config_base_star.json
+gpt3_175b,prefill_LS_s32768,prefill,W,32768,0,2,1,4,6,24,[],1,1,1,0,none,False,11.549091641801308,,0.13853903403180967,33.877731328,gpt3_175b/prefill_LS_s32768/config_W_star.json
+gpt3_175b,decode_LS_s32768,decode,base,1,33279,2,1,6,2,12,[],1,1,1,0,none,False,0.022630381309992845,,0.1337619927382788,55.272419328,gpt3_175b/decode_LS_s32768/config_base_star.json
+gpt3_175b,decode_LS_s32768,decode,W,1,33279,2,1,2,6,12,[],1,1,1,0,none,False,0.022560960392659504,,0.13853903403180967,55.272599552,gpt3_175b/decode_LS_s32768/config_W_star.json
+gpt3_175b,training_LS_s32768,training,base,32768,0,1024,2,3,3,9,[],4,2,2,3,full,False,7485.188140349197,4482.777369231848,,56.842949974,gpt3_175b/training_LS_s32768/config_base_star.json
+gpt3_175b,training_LS_s32768,training,W,32768,0,1024,1,6,3,18,[],2,2,2,2,full,False,7331.232251654433,4576.915700962522,,48.289161216,gpt3_175b/training_LS_s32768/config_W_star.json
+gpt3_175b,prefill_SS_s2048,prefill,base,2048,0,2,1,3,3,9,[],1,1,1,0,none,False,1.342314987886308,,2.3839411977653007,42.066954923,gpt3_175b/prefill_SS_s2048/config_base_star.json
+gpt3_175b,prefill_SS_s2048,prefill,W,2048,0,2,1,3,3,9,[],1,1,1,0,none,False,1.2964163825689774,,2.468342766279213,42.066954923,gpt3_175b/prefill_SS_s2048/config_W_star.json
+gpt3_175b,decode_SS_s2048,decode,base,1,2559,32,1,3,5,15,[],1,1,1,0,none,True,0.020756955978078997,,2.3839411977653007,51.48834034759996,gpt3_175b/decode_SS_s2048/config_base_star.json
+gpt3_175b,decode_SS_s2048,decode,W,1,2559,32,1,3,5,15,[],1,1,1,0,none,True,0.0201520677688233,,2.468342766279213,57.52577881159994,gpt3_175b/decode_SS_s2048/config_W_star.json
+gpt3_175b,training_SS_s2048,training,base,2048,0,1024,1,6,3,18,[],2,2,2,2,selective,False,262.8015080385907,7979.984649448993,,48.39862272,gpt3_175b/training_SS_s2048/config_base_star.json
+gpt3_175b,training_SS_s2048,training,W,2048,0,1024,1,6,3,18,[],2,2,2,2,selective,True,253.33092097860597,8278.31040876809,,48.425079262,gpt3_175b/training_SS_s2048/config_W_star.json
+llama2_7b,prefill_LS_s32768,prefill,base,32768,0,2,1,1,1,1,[],1,1,1,0,none,False,17.909872343000004,,2.1440688836070056,49.279410176,llama2_7b/prefill_LS_s32768/config_base_star.json
+llama2_7b,prefill_LS_s32768,prefill,W,32768,0,8,1,2,4,8,[],1,1,1,0,none,False,8.954896171500002,,2.1440784607984886,19.585893376,llama2_7b/prefill_LS_s32768/config_W_star.json
+llama2_7b,decode_LS_s32768,decode,base,1,33279,4,1,1,2,2,[],1,1,1,0,none,False,0.01700006798266666,,2.1440688836070056,41.634020352,llama2_7b/decode_LS_s32768/config_base_star.json
+llama2_7b,decode_LS_s32768,decode,W,1,33279,4,1,6,2,12,[],1,1,1,0,none,True,0.0028362613684583347,,2.1440784607984886,9.850961877666663,llama2_7b/decode_LS_s32768/config_W_star.json
+llama2_7b,training_LS_s32768,training,base,32768,0,1024,2,3,3,9,[],4,1,1,2,selective,True,822.816172624055,40779.985999778146,,36.76177743111109,llama2_7b/training_LS_s32768/config_base_star.json
+llama2_7b,training_LS_s32768,training,W,32768,0,1024,2,3,3,9,[],4,1,1,2,selective,True,785.2258578967372,42732.204578536235,,36.80840455911109,llama2_7b/training_LS_s32768/config_W_star.json
+llama2_7b,prefill_SS_s2048,prefill,base,2048,0,1,1,1,5,5,[],1,1,1,0,none,True,0.05058052323406872,,43.00574647710724,3.7820513605999992,llama2_7b/prefill_SS_s2048/config_base_star.json
+llama2_7b,prefill_SS_s2048,prefill,W,2048,0,1,1,1,1,1,[],1,1,1,0,none,False,0.22948550483333316,,43.177242252493805,14.595661824,llama2_7b/prefill_SS_s2048/config_W_star.json
+llama2_7b,decode_SS_s2048,decode,base,1,2559,64,1,1,2,2,[],1,1,1,0,none,False,0.020968389722666677,,43.00574647710724,49.672015872,llama2_7b/decode_SS_s2048/config_base_star.json
+llama2_7b,decode_SS_s2048,decode,W,1,2559,64,1,1,2,2,[],1,1,1,0,none,False,0.02088510533333334,,43.177242252493805,49.672015872,llama2_7b/decode_SS_s2048/config_W_star.json
+llama2_7b,training_SS_s2048,training,base,2048,0,1024,1,1,1,1,[],32,1,1,2,selective,False,22.336057270539865,93890.87673794775,,25.596782336,llama2_7b/training_SS_s2048/config_base_star.json
+llama2_7b,training_SS_s2048,training,W,2048,0,1024,32,3,3,9,[],4,1,1,2,selective,True,20.900953577543685,100337.62298066693,,36.80840455911109,llama2_7b/training_SS_s2048/config_W_star.json
+llama3_1_405b,prefill_LS_s32768,prefill,base,32768,0,2,1,6,6,36,[],1,1,2,0,none,True,17.82272062182833,,0.08977305058804569,39.737374479000025,llama3_1_405b/prefill_LS_s32768/config_base_star.json
+llama3_1_405b,prefill_LS_s32768,prefill,W,32768,0,2,1,6,6,36,[],1,1,2,0,none,True,16.251366014624754,,0.09845326224024155,39.737374479000025,llama3_1_405b/prefill_LS_s32768/config_W_star.json
+llama3_1_405b,decode_LS_s32768,decode,base,1,33279,2,1,4,4,16,[],1,1,2,0,none,False,0.03475847007189583,,0.08977305058804569,55.025476608,llama3_1_405b/decode_LS_s32768/config_base_star.json
+llama3_1_405b,decode_LS_s32768,decode,W,1,33279,4,1,4,4,16,[],1,1,2,0,none,False,0.04868893005512495,,0.09845326224024155,57.58171648,llama3_1_405b/decode_LS_s32768/config_W_star.json
+llama3_1_405b,training_LS_s32768,training,base,32768,0,1024,1,6,3,18,[],2,4,4,3,full,True,8163.590270731292,4110.254298320414,,52.51088332722222,llama3_1_405b/training_LS_s32768/config_base_star.json
+llama3_1_405b,training_LS_s32768,training,W,32768,0,1024,1,6,6,36,[],1,4,4,0,full,True,7829.736911013815,4285.512065264947,,48.802175175222224,llama3_1_405b/training_LS_s32768/config_W_star.json
+llama3_1_405b,prefill_SS_s2048,prefill,base,2048,0,2,1,6,3,18,[],1,1,2,0,none,True,1.5437997821012641,,2.07280765103133,46.233901365,llama3_1_405b/prefill_SS_s2048/config_base_star.json
+llama3_1_405b,prefill_SS_s2048,prefill,W,2048,0,2,1,6,3,18,[],1,1,2,0,none,True,1.4479381996062295,,2.210039075473144,46.233901365,llama3_1_405b/prefill_SS_s2048/config_W_star.json
+llama3_1_405b,decode_SS_s2048,decode,base,1,2559,64,1,4,6,24,[],1,1,2,0,none,True,0.04175981630307629,,2.07280765103133,37.81165266199999,llama3_1_405b/decode_SS_s2048/config_base_star.json
+llama3_1_405b,decode_SS_s2048,decode,W,1,2559,64,1,4,6,24,[],1,1,2,0,none,True,0.03981995767023786,,2.210039075473144,37.81165266199999,llama3_1_405b/decode_SS_s2048/config_W_star.json
+llama3_1_405b,training_SS_s2048,training,base,2048,0,1024,1,6,3,18,[],2,4,4,2,selective,True,304.5290518225543,6886.541653247543,,57.17220256,llama3_1_405b/training_SS_s2048/config_base_star.json
+llama3_1_405b,training_SS_s2048,training,W,2048,0,1024,1,6,6,36,[],1,4,4,0,selective,True,285.13377417418536,7354.975769088901,,48.93884947922222,llama3_1_405b/training_SS_s2048/config_W_star.json
+llama3_8b,prefill_LS_s32768,prefill,base,32768,0,2,1,1,1,1,[],1,1,1,0,none,False,18.436229449666666,,2.082855396480992,26.52950528,llama3_8b/prefill_LS_s32768/config_base_star.json
+llama3_8b,prefill_LS_s32768,prefill,W,32768,0,8,1,2,4,8,[],1,1,1,0,none,False,9.217954404833332,,2.082891621804149,13.818725376,llama3_8b/prefill_LS_s32768/config_W_star.json
+llama3_8b,decode_LS_s32768,decode,base,1,33279,32,1,2,5,10,[],1,1,1,0,none,True,0.02356904885830206,,2.082855396480992,19.05836547279999,llama3_8b/decode_LS_s32768/config_base_star.json
+llama3_8b,decode_LS_s32768,decode,W,1,33279,32,1,5,2,10,[],1,1,1,0,none,True,0.023486922804968762,,2.082891621804149,19.05836547279999,llama3_8b/decode_LS_s32768/config_W_star.json
+llama3_8b,training_LS_s32768,training,base,32768,0,1024,2,3,3,9,[],4,1,1,2,selective,True,843.6154241697365,39774.55963779155,,37.6439995107778,llama3_8b/training_LS_s32768/config_base_star.json
+llama3_8b,training_LS_s32768,training,W,32768,0,1024,2,3,3,9,[],4,1,1,2,selective,True,812.5372147108778,41295.87099827736,,37.6439995107778,llama3_8b/training_LS_s32768/config_W_star.json
+llama3_8b,prefill_SS_s2048,prefill,base,2048,0,1,1,1,5,5,[],1,1,1,0,none,True,0.05221096224492081,,42.252911948584725,3.4967719526000005,llama3_8b/prefill_SS_s2048/config_base_star.json
+llama3_8b,prefill_SS_s2048,prefill,W,2048,0,1,1,3,5,15,[],1,1,1,0,none,True,0.01695637442294237,,42.252911948584725,1.3483585035333336,llama3_8b/prefill_SS_s2048/config_W_star.json
+llama3_8b,decode_SS_s2048,decode,base,1,2559,64,1,1,1,1,[],1,1,1,0,none,False,0.04268398133333335,,42.252911948584725,37.528805376,llama3_8b/decode_SS_s2048/config_base_star.json
+llama3_8b,decode_SS_s2048,decode,W,1,2559,64,1,1,2,2,[],1,1,1,0,none,False,0.021341990666666675,,42.252911948584725,18.764402688,llama3_8b/decode_SS_s2048/config_W_star.json
+llama3_8b,training_SS_s2048,training,base,2048,0,1024,32,3,3,9,[],4,1,1,2,selective,True,24.552221569367504,85415.97729048293,,37.6439995107778,llama3_8b/training_SS_s2048/config_base_star.json
+llama3_8b,training_SS_s2048,training,W,2048,0,1024,32,3,3,9,[],4,1,1,2,selective,True,22.609833478188843,92753.97813181912,,37.6439995107778,llama3_8b/training_SS_s2048/config_W_star.json
+mixtral_8x7b,prefill_LS_s32768,prefill,base,32768,0,2,1,1,2,2,"[[2, 1]]",1,1,1,0,none,False,12.15202356400666,,1.5799837696882761,52.876808192,mixtral_8x7b/prefill_LS_s32768/config_base_star.json
+mixtral_8x7b,prefill_LS_s32768,prefill,W,32768,0,4,1,1,4,4,"[[1, 4]]",1,1,1,0,none,False,12.088955926166662,,1.5882264868251703,31.404460032,mixtral_8x7b/prefill_LS_s32768/config_W_star.json
+mixtral_8x7b,decode_LS_s32768,decode,base,1,33279,16,1,1,5,5,"[[1, 5]]",1,1,1,0,none,True,0.03059505309230001,,1.5799837696882761,36.15333305640001,mixtral_8x7b/decode_LS_s32768/config_base_star.json
+mixtral_8x7b,decode_LS_s32768,decode,W,1,33279,16,1,5,2,10,"[[1, 10]]",1,1,1,0,none,True,0.015246127802116665,,1.5882264868251703,18.077518832200006,mixtral_8x7b/decode_LS_s32768/config_W_star.json
+mixtral_8x7b,training_LS_s32768,training,base,32768,0,1024,1,3,3,9,"[[1, 9]]",4,1,1,2,selective,True,1093.2845795162357,30691.397856217274,,53.091117455,mixtral_8x7b/training_LS_s32768/config_base_star.json
+mixtral_8x7b,training_LS_s32768,training,W,32768,0,1024,1,3,3,9,"[[1, 9]]",4,1,1,2,selective,True,1042.3098572566084,32192.37711933023,,53.091117455,mixtral_8x7b/training_LS_s32768/config_W_star.json
+mixtral_8x7b,prefill_SS_s2048,prefill,base,2048,0,8,1,1,2,2,"[[2, 1]]",1,1,1,0,none,False,1.7168586205866676,,33.5496466099914,48.246296576,mixtral_8x7b/prefill_SS_s2048/config_base_star.json
+mixtral_8x7b,prefill_SS_s2048,prefill,W,2048,0,8,1,1,2,2,"[[1, 2]]",1,1,1,0,none,False,1.701077251333332,,33.86089606151172,48.246296576,mixtral_8x7b/prefill_SS_s2048/config_W_star.json
+mixtral_8x7b,decode_SS_s2048,decode,base,1,2559,256,1,3,6,18,"[[2, 9]]",1,1,1,0,none,True,0.011417348820486551,,33.5496466099914,10.242344847,mixtral_8x7b/decode_SS_s2048/config_base_star.json
+mixtral_8x7b,decode_SS_s2048,decode,W,1,2559,256,1,3,6,18,"[[1, 18]]",1,1,1,0,none,True,0.01078446975498611,,33.86089606151172,10.242344847,mixtral_8x7b/decode_SS_s2048/config_W_star.json
+mixtral_8x7b,training_SS_s2048,training,base,2048,0,1024,16,3,3,9,"[[1, 9]]",4,1,1,2,selective,True,40.21422142908419,52149.51142839418,,53.091117455,mixtral_8x7b/training_SS_s2048/config_base_star.json
+mixtral_8x7b,training_SS_s2048,training,W,2048,0,1024,16,3,3,9,"[[1, 9]]",4,1,1,2,selective,True,37.02830128785751,56636.462572149045,,53.091117455,mixtral_8x7b/training_SS_s2048/config_W_star.json

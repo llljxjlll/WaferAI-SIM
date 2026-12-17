@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="760" viewBox="0 0 1500 760">
+<rect width="100%" height="100%" fill="white"/>
+<text x="750.0" y="32" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="bold">1x4 — Second GEMM (Attn / MLP)</text>
+<text x="750.0" y="55" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#555">Shape-only workloads · collectives below each case are derived from searched Sigma (AG / RS / AR)</text>
+<text x="750.0" y="73" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#666">Bar = optimized; blue = serial phases; orange = fixed grid + ε; line = max(compute phase, communication phase) / optimized time</text>
+<line x1="95" y1="584.00" x2="1388" y2="584.00" stroke="#d0d0d0" stroke-width="1"/>
+<text x="85" y="588.00" text-anchor="end" font-family="sans-serif" font-size="11">0.0</text>
+<text x="1397" y="588.00" font-family="sans-serif" font-size="11">0%</text>
+<line x1="95" y1="492.80" x2="1388" y2="492.80" stroke="#d0d0d0" stroke-width="1"/>
+<text x="85" y="496.80" text-anchor="end" font-family="sans-serif" font-size="11">902.8</text>
+<text x="1397" y="496.80" font-family="sans-serif" font-size="11">20%</text>
+<line x1="95" y1="401.60" x2="1388" y2="401.60" stroke="#d0d0d0" stroke-width="1"/>
+<text x="85" y="405.60" text-anchor="end" font-family="sans-serif" font-size="11">1805.6</text>
+<text x="1397" y="405.60" font-family="sans-serif" font-size="11">40%</text>
+<line x1="95" y1="310.40" x2="1388" y2="310.40" stroke="#d0d0d0" stroke-width="1"/>
+<text x="85" y="314.40" text-anchor="end" font-family="sans-serif" font-size="11">2708.3</text>
+<text x="1397" y="314.40" font-family="sans-serif" font-size="11">60%</text>
+<line x1="95" y1="219.20" x2="1388" y2="219.20" stroke="#d0d0d0" stroke-width="1"/>
+<text x="85" y="223.20" text-anchor="end" font-family="sans-serif" font-size="11">3611.1</text>
+<text x="1397" y="223.20" font-family="sans-serif" font-size="11">80%</text>
+<line x1="95" y1="128.00" x2="1388" y2="128.00" stroke="#d0d0d0" stroke-width="1"/>
+<text x="85" y="132.00" text-anchor="end" font-family="sans-serif" font-size="11">4513.9</text>
+<text x="1397" y="132.00" font-family="sans-serif" font-size="11">100%</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_2_7b_attention_s2048" x="108.22" y="429.92" width="32.33" height="154.08" fill="#24557a" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_llama_2_7b_attention_s2048; Sigma=k/m; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;O&quot;,&quot;collective&quot;:&quot;reduce_scatter&quot;,&quot;direction&quot;:&quot;output&quot;,&quot;tensor_bytes&quot;:16777216,&quot;volume&quot;:12582912.0,&quot;slice_dims&quot;:[&quot;m&quot;,&quot;n&quot;],&quot;extents&quot;:[512,4096],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="120.39" cy="436.62" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="128.39,449.25 133.39,454.25 128.39,459.25 123.39,454.25" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="124.39" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="124.39" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_2_7b_attention_s32768" x="167.00" y="200.56" width="32.33" height="383.44" fill="#24557a" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_llama_2_7b_attention_s32768; Sigma=k/m; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;O&quot;,&quot;collective&quot;:&quot;reduce_scatter&quot;,&quot;direction&quot;:&quot;output&quot;,&quot;tensor_bytes&quot;:268435456,&quot;volume&quot;:201326592.0,&quot;slice_dims&quot;:[&quot;m&quot;,&quot;n&quot;],&quot;extents&quot;:[8192,4096],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="179.16" cy="328.43" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="187.16,200.06 192.16,205.06 187.16,210.06 182.16,205.06" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="183.16" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="183.16" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_2_7b_mlp_s2048" x="225.77" y="433.11" width="32.33" height="150.89" fill="#24557a" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_llama_2_7b_mlp_s2048; Sigma=k/m; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;O&quot;,&quot;collective&quot;:&quot;reduce_scatter&quot;,&quot;direction&quot;:&quot;output&quot;,&quot;tensor_bytes&quot;:16777216,&quot;volume&quot;:12582912.0,&quot;slice_dims&quot;:[&quot;m&quot;,&quot;n&quot;],&quot;extents&quot;:[512,4096],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="237.93" cy="440.25" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="245.93,453.78 250.93,458.78 245.93,463.78 240.93,458.78" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="241.93" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="241.93" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<text x="153.77" y="637" text-anchor="middle" font-family="sans-serif" font-size="10">L2-7B/Attn</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_2_7b_mlp_s32768" x="284.54" y="202.10" width="32.33" height="381.90" fill="#24557a" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_llama_2_7b_mlp_s32768; Sigma=k/m; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;O&quot;,&quot;collective&quot;:&quot;reduce_scatter&quot;,&quot;direction&quot;:&quot;output&quot;,&quot;tensor_bytes&quot;:268435456,&quot;volume&quot;:201326592.0,&quot;slice_dims&quot;:[&quot;m&quot;,&quot;n&quot;],&quot;extents&quot;:[8192,4096],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="296.70" cy="339.16" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="304.70,224.04 309.70,229.04 304.70,234.04 299.70,229.04" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="300.70" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="300.70" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_gpt_3_175b_attention_s2048" x="343.31" y="245.03" width="32.33" height="338.97" fill="#28735a" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_gpt_3_175b_attention_s2048; Sigma=k/m; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;O&quot;,&quot;collective&quot;:&quot;reduce_scatter&quot;,&quot;direction&quot;:&quot;output&quot;,&quot;tensor_bytes&quot;:50331648,&quot;volume&quot;:37748736.0,&quot;slice_dims&quot;:[&quot;m&quot;,&quot;n&quot;],&quot;extents&quot;:[512,12288],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="355.48" cy="255.96" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="363.48,261.63 368.48,266.63 363.48,271.63 358.48,266.63" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="359.48" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="359.48" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<text x="271.32" y="637" text-anchor="middle" font-family="sans-serif" font-size="10">L2-7B/MLP</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_gpt_3_175b_attention_s32768" x="402.09" y="182.20" width="32.33" height="401.80" fill="#28735a" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_gpt_3_175b_attention_s32768; Sigma=k/m; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;O&quot;,&quot;collective&quot;:&quot;reduce_scatter&quot;,&quot;direction&quot;:&quot;output&quot;,&quot;tensor_bytes&quot;:805306368,&quot;volume&quot;:603979776.0,&quot;slice_dims&quot;:[&quot;m&quot;,&quot;n&quot;],&quot;extents&quot;:[8192,12288],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="414.25" cy="241.76" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="422.25,174.24 427.25,179.24 422.25,184.24 417.25,179.24" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="418.25" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="418.25" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_gpt_3_175b_mlp_s2048" x="460.86" y="233.34" width="32.33" height="350.66" fill="#28735a" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_gpt_3_175b_mlp_s2048; Sigma=k/m; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;O&quot;,&quot;collective&quot;:&quot;reduce_scatter&quot;,&quot;direction&quot;:&quot;output&quot;,&quot;tensor_bytes&quot;:50331648,&quot;volume&quot;:37748736.0,&quot;slice_dims&quot;:[&quot;m&quot;,&quot;n&quot;],&quot;extents&quot;:[512,12288],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="473.02" cy="242.18" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="481.02,245.93 486.02,250.93 481.02,255.93 476.02,250.93" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="477.02" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="477.02" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<text x="388.86" y="637" text-anchor="middle" font-family="sans-serif" font-size="10">GPT3-175B/Attn</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_gpt_3_175b_mlp_s32768" x="519.63" y="179.82" width="32.33" height="404.18" fill="#28735a" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_gpt_3_175b_mlp_s32768; Sigma=k/m; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;O&quot;,&quot;collective&quot;:&quot;reduce_scatter&quot;,&quot;direction&quot;:&quot;output&quot;,&quot;tensor_bytes&quot;:805306368,&quot;volume&quot;:603979776.0,&quot;slice_dims&quot;:[&quot;m&quot;,&quot;n&quot;],&quot;extents&quot;:[8192,12288],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="531.80" cy="226.73" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="539.80,172.58 544.80,177.58 539.80,182.58 534.80,177.58" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="535.80" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="535.80" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_3_8b_attention_s2048" x="578.41" y="453.63" width="32.33" height="130.37" fill="#633c8e" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_llama_3_8b_attention_s2048; Sigma=k/m; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;O&quot;,&quot;collective&quot;:&quot;reduce_scatter&quot;,&quot;direction&quot;:&quot;output&quot;,&quot;tensor_bytes&quot;:16777216,&quot;volume&quot;:12582912.0,&quot;slice_dims&quot;:[&quot;m&quot;,&quot;n&quot;],&quot;extents&quot;:[512,4096],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="590.57" cy="462.94" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="598.57,480.03 603.57,485.03 598.57,490.03 593.57,485.03" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="594.57" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="594.57" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<text x="506.41" y="637" text-anchor="middle" font-family="sans-serif" font-size="10">GPT3-175B/MLP</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_3_8b_attention_s32768" x="637.18" y="261.17" width="32.33" height="322.83" fill="#633c8e" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_llama_3_8b_attention_s32768; Sigma=m/k; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;W&quot;,&quot;collective&quot;:&quot;all_gather&quot;,&quot;direction&quot;:&quot;input&quot;,&quot;tensor_bytes&quot;:50331648,&quot;volume&quot;:37748736.0,&quot;slice_dims&quot;:[&quot;k&quot;,&quot;n&quot;],&quot;extents&quot;:[1536,4096],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="649.34" cy="272.30" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="657.34,278.11 662.34,283.11 657.34,288.11 652.34,283.11" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="653.34" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="653.34" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">AG</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_3_8b_mlp_s2048" x="695.95" y="425.81" width="32.33" height="158.19" fill="#633c8e" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_llama_3_8b_mlp_s2048; Sigma=k/m; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;O&quot;,&quot;collective&quot;:&quot;reduce_scatter&quot;,&quot;direction&quot;:&quot;output&quot;,&quot;tensor_bytes&quot;:16777216,&quot;volume&quot;:12582912.0,&quot;slice_dims&quot;:[&quot;m&quot;,&quot;n&quot;],&quot;extents&quot;:[512,4096],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="708.11" cy="431.90" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="716.11,443.22 721.11,448.22 716.11,453.22 711.11,448.22" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="712.11" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="712.11" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<text x="623.95" y="637" text-anchor="middle" font-family="sans-serif" font-size="10">L3-8B/Attn</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_3_8b_mlp_s32768" x="754.72" y="197.63" width="32.33" height="386.37" fill="#633c8e" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_llama_3_8b_mlp_s32768; Sigma=k/m; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;O&quot;,&quot;collective&quot;:&quot;reduce_scatter&quot;,&quot;direction&quot;:&quot;output&quot;,&quot;tensor_bytes&quot;:268435456,&quot;volume&quot;:201326592.0,&quot;slice_dims&quot;:[&quot;m&quot;,&quot;n&quot;],&quot;extents&quot;:[8192,4096],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="766.89" cy="313.88" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="774.89,190.39 779.89,195.39 774.89,200.39 769.89,195.39" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="770.89" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="770.89" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_3_1_405b_attention_s2048" x="813.50" y="250.59" width="32.33" height="333.41" fill="#a65300" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_llama_3_1_405b_attention_s2048; Sigma=k/m; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;O&quot;,&quot;collective&quot;:&quot;reduce_scatter&quot;,&quot;direction&quot;:&quot;output&quot;,&quot;tensor_bytes&quot;:67108864,&quot;volume&quot;:50331648.0,&quot;slice_dims&quot;:[&quot;m&quot;,&quot;n&quot;],&quot;extents&quot;:[512,16384],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="825.66" cy="293.48" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="833.66,280.46 838.66,285.46 833.66,290.46 828.66,285.46" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="829.66" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="829.66" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<text x="741.50" y="637" text-anchor="middle" font-family="sans-serif" font-size="10">L3-8B/MLP</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_3_1_405b_attention_s32768" x="872.27" y="185.24" width="32.33" height="398.76" fill="#a65300" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_llama_3_1_405b_attention_s32768; Sigma=m/k; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;W&quot;,&quot;collective&quot;:&quot;all_gather&quot;,&quot;direction&quot;:&quot;input&quot;,&quot;tensor_bytes&quot;:603979776,&quot;volume&quot;:452984832.0,&quot;slice_dims&quot;:[&quot;k&quot;,&quot;n&quot;],&quot;extents&quot;:[4608,16384],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="884.43" cy="250.12" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="892.43,177.35 897.43,182.35 892.43,187.35 887.43,182.35" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="888.43" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="888.43" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">AG</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_3_1_405b_mlp_s2048" x="931.04" y="183.88" width="32.33" height="400.12" fill="#a65300" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_llama_3_1_405b_mlp_s2048; Sigma=k/m; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;O&quot;,&quot;collective&quot;:&quot;reduce_scatter&quot;,&quot;direction&quot;:&quot;output&quot;,&quot;tensor_bytes&quot;:67108864,&quot;volume&quot;:50331648.0,&quot;slice_dims&quot;:[&quot;m&quot;,&quot;n&quot;],&quot;extents&quot;:[512,16384],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="943.20" cy="226.75" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="951.20,195.29 956.20,200.29 951.20,205.29 946.20,200.29" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="947.20" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="947.20" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<text x="859.05" y="637" text-anchor="middle" font-family="sans-serif" font-size="10">L3.1-405B/Attn</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_3_1_405b_mlp_s32768" x="989.81" y="179.12" width="32.33" height="404.88" fill="#a65300" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_llama_3_1_405b_mlp_s32768; Sigma=k/m; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;O&quot;,&quot;collective&quot;:&quot;reduce_scatter&quot;,&quot;direction&quot;:&quot;output&quot;,&quot;tensor_bytes&quot;:1073741824,&quot;volume&quot;:805306368.0,&quot;slice_dims&quot;:[&quot;m&quot;,&quot;n&quot;],&quot;extents&quot;:[8192,16384],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="1001.98" cy="222.95" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="1009.98,171.86 1014.98,176.86 1009.98,181.86 1004.98,176.86" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="1005.98" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="1005.98" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_mixtral_8x7b_single_expert_attention_s2048" x="1048.59" y="453.63" width="32.33" height="130.37" fill="#a65300" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_mixtral_8x7b_single_expert_attention_s2048; Sigma=k/m; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;O&quot;,&quot;collective&quot;:&quot;reduce_scatter&quot;,&quot;direction&quot;:&quot;output&quot;,&quot;tensor_bytes&quot;:16777216,&quot;volume&quot;:12582912.0,&quot;slice_dims&quot;:[&quot;m&quot;,&quot;n&quot;],&quot;extents&quot;:[512,4096],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="1060.75" cy="462.94" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="1068.75,480.03 1073.75,485.03 1068.75,490.03 1063.75,485.03" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="1064.75" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="1064.75" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<text x="976.59" y="637" text-anchor="middle" font-family="sans-serif" font-size="10">L3.1-405B/MLP</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_mixtral_8x7b_single_expert_attention_s32768" x="1107.36" y="261.17" width="32.33" height="322.83" fill="#a65300" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_mixtral_8x7b_single_expert_attention_s32768; Sigma=m/k; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;W&quot;,&quot;collective&quot;:&quot;all_gather&quot;,&quot;direction&quot;:&quot;input&quot;,&quot;tensor_bytes&quot;:50331648,&quot;volume&quot;:37748736.0,&quot;slice_dims&quot;:[&quot;k&quot;,&quot;n&quot;],&quot;extents&quot;:[1536,4096],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="1119.52" cy="272.30" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="1127.52,278.11 1132.52,283.11 1127.52,288.11 1122.52,283.11" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="1123.52" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="1123.52" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">AG</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_mixtral_8x7b_single_expert_mlp_s2048" x="1166.13" y="425.81" width="32.33" height="158.19" fill="#a65300" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_mixtral_8x7b_single_expert_mlp_s2048; Sigma=k/m; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;O&quot;,&quot;collective&quot;:&quot;reduce_scatter&quot;,&quot;direction&quot;:&quot;output&quot;,&quot;tensor_bytes&quot;:16777216,&quot;volume&quot;:12582912.0,&quot;slice_dims&quot;:[&quot;m&quot;,&quot;n&quot;],&quot;extents&quot;:[512,4096],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="1178.30" cy="431.90" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="1186.30,443.22 1191.30,448.22 1186.30,453.22 1181.30,448.22" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="1182.30" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="1182.30" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<text x="1094.14" y="637" text-anchor="middle" font-family="sans-serif" font-size="10">Mixtral/Attn</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_mixtral_8x7b_single_expert_mlp_s32768" x="1224.91" y="197.63" width="32.33" height="386.37" fill="#a65300" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_mixtral_8x7b_single_expert_mlp_s32768; Sigma=k/m; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;O&quot;,&quot;collective&quot;:&quot;reduce_scatter&quot;,&quot;direction&quot;:&quot;output&quot;,&quot;tensor_bytes&quot;:268435456,&quot;volume&quot;:201326592.0,&quot;slice_dims&quot;:[&quot;m&quot;,&quot;n&quot;],&quot;extents&quot;:[8192,4096],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="1237.07" cy="313.88" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="1245.07,190.39 1250.07,195.39 1245.07,200.39 1240.07,195.39" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="1241.07" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="1241.07" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_deepseek_v3_single_routed_expert_mlp_s2048" x="1283.68" y="479.93" width="32.33" height="104.07" fill="#633c8e" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_deepseek_v3_single_routed_expert_mlp_s2048; Sigma=n/k; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;I&quot;,&quot;collective&quot;:&quot;all_gather&quot;,&quot;direction&quot;:&quot;input&quot;,&quot;tensor_bytes&quot;:8388608,&quot;volume&quot;:6291456.0,&quot;slice_dims&quot;:[&quot;m&quot;,&quot;k&quot;],&quot;extents&quot;:[2048,512],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="1295.84" cy="485.13" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="1303.84,503.67 1308.84,508.67 1303.84,513.67 1298.84,508.67" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="1299.84" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="1299.84" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">AG</text>
+<text x="1211.68" y="637" text-anchor="middle" font-family="sans-serif" font-size="10">Mixtral/MLP</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_deepseek_v3_single_routed_expert_mlp_s32768" x="1342.45" y="186.95" width="32.33" height="397.05" fill="#633c8e" stroke="#111" stroke-width="0.8"><title>1x4_gemm_second_deepseek_v3_single_routed_expert_mlp_s32768; Sigma=m/k; [{&quot;axis&quot;:&quot;all&quot;,&quot;ranks&quot;:4,&quot;tensor&quot;:&quot;W&quot;,&quot;collective&quot;:&quot;all_gather&quot;,&quot;direction&quot;:&quot;input&quot;,&quot;tensor_bytes&quot;:29360128,&quot;volume&quot;:22020096.0,&quot;slice_dims&quot;:[&quot;k&quot;,&quot;n&quot;],&quot;extents&quot;:[512,7168],&quot;personalized&quot;:false}]</title></rect>
+<circle data-role="no-overlap-point" cx="1354.61" cy="251.32" r="4.8" fill="#1776b6" stroke="white" stroke-width="1.2"/>
+<polygon data-role="grid-epsilon-point" points="1362.61,207.04 1367.61,212.04 1362.61,217.04 1357.61,212.04" fill="#dc6b21" stroke="white" stroke-width="1.2"/>
+<text x="1358.61" y="604" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="1358.61" y="618" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">AG</text>
+<text x="1329.23" y="637" text-anchor="middle" font-family="sans-serif" font-size="10">DeepSeek/MLP</text>
+<polyline data-role="ideal-overlap-attainment-line" points="124.39,210.91 183.16,157.76 241.93,218.63 300.70,159.48 359.48,188.80 418.25,138.72 477.02,175.17 535.80,136.09 594.57,268.31 653.34,193.14 712.11,200.96 770.89,154.51 829.66,210.18 888.43,139.97 947.20,135.39 1005.98,135.48 1064.75,268.31 1123.52,193.14 1182.30,200.96 1241.07,154.51 1299.84,224.00 1358.61,139.92" fill="none" stroke="#36a65d" stroke-width="2.3"/>
+<circle cx="124.39" cy="210.91" r="2.5" fill="#36a65d"/>
+<circle cx="183.16" cy="157.76" r="2.5" fill="#36a65d"/>
+<circle cx="241.93" cy="218.63" r="2.5" fill="#36a65d"/>
+<circle cx="300.70" cy="159.48" r="2.5" fill="#36a65d"/>
+<circle cx="359.48" cy="188.80" r="2.5" fill="#36a65d"/>
+<circle cx="418.25" cy="138.72" r="2.5" fill="#36a65d"/>
+<circle cx="477.02" cy="175.17" r="2.5" fill="#36a65d"/>
+<circle cx="535.80" cy="136.09" r="2.5" fill="#36a65d"/>
+<circle cx="594.57" cy="268.31" r="2.5" fill="#36a65d"/>
+<circle cx="653.34" cy="193.14" r="2.5" fill="#36a65d"/>
+<circle cx="712.11" cy="200.96" r="2.5" fill="#36a65d"/>
+<circle cx="770.89" cy="154.51" r="2.5" fill="#36a65d"/>
+<circle cx="829.66" cy="210.18" r="2.5" fill="#36a65d"/>
+<circle cx="888.43" cy="139.97" r="2.5" fill="#36a65d"/>
+<circle cx="947.20" cy="135.39" r="2.5" fill="#36a65d"/>
+<circle cx="1005.98" cy="135.48" r="2.5" fill="#36a65d"/>
+<circle cx="1064.75" cy="268.31" r="2.5" fill="#36a65d"/>
+<circle cx="1123.52" cy="193.14" r="2.5" fill="#36a65d"/>
+<circle cx="1182.30" cy="200.96" r="2.5" fill="#36a65d"/>
+<circle cx="1241.07" cy="154.51" r="2.5" fill="#36a65d"/>
+<circle cx="1299.84" cy="224.00" r="2.5" fill="#36a65d"/>
+<circle cx="1358.61" cy="139.92" r="2.5" fill="#36a65d"/>
+<rect x="107" y="673" width="14" height="14" fill="#633c8e" stroke="#111"/>
+<text x="127" y="685" font-family="sans-serif" font-size="11">Optimized TFLOP/s</text>
+<circle cx="315" cy="680" r="5" fill="#1776b6"/>
+<text x="328" y="685" font-family="sans-serif" font-size="11">Serial phases</text>
+<polygon points="440,674 446,680 440,686 434,680" fill="#dc6b21"/>
+<text x="455" y="685" font-family="sans-serif" font-size="11">Grid + ε</text>
+<line x1="565" y1="680" x2="591" y2="680" stroke="#36a65d" stroke-width="2.3"/>
+<text x="597" y="685" font-family="sans-serif" font-size="11">Ideal overlap ratio</text>
+<text x="95" y="732" font-family="sans-serif" font-size="10" fill="#666">Left: logical TFLOP/s · Right: max(isolated compute, isolated communication) / optimized time · HBM excluded.</text>
+</svg>

@@ -1,0 +1,8 @@
+{
+  "blocked_worker_pids": [
+    24981,
+    33782
+  ],
+  "reason": "Workers blocked after complete cache publication; release slots, then recover missing return values from verified caches.",
+  "original_orchestrator_sha256": "235b55e72a04ce334415dcca9e1082bc01f302e3c75ccde92efe89b1e6ca3ad0"
+}

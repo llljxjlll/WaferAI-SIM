@@ -1,0 +1,735 @@
+{
+  "schema_version": "new_exp2.e2e_inputs.v1",
+  "deployment_directory": "/workspace/exps/new_exp2/res",
+  "deployment_index_sha256": "db75c04172dad15fda2fb1dc0ce466aec63b4b5eabdebcbad7f24ac65a63f1b7",
+  "deployment_input_digest": "b1a04553787538decb0c",
+  "hardware": {
+    "die_rows": 6,
+    "die_cols": 6,
+    "core_rows": 4,
+    "core_cols": 4,
+    "controllers_per_core": 1,
+    "noc_router_primitive": "Base",
+    "noc_link_bandwidth_bytes_s": 256000000000.0,
+    "dte_channels": 2,
+    "matrix_engine_pes_per_core": 4096,
+    "clock_hz": 1000000000.0,
+    "flops_per_pe_cycle": 2.0,
+    "pe_efficiency": 1.0,
+    "sram_bytes_per_core": 3145728,
+    "sram_rw_bandwidth_bytes_s_per_core": 256000000000.0,
+    "hbm_equipped_edges": 2,
+    "hbm_stacks_per_edge": 2,
+    "hbm_bytes_per_stack": 16000000000,
+    "hbm_bandwidth_bytes_s_per_stack": 819200000000.0,
+    "hbm_usable_fraction": 0.9,
+    "d2d_bandwidth_bytes_s_x": 1000000000000.0,
+    "d2d_bandwidth_bytes_s_y": 1000000000000.0,
+    "collective_startup_s": 8e-08,
+    "hop_latency_s": 2e-09,
+    "inter_wafer_bandwidth_bytes_s": 100000000000.0,
+    "inter_wafer_latency_s": 1e-06,
+    "baseline_eta": 1.0,
+    "vector_flops_per_core_cycle": 256,
+    "disabled_dies": [],
+    "link_overrides": [],
+    "provenance": "paper Table 5; clock, launch and inter-wafer values are explicit assumptions"
+  },
+  "experiment": {
+    "schema_version": "mesh_overlap.resource_bounded_experiment.v1",
+    "model_manifest_directory": "exps/exp2/exp2_1/manifests/models",
+    "lengths": {
+      "SS": 2048,
+      "LS": 32768
+    },
+    "training": {
+      "global_batch": 1024,
+      "micro_batches": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ],
+      "wafer_budgets": {
+        "llama2_7b": 1,
+        "llama3_8b": 1,
+        "gpt3_175b": 2,
+        "llama3_1_405b": 4,
+        "mixtral_8x7b": 1,
+        "deepseek_v3": 6
+      }
+    },
+    "serving": {
+      "wafer_budgets": {
+        "llama2_7b": 1,
+        "llama3_8b": 1,
+        "gpt3_175b": 1,
+        "llama3_1_405b": 2,
+        "mixtral_8x7b": 1,
+        "deepseek_v3": 2
+      },
+      "prefill_batches": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "decode_batches": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024
+      ],
+      "output_tokens": 512,
+      "ttft_limits_s": {
+        "SS": 2.0,
+        "LS": 20.0
+      },
+      "tpot_limit_s": 0.05,
+      "kv_bandwidth_fraction": 0.25,
+      "capacity_headroom": 0.8,
+      "placement_domain": "one axis-aligned P/D band cut per wafer, or whole-wafer P/D; canonical rectangular tiling within each region",
+      "decode_context": "worst-case prompt_length + output_tokens - 1; first output token produced by prefill",
+      "KV_policy": "uniform fractional all-source-die to all-destination-die XY/BFS routing; fixed first-active-die inter-wafer gateway; synchronous prefill batch drain"
+    },
+    "provenance": {
+      "lengths": "paper/main.pdf: SS=2048, LS=32768; shapes beyond native model context are mathematical extrapolations",
+      "budgets": "exps/new_exp2/plan/workload.md and user-approved benchmark budgets",
+      "batch_and_service_limits": "User-approved benchmark settings; not parameters stated by the paper",
+      "search_menus": "Explicit finite powers-of-two menus; optimal only in this domain",
+      "capacity_headroom_and_network_partition": "Explicit configurable analytical assumptions, not measured calibration",
+      "no_queue_model": "Service-time-constrained steady-state capacity proxy; no claim of p95/p99 SLO verification or trace-driven goodput",
+      "weight_padding": "Union of exact storage and existing shared parent-TP-aligned padding policy",
+      "simulation_invoked": false
+    }
+  },
+  "source_configs": [
+    {
+      "path": "exps/new_exp2/res/deepseek_v3/decode_LS_s32768/config_W_star.json",
+      "sha256": "0cb1726de2da39046e8dd691d91788b9eed5fecf0aabd48443c30115a07aaeb5",
+      "topologies_sha256": "bc366df99172f2873d2a5bf1712a9444fd9922ad51c76206701bffe9a7cc648a",
+      "config_id": "1cc5336d64923daf4f77",
+      "phase": "decode",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/deepseek_v3/decode_LS_s32768/config_base_star.json",
+      "sha256": "abadca51cae3e46aebad921e5ccf910d7e3bac0fd07094c266973a5ffe2021da",
+      "topologies_sha256": "bc366df99172f2873d2a5bf1712a9444fd9922ad51c76206701bffe9a7cc648a",
+      "config_id": "66846d5646650a19db78",
+      "phase": "decode",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/deepseek_v3/decode_SS_s2048/config_W_star.json",
+      "sha256": "4a00ec9b49209e237d5ed69aea05c9ae243d478096fe570ed54906220979f83b",
+      "topologies_sha256": "723e64df7dee09b4a08bd5a7633a10e144aca126a78f6c225748c36076e43db3",
+      "config_id": "c18085697437b8c0aff3",
+      "phase": "decode",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/deepseek_v3/decode_SS_s2048/config_base_star.json",
+      "sha256": "8944122b3b57bdffb65967b899f2f8a5a9171970fd26a14c6c95f7e445d44625",
+      "topologies_sha256": "723e64df7dee09b4a08bd5a7633a10e144aca126a78f6c225748c36076e43db3",
+      "config_id": "ae585745c3c0d42f7a0c",
+      "phase": "decode",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/deepseek_v3/prefill_LS_s32768/config_W_star.json",
+      "sha256": "9adab6a7fa0aa81dfee41a8f86c9eee2c7eb90d7e78f0562faca8284e3b87099",
+      "topologies_sha256": "789655403cb560a4ad4bb7458df0cec95f6b46ba2925bcdffdb69376fedf8ce1",
+      "config_id": "4c46a618365bdfc6b04e",
+      "phase": "prefill",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/deepseek_v3/prefill_LS_s32768/config_base_star.json",
+      "sha256": "9927dffd2791d4c5339a483b6c5c2aa525ca20ad659bccab0810b8bf99c5d487",
+      "topologies_sha256": "789655403cb560a4ad4bb7458df0cec95f6b46ba2925bcdffdb69376fedf8ce1",
+      "config_id": "b05ec9d1fd4eb492b89b",
+      "phase": "prefill",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/deepseek_v3/prefill_SS_s2048/config_W_star.json",
+      "sha256": "50374b67144941eb181e1109245636a780c3d931fe66b5a329143f965a2c67b6",
+      "topologies_sha256": "7a0743f4ee226ad020ca11409e0de2eae21fb488e675e833870d2cc062a10950",
+      "config_id": "4e20b5e8fd9623d8f1d5",
+      "phase": "prefill",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/deepseek_v3/prefill_SS_s2048/config_base_star.json",
+      "sha256": "dfd77490d0485217fc3fff89036b05a042145f7d4088c006dcf2a430e598afb9",
+      "topologies_sha256": "7a0743f4ee226ad020ca11409e0de2eae21fb488e675e833870d2cc062a10950",
+      "config_id": "e37ce3e329daeff7e3f4",
+      "phase": "prefill",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/deepseek_v3/training_LS_s32768/config_W_star.json",
+      "sha256": "2af44d4a2a4405318e45ae5c92ca7f0bf4aa6c23966854a6d995b836f1baed2e",
+      "topologies_sha256": "fc1981e9a4305754929bbd7dad5752aab6e8c45898966f531da5f2576d4dc925",
+      "config_id": "701b14b892af6c46a8e6",
+      "phase": "training",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/deepseek_v3/training_LS_s32768/config_base_star.json",
+      "sha256": "ae6de751d6f7a96790817f688fd7840009f8851c104e76a700b776b7b55de971",
+      "topologies_sha256": "fc1981e9a4305754929bbd7dad5752aab6e8c45898966f531da5f2576d4dc925",
+      "config_id": "12b7692deff105dddeeb",
+      "phase": "training",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/deepseek_v3/training_SS_s2048/config_W_star.json",
+      "sha256": "a7f6629c211ff9a7207d635a63a6f90f35c4e6a8fcd8b54c2e63f5666f10b3a5",
+      "topologies_sha256": "83675289c1670046077e984094e3fc808fa4097ce10305596d9240fa0cfcf96f",
+      "config_id": "835338e2dbf4a267edea",
+      "phase": "training",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/deepseek_v3/training_SS_s2048/config_base_star.json",
+      "sha256": "74430dd2f9b22aafcf2743fb0b4633525445df8890d3f41906fd6a48d77aaeab",
+      "topologies_sha256": "83675289c1670046077e984094e3fc808fa4097ce10305596d9240fa0cfcf96f",
+      "config_id": "7cb40f0e347a0d098d89",
+      "phase": "training",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/gpt3_175b/decode_LS_s32768/config_W_star.json",
+      "sha256": "4b11409933b0f3d03e69ceb13804d6968881d9a057e6dca62c850f263ce26f01",
+      "topologies_sha256": "b2eb38e52cda2dfa5f6f5f74b561c4f6655cf06044c8622f7d75133c9262000d",
+      "config_id": "3779c233c6e01c91b50f",
+      "phase": "decode",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/gpt3_175b/decode_LS_s32768/config_base_star.json",
+      "sha256": "5d25b4bf664d461801bac134152f89008d88b9e63dca24b6ec82073a50550f68",
+      "topologies_sha256": "b2eb38e52cda2dfa5f6f5f74b561c4f6655cf06044c8622f7d75133c9262000d",
+      "config_id": "b02f0794f30dc28248e0",
+      "phase": "decode",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/gpt3_175b/decode_SS_s2048/config_W_star.json",
+      "sha256": "45ca75a6d35d7fc9ffdd914cc8eff7fb9450cd1219180b6791fb2b650bf7eb6c",
+      "topologies_sha256": "6a69b33222534c1e61577184fb6c8ad341d8fabe8c37a5f0ae8f142ba02ece95",
+      "config_id": "82812b55ed1615b11593",
+      "phase": "decode",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/gpt3_175b/decode_SS_s2048/config_base_star.json",
+      "sha256": "32d84adc6feffdc2353861facf48d7be41e89eda30e8b4f76f47e4c714d703e9",
+      "topologies_sha256": "6a69b33222534c1e61577184fb6c8ad341d8fabe8c37a5f0ae8f142ba02ece95",
+      "config_id": "0ac8a2802f1e9f5612eb",
+      "phase": "decode",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/gpt3_175b/prefill_LS_s32768/config_W_star.json",
+      "sha256": "2726b70af12015387bf52971bd05cc383c109f5b583bac0b198b20cc05737636",
+      "topologies_sha256": "716a626b5c46361b35415e245ace06905dd8fadb74a961365aea17813f0c4faf",
+      "config_id": "49e2a03c534f0db57635",
+      "phase": "prefill",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/gpt3_175b/prefill_LS_s32768/config_base_star.json",
+      "sha256": "cc523668cdbba1b754cf841a6a79d3068de10c31a21d0f1c7044455258fcdbd6",
+      "topologies_sha256": "716a626b5c46361b35415e245ace06905dd8fadb74a961365aea17813f0c4faf",
+      "config_id": "4b65b808f45bce4a1a5b",
+      "phase": "prefill",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/gpt3_175b/prefill_SS_s2048/config_W_star.json",
+      "sha256": "87d14a0d7753b34347a7c06d9d89cc9c6fe753e4a22181e57c522d9c4494dbbf",
+      "topologies_sha256": "aec066143207ec39349696fdc15e1963c565ab80e8fd72a13ae7cbe3aa0e84b1",
+      "config_id": "b30374d73b362e7f8f14",
+      "phase": "prefill",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/gpt3_175b/prefill_SS_s2048/config_base_star.json",
+      "sha256": "735945a9ae92279f2881d454ea93f4dadd1aef039883dc075037ccffaf12baad",
+      "topologies_sha256": "aec066143207ec39349696fdc15e1963c565ab80e8fd72a13ae7cbe3aa0e84b1",
+      "config_id": "49f782ce097871dc2b66",
+      "phase": "prefill",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/gpt3_175b/training_LS_s32768/config_W_star.json",
+      "sha256": "72c289e349dc5bd8a5b67b7873cbe84e12b30278803215607bb96cfbd9571b6f",
+      "topologies_sha256": "6b9ed484d31d5c962eb9780034e9c89c4e7db10b83b53e9cebffad51ceb116fe",
+      "config_id": "3b064999908e35f56bed",
+      "phase": "training",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/gpt3_175b/training_LS_s32768/config_base_star.json",
+      "sha256": "5912a3666d9b43c04c14e092f6b89f6321d61f5da28959223ac9fd406ec4094d",
+      "topologies_sha256": "6b9ed484d31d5c962eb9780034e9c89c4e7db10b83b53e9cebffad51ceb116fe",
+      "config_id": "06d3efdc6481f7f30d43",
+      "phase": "training",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/gpt3_175b/training_SS_s2048/config_W_star.json",
+      "sha256": "acf15c6d038c79a10f069fdf9a716361aebb90e01375d84c408642781b5ba695",
+      "topologies_sha256": "3e597254ec3036894e249a3662734e15345b612203224d20066ca24efe903884",
+      "config_id": "d710ac6096d28b2c970c",
+      "phase": "training",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/gpt3_175b/training_SS_s2048/config_base_star.json",
+      "sha256": "956439270a36d46a9f4ecd6b04d365bde11db130cfcbc9bb8e4af8f9825d999d",
+      "topologies_sha256": "3e597254ec3036894e249a3662734e15345b612203224d20066ca24efe903884",
+      "config_id": "4b3a0847ae1118960e0c",
+      "phase": "training",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/llama2_7b/decode_LS_s32768/config_W_star.json",
+      "sha256": "5f28360a31cc13b7f1b7e412af5f9ac453cda5c649c6f9b2c23aa782e7a80908",
+      "topologies_sha256": "d87142949f33ae50330a562dad4f83c479e9f9e4f18b02ffed73d32f141d3831",
+      "config_id": "e0ee367082457d87ab3b",
+      "phase": "decode",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/llama2_7b/decode_LS_s32768/config_base_star.json",
+      "sha256": "1d4bf33ef0f48be78e157b54544a4a65fe6189b36c620abc858ee91dd0369d0d",
+      "topologies_sha256": "d87142949f33ae50330a562dad4f83c479e9f9e4f18b02ffed73d32f141d3831",
+      "config_id": "5ad8e34816c55c95b3a0",
+      "phase": "decode",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/llama2_7b/decode_SS_s2048/config_W_star.json",
+      "sha256": "67899d29781f9f98103c7c1e46d5dbf92c041dcd37fbee89c68949a75039fdae",
+      "topologies_sha256": "f0f0d90632c303b4fbbe17599efe8abbddb6e41107d9bdb75773fab407a1bca0",
+      "config_id": "494fe307da16e34282e5",
+      "phase": "decode",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/llama2_7b/decode_SS_s2048/config_base_star.json",
+      "sha256": "daa51193237409d1f4de105282fdeca846961c16a2cf98c3d2154549b31808d1",
+      "topologies_sha256": "f0f0d90632c303b4fbbe17599efe8abbddb6e41107d9bdb75773fab407a1bca0",
+      "config_id": "655067d2f196f6a9657c",
+      "phase": "decode",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/llama2_7b/prefill_LS_s32768/config_W_star.json",
+      "sha256": "cba90c535910b5a2b607200e56ca9bdbfae79c1c158556a8fcb5387ec2cb5e42",
+      "topologies_sha256": "971d7e0f1a1a5c12d45c0d67d8fffc776f0b1c297987e3efffbd8f5be2d47434",
+      "config_id": "1d63c9120d4a1591cf6c",
+      "phase": "prefill",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/llama2_7b/prefill_LS_s32768/config_base_star.json",
+      "sha256": "c69cac5fb91c7f0a6a59e67079eebd1cce35a63afcab7a7fdea811e6ea0a2721",
+      "topologies_sha256": "971d7e0f1a1a5c12d45c0d67d8fffc776f0b1c297987e3efffbd8f5be2d47434",
+      "config_id": "24570223f6f14220aa31",
+      "phase": "prefill",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/llama2_7b/prefill_SS_s2048/config_W_star.json",
+      "sha256": "048fbd6e3d46ff9a55f54c9bf007e75654b588fc1d5979dddb5606f381096a63",
+      "topologies_sha256": "56dd8e1deeeae2659e5cc973b987b911bc32b4f6968f164d4baa17a63ca25d6a",
+      "config_id": "eccab2cc0fcf80295dea",
+      "phase": "prefill",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/llama2_7b/prefill_SS_s2048/config_base_star.json",
+      "sha256": "5266bdc0feb7a0a464d50a81f1effc940430e08c83f21aaaf1046082b020ccc5",
+      "topologies_sha256": "56dd8e1deeeae2659e5cc973b987b911bc32b4f6968f164d4baa17a63ca25d6a",
+      "config_id": "69387c66f4e616da308f",
+      "phase": "prefill",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/llama2_7b/training_LS_s32768/config_W_star.json",
+      "sha256": "df629fe4f9ae57f18efb78b5f4e287f8c74904a2f8334e60fd9c729aefe25c40",
+      "topologies_sha256": "05ac1b9167e14dfd8d458def4ae7c2cab9daed9d704410a770df433c62f3dc2f",
+      "config_id": "b5a989d89fab02a9173a",
+      "phase": "training",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/llama2_7b/training_LS_s32768/config_base_star.json",
+      "sha256": "08b9814edc548589bf5bab9c620dbc88ef5bc2f212a61845069e80178233745a",
+      "topologies_sha256": "05ac1b9167e14dfd8d458def4ae7c2cab9daed9d704410a770df433c62f3dc2f",
+      "config_id": "c832afdb43969ed13ead",
+      "phase": "training",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/llama2_7b/training_SS_s2048/config_W_star.json",
+      "sha256": "0a33e3aa3ef4148686cc45855b22ddcf4d4dd3d1316ead32a157642f7f70c751",
+      "topologies_sha256": "631e046392304e3ecae657f96092996d2c8574b9ffc6d7274047fbd54c92d3dd",
+      "config_id": "169ac77df1791a8b9403",
+      "phase": "training",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/llama2_7b/training_SS_s2048/config_base_star.json",
+      "sha256": "bba2bc1a4f802860ec84ef7fa5926ff2d7ca1a8933ade037ebc132284b0e9c9f",
+      "topologies_sha256": "631e046392304e3ecae657f96092996d2c8574b9ffc6d7274047fbd54c92d3dd",
+      "config_id": "52e20fea30fa670eab37",
+      "phase": "training",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_1_405b/decode_LS_s32768/config_W_star.json",
+      "sha256": "854baa35701c67d2494958b890a6ac5e9c4dc37f250386cb1e277c28bea7e309",
+      "topologies_sha256": "7bea9d737cc8122a2bf1484ffda899201be32c12d980efaff00d8922e83ea5af",
+      "config_id": "70e8a2681e6755a9fc84",
+      "phase": "decode",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_1_405b/decode_LS_s32768/config_base_star.json",
+      "sha256": "fc2518defd364ed6e6b0243626236dac7f4951bfa0ec662aa652ee9602953b53",
+      "topologies_sha256": "7bea9d737cc8122a2bf1484ffda899201be32c12d980efaff00d8922e83ea5af",
+      "config_id": "a3528055298e74294f59",
+      "phase": "decode",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_1_405b/decode_SS_s2048/config_W_star.json",
+      "sha256": "39f79f9ea374b172d1227510ece30e9235fa8af1a23fb9281d2eedc5ed550ed0",
+      "topologies_sha256": "83493e45c8a4f14acaf37c8c9cfb2d2da11f10986397009e38589264a00eb194",
+      "config_id": "f7fc3128a5861852590d",
+      "phase": "decode",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_1_405b/decode_SS_s2048/config_base_star.json",
+      "sha256": "49bd082c51ef2e577999bfb47da5d543109e099744c3827ba1b39d2ca1928c74",
+      "topologies_sha256": "83493e45c8a4f14acaf37c8c9cfb2d2da11f10986397009e38589264a00eb194",
+      "config_id": "e0e1f5ba3893f296cdc3",
+      "phase": "decode",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_1_405b/prefill_LS_s32768/config_W_star.json",
+      "sha256": "7cb79e27183e2855cb3f28a214a82b3f31eaa744274834b00de79284e676cd5c",
+      "topologies_sha256": "b863c38b1d1ac8bce96abc3fe5225b11b4e3993dfcac9db766ecce5db21aee85",
+      "config_id": "5394bede28f042ea78d7",
+      "phase": "prefill",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_1_405b/prefill_LS_s32768/config_base_star.json",
+      "sha256": "bfd789e22051ab2fc46a115f37107fba843698c0a43676a6ee3bda21369dc0bd",
+      "topologies_sha256": "b863c38b1d1ac8bce96abc3fe5225b11b4e3993dfcac9db766ecce5db21aee85",
+      "config_id": "f3a11379bbebd857a1ae",
+      "phase": "prefill",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_1_405b/prefill_SS_s2048/config_W_star.json",
+      "sha256": "7a517dfc1728331a1e2c2588f0e4493602c9a40bb1d0620adb5699a164aeeb1d",
+      "topologies_sha256": "90000fd37f9e203a85b63c38b700d2759355a76d84d031620482be8c62d80a6f",
+      "config_id": "53b829cf5e0219f32693",
+      "phase": "prefill",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_1_405b/prefill_SS_s2048/config_base_star.json",
+      "sha256": "896408855d782a71cbb870ac66b1457bd336f9f40e860ad4d16dd7b0e7f31d6d",
+      "topologies_sha256": "90000fd37f9e203a85b63c38b700d2759355a76d84d031620482be8c62d80a6f",
+      "config_id": "beda28d582a7ffa968f5",
+      "phase": "prefill",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_1_405b/training_LS_s32768/config_W_star.json",
+      "sha256": "b7c0b88ae0ed8f8ac8f4bae99d2daaafbfe87dacab0802a6c75bba0981c75c1f",
+      "topologies_sha256": "0228256f8bb5acc4f81f3361d332ab78af81625d9362e17720bc28d00c2504f2",
+      "config_id": "ac57fd35d3e482a02ac1",
+      "phase": "training",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_1_405b/training_LS_s32768/config_base_star.json",
+      "sha256": "458189a764c360b54d26ed44506c9dd7ee3f799015d96dfd1351ac70d7c0ec39",
+      "topologies_sha256": "0228256f8bb5acc4f81f3361d332ab78af81625d9362e17720bc28d00c2504f2",
+      "config_id": "0fa7c9573408c8843ce1",
+      "phase": "training",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_1_405b/training_SS_s2048/config_W_star.json",
+      "sha256": "44fc36604258fd11e5af0dcfb627bbe9d94f9863511d44f45aa8d7bc65725b83",
+      "topologies_sha256": "0228256f8bb5acc4f81f3361d332ab78af81625d9362e17720bc28d00c2504f2",
+      "config_id": "67df6f0f5e4852a7c389",
+      "phase": "training",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_1_405b/training_SS_s2048/config_base_star.json",
+      "sha256": "0f48c28f446994ce98150e90e7065b846463df7950c12492ef3791e2396a8a7e",
+      "topologies_sha256": "0228256f8bb5acc4f81f3361d332ab78af81625d9362e17720bc28d00c2504f2",
+      "config_id": "b4a27edf673ce3ba58a7",
+      "phase": "training",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_8b/decode_LS_s32768/config_W_star.json",
+      "sha256": "595afe23288fcedeb41a94fe6cf05869f2faa6d9df466d7e6560e8fb74571bc1",
+      "topologies_sha256": "c2e85735675c23d62a5443124a9b5c642a9348ddeaf1d38f15f5f07f5ffcc9b3",
+      "config_id": "8435243c61a7df050a4d",
+      "phase": "decode",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_8b/decode_LS_s32768/config_base_star.json",
+      "sha256": "c4887a5a79517c58e2b2284ee92803dbb8d5a0b9ce5831869c93102e67bb5d0d",
+      "topologies_sha256": "c2e85735675c23d62a5443124a9b5c642a9348ddeaf1d38f15f5f07f5ffcc9b3",
+      "config_id": "6ad826b39c4cb4915a7d",
+      "phase": "decode",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_8b/decode_SS_s2048/config_W_star.json",
+      "sha256": "5adf407336f4ddf460ac9e4a7f99c1dd933393192b38fcbbfe787b0ac8a48cd9",
+      "topologies_sha256": "5439a927ab63c23b9fa11048db40f4562a914febfbd635eec241e6a18ab6faa2",
+      "config_id": "1d882e4aa53b981d0962",
+      "phase": "decode",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_8b/decode_SS_s2048/config_base_star.json",
+      "sha256": "9f2ea526eaa52f954f0adb309cf12722ab2e3e6fc096b71af758343457a6683d",
+      "topologies_sha256": "5439a927ab63c23b9fa11048db40f4562a914febfbd635eec241e6a18ab6faa2",
+      "config_id": "6b85e97e15c07e4ba4af",
+      "phase": "decode",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_8b/prefill_LS_s32768/config_W_star.json",
+      "sha256": "0fcb3acee8ab48514d0d3dc39abb8ce3d92cfb336d62956d4ab9d75b93fe2af5",
+      "topologies_sha256": "0a204a3d9ad69fd2417f12203e224fc038fd1c63cbb5c26e3cfcb588ccab9647",
+      "config_id": "8f3610ad43576a450cf7",
+      "phase": "prefill",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_8b/prefill_LS_s32768/config_base_star.json",
+      "sha256": "daae957f4cc3f126797b0a3c0d82f4e2e7d5588665abc43b84178b57bde4145d",
+      "topologies_sha256": "0a204a3d9ad69fd2417f12203e224fc038fd1c63cbb5c26e3cfcb588ccab9647",
+      "config_id": "f27956e0873c86d34f3d",
+      "phase": "prefill",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_8b/prefill_SS_s2048/config_W_star.json",
+      "sha256": "eed348cfe3c333fe881ff252b03393d043b4c07ad8b8cfac637770279c6d146f",
+      "topologies_sha256": "7fc27a470a236c92df2061aa749501de7bec785dbc009e8da05b99439e6f6369",
+      "config_id": "66239d168741e9ff7a6d",
+      "phase": "prefill",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_8b/prefill_SS_s2048/config_base_star.json",
+      "sha256": "a67a6283b2996e0d8ae9127fc2bfdf4cab8b92f04f90604100f994ad5f6b8a92",
+      "topologies_sha256": "7fc27a470a236c92df2061aa749501de7bec785dbc009e8da05b99439e6f6369",
+      "config_id": "6f130b88691bb793201e",
+      "phase": "prefill",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_8b/training_LS_s32768/config_W_star.json",
+      "sha256": "fa3ded54a95fb6a67ec565068d795ca8dda806b7cee4f694f5c0c7b5543e048b",
+      "topologies_sha256": "05ac1b9167e14dfd8d458def4ae7c2cab9daed9d704410a770df433c62f3dc2f",
+      "config_id": "9b79a8c33c5cd72a5049",
+      "phase": "training",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_8b/training_LS_s32768/config_base_star.json",
+      "sha256": "7018beb12bec47211674db8d5157bd647d0f670c4f303d63baac339c2797b33b",
+      "topologies_sha256": "05ac1b9167e14dfd8d458def4ae7c2cab9daed9d704410a770df433c62f3dc2f",
+      "config_id": "09d77460a7bc4798b6cd",
+      "phase": "training",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_8b/training_SS_s2048/config_W_star.json",
+      "sha256": "4ddea4028671b30d384493016ba2951caf3dbe7e03b0b9384bc886f3ffb22954",
+      "topologies_sha256": "05ac1b9167e14dfd8d458def4ae7c2cab9daed9d704410a770df433c62f3dc2f",
+      "config_id": "04404637d5b0a5ba0282",
+      "phase": "training",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/llama3_8b/training_SS_s2048/config_base_star.json",
+      "sha256": "9bcc8ca691b456f62497c4339b28e714b8a1388406931bc2b5ad6ddb17d30b9d",
+      "topologies_sha256": "05ac1b9167e14dfd8d458def4ae7c2cab9daed9d704410a770df433c62f3dc2f",
+      "config_id": "46a8d2b7fea56c0637b2",
+      "phase": "training",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/mixtral_8x7b/decode_LS_s32768/config_W_star.json",
+      "sha256": "b0230f1b9a5a7f0471293156a926e513c1be32e21124ce8f6dbc552c396ad3c7",
+      "topologies_sha256": "ca3462b827633a8e1aadd8a355ef80782a8937fa8f3cc647426029d37916591f",
+      "config_id": "8a357aa868ab5a9826ee",
+      "phase": "decode",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/mixtral_8x7b/decode_LS_s32768/config_base_star.json",
+      "sha256": "06b1a0bf94a7c49693ea50f144b866159a261a09403941db764d0873cb166266",
+      "topologies_sha256": "ca3462b827633a8e1aadd8a355ef80782a8937fa8f3cc647426029d37916591f",
+      "config_id": "f1ab554fcc43646056dc",
+      "phase": "decode",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/mixtral_8x7b/decode_SS_s2048/config_W_star.json",
+      "sha256": "c996386802e2ec132faabba80d09b403870e9668457662ae324ca7a0c0f4545d",
+      "topologies_sha256": "a2387e4eaaa378beb7777b20cd3d31bddd448091031f5a3c13bdf1e8b5ebd1ea",
+      "config_id": "7ae732dd09fd92a66839",
+      "phase": "decode",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/mixtral_8x7b/decode_SS_s2048/config_base_star.json",
+      "sha256": "9a2f90ceb8aa864ccba8a277523fe8c4d306d8337ea7edab287a78e542caf995",
+      "topologies_sha256": "a2387e4eaaa378beb7777b20cd3d31bddd448091031f5a3c13bdf1e8b5ebd1ea",
+      "config_id": "85d5531acf4353fb4ca4",
+      "phase": "decode",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/mixtral_8x7b/prefill_LS_s32768/config_W_star.json",
+      "sha256": "2b8338001ac9126000415ec8e273d23b7c5515fce97ab9e5f3e35d78573d1b1c",
+      "topologies_sha256": "4f969107769c517d040c8469a9cd15d164674e5fd8bfe5cc7e62234bb50d0cd4",
+      "config_id": "d0b19833188d532116c5",
+      "phase": "prefill",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/mixtral_8x7b/prefill_LS_s32768/config_base_star.json",
+      "sha256": "4b0e3d783f459bfe4edce1df197feed2ffb8a182a72a03d4494dfd7bc917f825",
+      "topologies_sha256": "4f969107769c517d040c8469a9cd15d164674e5fd8bfe5cc7e62234bb50d0cd4",
+      "config_id": "e3e96a590a8ee3b6d45b",
+      "phase": "prefill",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/mixtral_8x7b/prefill_SS_s2048/config_W_star.json",
+      "sha256": "57c1b95c86cc5aeaf3fc939c1afa769f84745dd849108392bbfa83ad95ee8656",
+      "topologies_sha256": "bf072f969513880d828ec493432ee49e229e6d7617aafa2610ab885469002e8c",
+      "config_id": "721c437d0690927ee9ed",
+      "phase": "prefill",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/mixtral_8x7b/prefill_SS_s2048/config_base_star.json",
+      "sha256": "fd45f2a53ea573b86c20326476b47010a6e1d93f4406d203688b8134227512fd",
+      "topologies_sha256": "bf072f969513880d828ec493432ee49e229e6d7617aafa2610ab885469002e8c",
+      "config_id": "075a1202c94929add4dd",
+      "phase": "prefill",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/mixtral_8x7b/training_LS_s32768/config_W_star.json",
+      "sha256": "41d7ed992e184c9c113324b006c4293e5d21404e7908017482a598284da1ea77",
+      "topologies_sha256": "b5af83028b653f9becc3284fe53137ee6b98fdffd6d6912d4ebae9241129afba",
+      "config_id": "ea0545765a06e635c176",
+      "phase": "training",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/mixtral_8x7b/training_LS_s32768/config_base_star.json",
+      "sha256": "d97adbc52e768e81615e6cb369f5faa280ac0e4dfc3b9fc3c144d0b95c8a22e8",
+      "topologies_sha256": "b5af83028b653f9becc3284fe53137ee6b98fdffd6d6912d4ebae9241129afba",
+      "config_id": "b8e71fde4a8874cd60f0",
+      "phase": "training",
+      "mode": "base"
+    },
+    {
+      "path": "exps/new_exp2/res/mixtral_8x7b/training_SS_s2048/config_W_star.json",
+      "sha256": "f1d6f57d389f206d62dbef4fdbd2b1bbc53da81e0e5bd3bd610b699e7f763452",
+      "topologies_sha256": "b5af83028b653f9becc3284fe53137ee6b98fdffd6d6912d4ebae9241129afba",
+      "config_id": "9ce1b679f4cfaf14804a",
+      "phase": "training",
+      "mode": "W"
+    },
+    {
+      "path": "exps/new_exp2/res/mixtral_8x7b/training_SS_s2048/config_base_star.json",
+      "sha256": "e9ca194158275db81f26e65a72b0e8e52d7187103d6683f874fcb47ad1be68d0",
+      "topologies_sha256": "b5af83028b653f9becc3284fe53137ee6b98fdffd6d6912d4ebae9241129afba",
+      "config_id": "d7f9f8fec8e05aecbaca",
+      "phase": "training",
+      "mode": "base"
+    }
+  ],
+  "legacy_parameters": {
+    "TRAIN_SEQUENCE_LENGTHS": [
+      2304,
+      36864
+    ],
+    "PREFILL_SEQUENCE_LENGTHS": [
+      2304,
+      36864
+    ],
+    "DECODE_BATCH_SIZES": [
+      64,
+      512
+    ],
+    "ROUTING_SKEWS": [
+      1.0,
+      1.25,
+      1.5
+    ],
+    "REQUEST_PREFILL_SEQUENCE_LENGTH": 2304,
+    "KV_LENGTH": 36864,
+    "REQUEST_OUTPUT_TOKENS": 512,
+    "DP_OR_EP_RANKS": 4,
+    "D_INSTANCE_COUNT": 2,
+    "P_INSTANCE_COUNT": 4
+  },
+  "parameter_policy": "Use current config_* complete recipes and deployments, as explicitly selected by user; preserve six models and original paired-bar/dual-line figure form.",
+  "source_files": {
+    "deployment_inputs.py": "0bf6e724487daf5750f80493529dc81cf6844729495caf10aea7003eccc2a23a",
+    "gemm_metrics.py": "da8cbd17eac9e5fe46fe7e6a53b9d93364883e4bd448cb7064ff8c6ce780a263",
+    "evaluate.py": "f982033c19ada0d40dabd5e03ea650090cb1195aecbdc38dacad5903e1a36e5b",
+    "run_experiment.py": "a39a4d4bcfea0873765f9d2c62f7daffa191444b7b4e39f656cfc83da72bfa69",
+    "plot_results.py": "a61569c398f2a0c81ff4ccedc90c3c91dde09ffadd35d9ad0a5eccf2e335a80b"
+  },
+  "simulator_invoked": false,
+  "estimate_source": "analytical_deployment_costs; independent reconstruction of complete iteration and PD throughput from saved stages and placement",
+  "limitations": [
+    "ideal GEMM overlap model, no measured execution validation",
+    "worst-context constant decode service, not token-by-token execution",
+    "steady-state capacity proxy with configured headroom; no queue/tail-SLO validation",
+    "independently optimized batches/meshes differ; GEMM means use FLOP/s ratios and include these changes",
+    "unweighted GEMM mean is descriptive, not an Amdahl prediction"
+  ]
+}

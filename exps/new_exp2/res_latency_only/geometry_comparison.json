@@ -1,0 +1,21 @@
+{
+  "cases": 48,
+  "configs": 96,
+  "one_primary_array_per_complete_case": true,
+  "single_submesh_per_case_GEMM": true,
+  "representative_GEMMs": 545,
+  "old_invalid_instance_arrays": 66,
+  "new_invalid_instance_arrays": 0,
+  "new_case_array_distribution": {
+    "6x6": 38,
+    "3x3": 8,
+    "6x3": 2
+  },
+  "new_selected_GEMM_array_distribution": {
+    "6x6": 447,
+    "3x3": 82,
+    "6x3": 16
+  },
+  "comparison_note": "The geometry search domain is now narrower. Time ratios are descriptive; no monotonic improvement over invalid folded-array optima is claimed.",
+  "simulation_invoked": false
+}

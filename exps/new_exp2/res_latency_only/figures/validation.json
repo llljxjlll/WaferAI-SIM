@@ -1,0 +1,12 @@
+{
+  "all_checks_passed": true,
+  "raw_plot_records": 573,
+  "rendered_points": 271,
+  "image_pixels": [
+    5306,
+    1824
+  ],
+  "TP_EP_group_sizes_verified": true,
+  "logical_FLOPs_verified": true,
+  "source_digests_verified": 50
+}

@@ -1,0 +1,2242 @@
+[
+  {
+    "case_id": "inference__llama2_7b__SS",
+    "model": "LLaMA2-7B",
+    "model_id": "llama2_7b",
+    "length_tag": "SS",
+    "condition": "SS=2048",
+    "sequence_length": 2048,
+    "estimate_source": "analytical_global_sigma_deployment",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "joint_PD_prefill_plus_complete_decode",
+    "baseline": {
+      "requests_per_s": 43.00574647710724,
+      "output_tokens_per_s": 22018.942196278906,
+      "prompt_tokens_per_s": 88075.76878511562,
+      "raw_capacity_requests_s": 53.75718309638404,
+      "prefill_capacity_requests_s": 59.311367462868354,
+      "decode_capacity_requests_s": 53.75718309638404,
+      "KV_capacity_requests_s": 1396.9838619232166,
+      "prefill_instance_s": 0.05058052323406872,
+      "decode_step_s": 0.020968389722666677,
+      "prefill_replicas": 3,
+      "decode_replicas": 9,
+      "prefill_batch": 1,
+      "decode_batch": 64,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 2048,
+      "decode_context_length": 2559,
+      "KV_bytes_per_request": 1073741824,
+      "KV_handoff_s": 0.0021475836480000015,
+      "TTFT_service_s": 0.05272810688206872,
+      "TPOT_service_s": 0.020968389722666677,
+      "request_service_latency_s": 10.767575255164742,
+      "bottleneck": "decode",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 33,
+      "reserved_wafers": 1
+    },
+    "optimized": {
+      "requests_per_s": 43.177242252493805,
+      "output_tokens_per_s": 22106.74803327683,
+      "prompt_tokens_per_s": 88426.99213310731,
+      "raw_capacity_requests_s": 53.97155281561725,
+      "prefill_capacity_requests_s": 78.43632656917802,
+      "decode_capacity_requests_s": 53.97155281561725,
+      "KV_capacity_requests_s": 1396.9838619232162,
+      "prefill_instance_s": 0.22948550483333316,
+      "decode_step_s": 0.02088510533333334,
+      "prefill_replicas": 18,
+      "decode_replicas": 9,
+      "prefill_batch": 1,
+      "decode_batch": 64,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 2048,
+      "decode_context_length": 2559,
+      "KV_bytes_per_request": 1073741824,
+      "KV_handoff_s": 0.012885001888000014,
+      "TTFT_service_s": 0.24237050672133317,
+      "TPOT_service_s": 0.02088510533333334,
+      "request_service_latency_s": 10.91465933205467,
+      "bottleneck": "decode",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 36,
+      "reserved_wafers": 1
+    },
+    "performance_base": 22018.942196278906,
+    "performance_optimized": 22106.74803327683,
+    "performance_unit": "generated_tokens/s",
+    "system_speedup": 1.0039877409284794,
+    "reserved_wafers": 1,
+    "output_tokens": 512,
+    "baseline_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/llama2_7b/prefill_SS_s2048/config_base_star.json",
+        "sha256": "5266bdc0feb7a0a464d50a81f1effc940430e08c83f21aaaf1046082b020ccc5",
+        "topologies_sha256": "56dd8e1deeeae2659e5cc973b987b911bc32b4f6968f164d4baa17a63ca25d6a",
+        "config_id": "69387c66f4e616da308f"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/llama2_7b/decode_SS_s2048/config_base_star.json",
+        "sha256": "daa51193237409d1f4de105282fdeca846961c16a2cf98c3d2154549b31808d1",
+        "topologies_sha256": "f0f0d90632c303b4fbbe17599efe8abbddb6e41107d9bdb75773fab407a1bca0",
+        "config_id": "655067d2f196f6a9657c"
+      }
+    },
+    "optimized_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/llama2_7b/prefill_SS_s2048/config_W_star.json",
+        "sha256": "048fbd6e3d46ff9a55f54c9bf007e75654b588fc1d5979dddb5606f381096a63",
+        "topologies_sha256": "56dd8e1deeeae2659e5cc973b987b911bc32b4f6968f164d4baa17a63ca25d6a",
+        "config_id": "eccab2cc0fcf80295dea"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/llama2_7b/decode_SS_s2048/config_W_star.json",
+        "sha256": "67899d29781f9f98103c7c1e46d5dbf92c041dcd37fbee89c68949a75039fdae",
+        "topologies_sha256": "f0f0d90632c303b4fbbe17599efe8abbddb6e41107d9bdb75773fab407a1bca0",
+        "config_id": "494fe307da16e34282e5"
+      }
+    },
+    "baseline_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          1,
+          5
+        ],
+        "TP": 5,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 1,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      },
+      "decode": {
+        "parent_mesh": [
+          1,
+          2
+        ],
+        "TP": 2,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 64,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      }
+    },
+    "optimized_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          1,
+          1
+        ],
+        "TP": 1,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 1,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      },
+      "decode": {
+        "parent_mesh": [
+          1,
+          2
+        ],
+        "TP": 2,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 64,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      }
+    },
+    "throughput_formula": "output_tokens * capacity_headroom * min(nP*bP/Tprefill, nD*bD/((output_tokens-1)*Tdecode), KV_bytes_per_second/KV_bytes_per_request)",
+    "queue_SLO_verified": false,
+    "mean_gemm_speedup": 0.6248893511749483,
+    "same_W_deployment_mean_overlap_speedup": 1.0149613842374734,
+    "gemm_operator_count": 514,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "inference__llama2_7b__LS",
+    "model": "LLaMA2-7B",
+    "model_id": "llama2_7b",
+    "length_tag": "LS",
+    "condition": "LS=32768",
+    "sequence_length": 32768,
+    "estimate_source": "analytical_global_sigma_deployment",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "joint_PD_prefill_plus_complete_decode",
+    "baseline": {
+      "requests_per_s": 2.1440688836070056,
+      "output_tokens_per_s": 1097.763268406787,
+      "prompt_tokens_per_s": 70256.84917803436,
+      "raw_capacity_requests_s": 2.680086104508757,
+      "prefill_capacity_requests_s": 2.680086104508757,
+      "decode_capacity_requests_s": 2.7627378870558763,
+      "KV_capacity_requests_s": 87.31149137020117,
+      "prefill_instance_s": 17.909872343000004,
+      "decode_step_s": 0.01700006798266666,
+      "prefill_replicas": 24,
+      "decode_replicas": 6,
+      "prefill_batch": 2,
+      "decode_batch": 4,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 32768,
+      "decode_context_length": 33279,
+      "KV_bytes_per_request": 17179869184,
+      "KV_handoff_s": 0.5497559138879996,
+      "TTFT_service_s": 18.459628256888003,
+      "TPOT_service_s": 0.01700006798266666,
+      "request_service_latency_s": 27.146662996030667,
+      "bottleneck": "prefill",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 36,
+      "reserved_wafers": 1
+    },
+    "optimized": {
+      "requests_per_s": 2.1440784607984886,
+      "output_tokens_per_s": 1097.7681719288262,
+      "prompt_tokens_per_s": 70257.16300344488,
+      "raw_capacity_requests_s": 2.6800980759981106,
+      "prefill_capacity_requests_s": 2.6800980759981106,
+      "decode_capacity_requests_s": 2.7598967911625487,
+      "KV_capacity_requests_s": 87.31149137020117,
+      "prefill_instance_s": 8.954896171500002,
+      "decode_step_s": 0.0028362613684583347,
+      "prefill_replicas": 3,
+      "decode_replicas": 1,
+      "prefill_batch": 8,
+      "decode_batch": 4,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 32768,
+      "decode_context_length": 33279,
+      "KV_bytes_per_request": 17179869184,
+      "KV_handoff_s": 0.27487800694399983,
+      "TTFT_service_s": 9.229774178444002,
+      "TPOT_service_s": 0.0028362613684583347,
+      "request_service_latency_s": 10.67910373772621,
+      "bottleneck": "prefill",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 36,
+      "reserved_wafers": 1
+    },
+    "performance_base": 1097.763268406787,
+    "performance_optimized": 1097.7681719288262,
+    "performance_unit": "generated_tokens/s",
+    "system_speedup": 1.0000044668301267,
+    "reserved_wafers": 1,
+    "output_tokens": 512,
+    "baseline_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/llama2_7b/prefill_LS_s32768/config_base_star.json",
+        "sha256": "c69cac5fb91c7f0a6a59e67079eebd1cce35a63afcab7a7fdea811e6ea0a2721",
+        "topologies_sha256": "971d7e0f1a1a5c12d45c0d67d8fffc776f0b1c297987e3efffbd8f5be2d47434",
+        "config_id": "24570223f6f14220aa31"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/llama2_7b/decode_LS_s32768/config_base_star.json",
+        "sha256": "1d4bf33ef0f48be78e157b54544a4a65fe6189b36c620abc858ee91dd0369d0d",
+        "topologies_sha256": "d87142949f33ae50330a562dad4f83c479e9f9e4f18b02ffed73d32f141d3831",
+        "config_id": "5ad8e34816c55c95b3a0"
+      }
+    },
+    "optimized_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/llama2_7b/prefill_LS_s32768/config_W_star.json",
+        "sha256": "cba90c535910b5a2b607200e56ca9bdbfae79c1c158556a8fcb5387ec2cb5e42",
+        "topologies_sha256": "971d7e0f1a1a5c12d45c0d67d8fffc776f0b1c297987e3efffbd8f5be2d47434",
+        "config_id": "1d63c9120d4a1591cf6c"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/llama2_7b/decode_LS_s32768/config_W_star.json",
+        "sha256": "5f28360a31cc13b7f1b7e412af5f9ac453cda5c649c6f9b2c23aa782e7a80908",
+        "topologies_sha256": "d87142949f33ae50330a562dad4f83c479e9f9e4f18b02ffed73d32f141d3831",
+        "config_id": "e0ee367082457d87ab3b"
+      }
+    },
+    "baseline_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          1,
+          1
+        ],
+        "TP": 1,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 2,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      },
+      "decode": {
+        "parent_mesh": [
+          1,
+          2
+        ],
+        "TP": 2,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 4,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      }
+    },
+    "optimized_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          2,
+          4
+        ],
+        "TP": 8,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 8,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      },
+      "decode": {
+        "parent_mesh": [
+          6,
+          2
+        ],
+        "TP": 12,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 4,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      }
+    },
+    "throughput_formula": "output_tokens * capacity_headroom * min(nP*bP/Tprefill, nD*bD/((output_tokens-1)*Tdecode), KV_bytes_per_second/KV_bytes_per_request)",
+    "queue_SLO_verified": false,
+    "mean_gemm_speedup": 7.060101630372865,
+    "same_W_deployment_mean_overlap_speedup": 1.167828331562084,
+    "gemm_operator_count": 514,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "inference__llama3_8b__SS",
+    "model": "LLaMA3-8B",
+    "model_id": "llama3_8b",
+    "length_tag": "SS",
+    "condition": "SS=2048",
+    "sequence_length": 2048,
+    "estimate_source": "analytical_global_sigma_deployment",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "joint_PD_prefill_plus_complete_decode",
+    "baseline": {
+      "requests_per_s": 42.252911948584725,
+      "output_tokens_per_s": 21633.49091767538,
+      "prompt_tokens_per_s": 86533.96367070152,
+      "raw_capacity_requests_s": 52.8161399357309,
+      "prefill_capacity_requests_s": 57.45919766670927,
+      "decode_capacity_requests_s": 52.8161399357309,
+      "KV_capacity_requests_s": 5587.935447692867,
+      "prefill_instance_s": 0.05221096224492081,
+      "decode_step_s": 0.04268398133333335,
+      "prefill_replicas": 3,
+      "decode_replicas": 18,
+      "prefill_batch": 1,
+      "decode_batch": 64,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 2048,
+      "decode_context_length": 2559,
+      "KV_bytes_per_request": 268435456,
+      "KV_handoff_s": 0.0005369709120000004,
+      "TTFT_service_s": 0.05274793315692081,
+      "TPOT_service_s": 0.04268398133333335,
+      "request_service_latency_s": 21.864262394490265,
+      "bottleneck": "decode",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 33,
+      "reserved_wafers": 1
+    },
+    "optimized": {
+      "requests_per_s": 42.252911948584725,
+      "output_tokens_per_s": 21633.49091767538,
+      "prompt_tokens_per_s": 86533.96367070152,
+      "raw_capacity_requests_s": 52.8161399357309,
+      "prefill_capacity_requests_s": 58.97487134083196,
+      "decode_capacity_requests_s": 52.8161399357309,
+      "KV_capacity_requests_s": 5587.935447692867,
+      "prefill_instance_s": 0.01695637442294237,
+      "decode_step_s": 0.021341990666666675,
+      "prefill_replicas": 1,
+      "decode_replicas": 9,
+      "prefill_batch": 1,
+      "decode_batch": 64,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 2048,
+      "decode_context_length": 2559,
+      "KV_bytes_per_request": 268435456,
+      "KV_handoff_s": 0.0001790569706666668,
+      "TTFT_service_s": 0.017135431393609034,
+      "TPOT_service_s": 0.021341990666666675,
+      "request_service_latency_s": 10.92289266206028,
+      "bottleneck": "decode",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 33,
+      "reserved_wafers": 1
+    },
+    "performance_base": 21633.49091767538,
+    "performance_optimized": 21633.49091767538,
+    "performance_unit": "generated_tokens/s",
+    "system_speedup": 1.0,
+    "reserved_wafers": 1,
+    "output_tokens": 512,
+    "baseline_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/llama3_8b/prefill_SS_s2048/config_base_star.json",
+        "sha256": "a67a6283b2996e0d8ae9127fc2bfdf4cab8b92f04f90604100f994ad5f6b8a92",
+        "topologies_sha256": "7fc27a470a236c92df2061aa749501de7bec785dbc009e8da05b99439e6f6369",
+        "config_id": "6f130b88691bb793201e"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/llama3_8b/decode_SS_s2048/config_base_star.json",
+        "sha256": "9f2ea526eaa52f954f0adb309cf12722ab2e3e6fc096b71af758343457a6683d",
+        "topologies_sha256": "5439a927ab63c23b9fa11048db40f4562a914febfbd635eec241e6a18ab6faa2",
+        "config_id": "6b85e97e15c07e4ba4af"
+      }
+    },
+    "optimized_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/llama3_8b/prefill_SS_s2048/config_W_star.json",
+        "sha256": "eed348cfe3c333fe881ff252b03393d043b4c07ad8b8cfac637770279c6d146f",
+        "topologies_sha256": "7fc27a470a236c92df2061aa749501de7bec785dbc009e8da05b99439e6f6369",
+        "config_id": "66239d168741e9ff7a6d"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/llama3_8b/decode_SS_s2048/config_W_star.json",
+        "sha256": "5adf407336f4ddf460ac9e4a7f99c1dd933393192b38fcbbfe787b0ac8a48cd9",
+        "topologies_sha256": "5439a927ab63c23b9fa11048db40f4562a914febfbd635eec241e6a18ab6faa2",
+        "config_id": "1d882e4aa53b981d0962"
+      }
+    },
+    "baseline_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          1,
+          5
+        ],
+        "TP": 5,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 1,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      },
+      "decode": {
+        "parent_mesh": [
+          1,
+          1
+        ],
+        "TP": 1,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 64,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      }
+    },
+    "optimized_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          3,
+          5
+        ],
+        "TP": 15,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 1,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      },
+      "decode": {
+        "parent_mesh": [
+          1,
+          2
+        ],
+        "TP": 2,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 64,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      }
+    },
+    "throughput_formula": "output_tokens * capacity_headroom * min(nP*bP/Tprefill, nD*bD/((output_tokens-1)*Tdecode), KV_bytes_per_second/KV_bytes_per_request)",
+    "queue_SLO_verified": false,
+    "mean_gemm_speedup": 2.6318276901730755,
+    "same_W_deployment_mean_overlap_speedup": 1.2547873305084865,
+    "gemm_operator_count": 514,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "inference__llama3_8b__LS",
+    "model": "LLaMA3-8B",
+    "model_id": "llama3_8b",
+    "length_tag": "LS",
+    "condition": "LS=32768",
+    "sequence_length": 32768,
+    "estimate_source": "analytical_global_sigma_deployment",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "joint_PD_prefill_plus_complete_decode",
+    "baseline": {
+      "requests_per_s": 2.082855396480992,
+      "output_tokens_per_s": 1066.4219629982679,
+      "prompt_tokens_per_s": 68251.00563188914,
+      "raw_capacity_requests_s": 2.6035692456012396,
+      "prefill_capacity_requests_s": 2.6035692456012396,
+      "decode_capacity_requests_s": 2.656972267915399,
+      "KV_capacity_requests_s": 291.03830456733675,
+      "prefill_instance_s": 18.436229449666666,
+      "decode_step_s": 0.02356904885830206,
+      "prefill_replicas": 24,
+      "decode_replicas": 1,
+      "prefill_batch": 2,
+      "decode_batch": 32,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 32768,
+      "decode_context_length": 33279,
+      "KV_bytes_per_request": 4294967296,
+      "KV_handoff_s": 0.1649268441664002,
+      "TTFT_service_s": 18.601156293833064,
+      "TPOT_service_s": 0.02356904885830206,
+      "request_service_latency_s": 30.644940260425415,
+      "bottleneck": "prefill",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 34,
+      "reserved_wafers": 1
+    },
+    "optimized": {
+      "requests_per_s": 2.082891621804149,
+      "output_tokens_per_s": 1066.4405103637243,
+      "prompt_tokens_per_s": 68252.19266327836,
+      "raw_capacity_requests_s": 2.6036145272551865,
+      "prefill_capacity_requests_s": 2.6036145272551865,
+      "decode_capacity_requests_s": 2.6662628270913222,
+      "KV_capacity_requests_s": 349.2459654808042,
+      "prefill_instance_s": 9.217954404833332,
+      "decode_step_s": 0.023486922804968762,
+      "prefill_replicas": 3,
+      "decode_replicas": 1,
+      "prefill_batch": 8,
+      "decode_batch": 32,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 32768,
+      "decode_context_length": 33279,
+      "KV_bytes_per_request": 4294967296,
+      "KV_handoff_s": 0.06871957673600004,
+      "TTFT_service_s": 9.286673981569333,
+      "TPOT_service_s": 0.023486922804968762,
+      "request_service_latency_s": 21.28849153490837,
+      "bottleneck": "prefill",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 34,
+      "reserved_wafers": 1
+    },
+    "performance_base": 1066.4219629982679,
+    "performance_optimized": 1066.4405103637243,
+    "performance_unit": "generated_tokens/s",
+    "system_speedup": 1.000017392145042,
+    "reserved_wafers": 1,
+    "output_tokens": 512,
+    "baseline_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/llama3_8b/prefill_LS_s32768/config_base_star.json",
+        "sha256": "daae957f4cc3f126797b0a3c0d82f4e2e7d5588665abc43b84178b57bde4145d",
+        "topologies_sha256": "0a204a3d9ad69fd2417f12203e224fc038fd1c63cbb5c26e3cfcb588ccab9647",
+        "config_id": "f27956e0873c86d34f3d"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/llama3_8b/decode_LS_s32768/config_base_star.json",
+        "sha256": "c4887a5a79517c58e2b2284ee92803dbb8d5a0b9ce5831869c93102e67bb5d0d",
+        "topologies_sha256": "c2e85735675c23d62a5443124a9b5c642a9348ddeaf1d38f15f5f07f5ffcc9b3",
+        "config_id": "6ad826b39c4cb4915a7d"
+      }
+    },
+    "optimized_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/llama3_8b/prefill_LS_s32768/config_W_star.json",
+        "sha256": "0fcb3acee8ab48514d0d3dc39abb8ce3d92cfb336d62956d4ab9d75b93fe2af5",
+        "topologies_sha256": "0a204a3d9ad69fd2417f12203e224fc038fd1c63cbb5c26e3cfcb588ccab9647",
+        "config_id": "8f3610ad43576a450cf7"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/llama3_8b/decode_LS_s32768/config_W_star.json",
+        "sha256": "595afe23288fcedeb41a94fe6cf05869f2faa6d9df466d7e6560e8fb74571bc1",
+        "topologies_sha256": "c2e85735675c23d62a5443124a9b5c642a9348ddeaf1d38f15f5f07f5ffcc9b3",
+        "config_id": "8435243c61a7df050a4d"
+      }
+    },
+    "baseline_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          1,
+          1
+        ],
+        "TP": 1,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 2,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      },
+      "decode": {
+        "parent_mesh": [
+          2,
+          5
+        ],
+        "TP": 10,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 32,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      }
+    },
+    "optimized_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          2,
+          4
+        ],
+        "TP": 8,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 8,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      },
+      "decode": {
+        "parent_mesh": [
+          5,
+          2
+        ],
+        "TP": 10,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 32,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      }
+    },
+    "throughput_formula": "output_tokens * capacity_headroom * min(nP*bP/Tprefill, nD*bD/((output_tokens-1)*Tdecode), KV_bytes_per_second/KV_bytes_per_request)",
+    "queue_SLO_verified": false,
+    "mean_gemm_speedup": 4.672969500606501,
+    "same_W_deployment_mean_overlap_speedup": 1.2556755065351841,
+    "gemm_operator_count": 514,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "inference__gpt3_175b__SS",
+    "model": "GPT3-175B",
+    "model_id": "gpt3_175b",
+    "length_tag": "SS",
+    "condition": "SS=2048",
+    "sequence_length": 2048,
+    "estimate_source": "analytical_global_sigma_deployment",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "joint_PD_prefill_plus_complete_decode",
+    "baseline": {
+      "requests_per_s": 2.3839411977653007,
+      "output_tokens_per_s": 1220.577893255834,
+      "prompt_tokens_per_s": 4882.311573023336,
+      "raw_capacity_requests_s": 2.9799264972066255,
+      "prefill_capacity_requests_s": 2.9799264972066255,
+      "decode_capacity_requests_s": 3.016931252529794,
+      "KV_capacity_requests_s": 129.350357585483,
+      "prefill_instance_s": 1.342314987886308,
+      "decode_step_s": 0.020756955978078997,
+      "prefill_replicas": 2,
+      "decode_replicas": 1,
+      "prefill_batch": 2,
+      "decode_batch": 32,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 2048,
+      "decode_context_length": 2559,
+      "KV_bytes_per_request": 9663676416,
+      "KV_handoff_s": 0.030923864531200027,
+      "TTFT_service_s": 1.373238852417508,
+      "TPOT_service_s": 0.020756955978078997,
+      "request_service_latency_s": 11.980043357215875,
+      "bottleneck": "prefill",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 33,
+      "reserved_wafers": 1
+    },
+    "optimized": {
+      "requests_per_s": 2.468342766279213,
+      "output_tokens_per_s": 1263.791496334957,
+      "prompt_tokens_per_s": 5055.165985339828,
+      "raw_capacity_requests_s": 3.085428457849016,
+      "prefill_capacity_requests_s": 3.085428457849016,
+      "decode_capacity_requests_s": 3.1074880213797655,
+      "KV_capacity_requests_s": 129.350357585483,
+      "prefill_instance_s": 1.2964163825689774,
+      "decode_step_s": 0.0201520677688233,
+      "prefill_replicas": 2,
+      "decode_replicas": 1,
+      "prefill_batch": 2,
+      "decode_batch": 32,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 2048,
+      "decode_context_length": 2559,
+      "KV_bytes_per_request": 9663676416,
+      "KV_handoff_s": 0.030923864531200027,
+      "TTFT_service_s": 1.3273402471001774,
+      "TPOT_service_s": 0.0201520677688233,
+      "request_service_latency_s": 11.625046876968884,
+      "bottleneck": "prefill",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 33,
+      "reserved_wafers": 1
+    },
+    "performance_base": 1220.577893255834,
+    "performance_optimized": 1263.791496334957,
+    "performance_unit": "generated_tokens/s",
+    "system_speedup": 1.035404215755418,
+    "reserved_wafers": 1,
+    "output_tokens": 512,
+    "baseline_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/gpt3_175b/prefill_SS_s2048/config_base_star.json",
+        "sha256": "735945a9ae92279f2881d454ea93f4dadd1aef039883dc075037ccffaf12baad",
+        "topologies_sha256": "aec066143207ec39349696fdc15e1963c565ab80e8fd72a13ae7cbe3aa0e84b1",
+        "config_id": "49f782ce097871dc2b66"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/gpt3_175b/decode_SS_s2048/config_base_star.json",
+        "sha256": "32d84adc6feffdc2353861facf48d7be41e89eda30e8b4f76f47e4c714d703e9",
+        "topologies_sha256": "6a69b33222534c1e61577184fb6c8ad341d8fabe8c37a5f0ae8f142ba02ece95",
+        "config_id": "0ac8a2802f1e9f5612eb"
+      }
+    },
+    "optimized_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/gpt3_175b/prefill_SS_s2048/config_W_star.json",
+        "sha256": "87d14a0d7753b34347a7c06d9d89cc9c6fe753e4a22181e57c522d9c4494dbbf",
+        "topologies_sha256": "aec066143207ec39349696fdc15e1963c565ab80e8fd72a13ae7cbe3aa0e84b1",
+        "config_id": "b30374d73b362e7f8f14"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/gpt3_175b/decode_SS_s2048/config_W_star.json",
+        "sha256": "45ca75a6d35d7fc9ffdd914cc8eff7fb9450cd1219180b6791fb2b650bf7eb6c",
+        "topologies_sha256": "6a69b33222534c1e61577184fb6c8ad341d8fabe8c37a5f0ae8f142ba02ece95",
+        "config_id": "82812b55ed1615b11593"
+      }
+    },
+    "baseline_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          3,
+          3
+        ],
+        "TP": 9,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 2,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      },
+      "decode": {
+        "parent_mesh": [
+          3,
+          5
+        ],
+        "TP": 15,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 32,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      }
+    },
+    "optimized_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          3,
+          3
+        ],
+        "TP": 9,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 2,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      },
+      "decode": {
+        "parent_mesh": [
+          3,
+          5
+        ],
+        "TP": 15,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 32,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      }
+    },
+    "throughput_formula": "output_tokens * capacity_headroom * min(nP*bP/Tprefill, nD*bD/((output_tokens-1)*Tdecode), KV_bytes_per_second/KV_bytes_per_request)",
+    "queue_SLO_verified": false,
+    "mean_gemm_speedup": 1.0367331215195847,
+    "same_W_deployment_mean_overlap_speedup": 1.0578170890179144,
+    "gemm_operator_count": 1154,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "inference__gpt3_175b__LS",
+    "model": "GPT3-175B",
+    "model_id": "gpt3_175b",
+    "length_tag": "LS",
+    "condition": "LS=32768",
+    "sequence_length": 32768,
+    "estimate_source": "analytical_global_sigma_deployment",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "joint_PD_prefill_plus_complete_decode",
+    "baseline": {
+      "requests_per_s": 0.1337619927382788,
+      "output_tokens_per_s": 68.48614028199874,
+      "prompt_tokens_per_s": 4383.11297804792,
+      "raw_capacity_requests_s": 0.16720249092284847,
+      "prefill_capacity_requests_s": 0.16720249092284847,
+      "decode_capacity_requests_s": 0.17294866892609448,
+      "KV_capacity_requests_s": 9.701276818911241,
+      "prefill_instance_s": 11.961544286579148,
+      "decode_step_s": 0.022630381309992845,
+      "prefill_replicas": 2,
+      "decode_replicas": 1,
+      "prefill_batch": 1,
+      "decode_batch": 2,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 32768,
+      "decode_context_length": 33279,
+      "KV_bytes_per_request": 154618822656,
+      "KV_handoff_s": 0.20615853020799985,
+      "TTFT_service_s": 12.167702816787148,
+      "TPOT_service_s": 0.022630381309992845,
+      "request_service_latency_s": 23.731827666193492,
+      "bottleneck": "prefill",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 36,
+      "reserved_wafers": 1
+    },
+    "optimized": {
+      "requests_per_s": 0.13853903403180967,
+      "output_tokens_per_s": 70.93198542428655,
+      "prompt_tokens_per_s": 4539.647067154339,
+      "raw_capacity_requests_s": 0.1731737925397621,
+      "prefill_capacity_requests_s": 0.1731737925397621,
+      "decode_capacity_requests_s": 0.1734808384365882,
+      "KV_capacity_requests_s": 9.701276818911241,
+      "prefill_instance_s": 11.549091641801308,
+      "decode_step_s": 0.022560960392659504,
+      "prefill_replicas": 1,
+      "decode_replicas": 1,
+      "prefill_batch": 2,
+      "decode_batch": 2,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 32768,
+      "decode_context_length": 33279,
+      "KV_bytes_per_request": 154618822656,
+      "KV_handoff_s": 0.20615853020799985,
+      "TTFT_service_s": 11.755250172009308,
+      "TPOT_service_s": 0.022560960392659504,
+      "request_service_latency_s": 23.283900932658312,
+      "bottleneck": "prefill",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 36,
+      "reserved_wafers": 1
+    },
+    "performance_base": 68.48614028199874,
+    "performance_optimized": 70.93198542428655,
+    "performance_unit": "generated_tokens/s",
+    "system_speedup": 1.0357129943696168,
+    "reserved_wafers": 1,
+    "output_tokens": 512,
+    "baseline_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/gpt3_175b/prefill_LS_s32768/config_base_star.json",
+        "sha256": "cc523668cdbba1b754cf841a6a79d3068de10c31a21d0f1c7044455258fcdbd6",
+        "topologies_sha256": "716a626b5c46361b35415e245ace06905dd8fadb74a961365aea17813f0c4faf",
+        "config_id": "4b65b808f45bce4a1a5b"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/gpt3_175b/decode_LS_s32768/config_base_star.json",
+        "sha256": "5d25b4bf664d461801bac134152f89008d88b9e63dca24b6ec82073a50550f68",
+        "topologies_sha256": "b2eb38e52cda2dfa5f6f5f74b561c4f6655cf06044c8622f7d75133c9262000d",
+        "config_id": "b02f0794f30dc28248e0"
+      }
+    },
+    "optimized_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/gpt3_175b/prefill_LS_s32768/config_W_star.json",
+        "sha256": "2726b70af12015387bf52971bd05cc383c109f5b583bac0b198b20cc05737636",
+        "topologies_sha256": "716a626b5c46361b35415e245ace06905dd8fadb74a961365aea17813f0c4faf",
+        "config_id": "49e2a03c534f0db57635"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/gpt3_175b/decode_LS_s32768/config_W_star.json",
+        "sha256": "4b11409933b0f3d03e69ceb13804d6968881d9a057e6dca62c850f263ce26f01",
+        "topologies_sha256": "b2eb38e52cda2dfa5f6f5f74b561c4f6655cf06044c8622f7d75133c9262000d",
+        "config_id": "3779c233c6e01c91b50f"
+      }
+    },
+    "baseline_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          6,
+          2
+        ],
+        "TP": 12,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 1,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      },
+      "decode": {
+        "parent_mesh": [
+          6,
+          2
+        ],
+        "TP": 12,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 2,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      }
+    },
+    "optimized_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          4,
+          6
+        ],
+        "TP": 24,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 2,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      },
+      "decode": {
+        "parent_mesh": [
+          2,
+          6
+        ],
+        "TP": 12,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 2,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      }
+    },
+    "throughput_formula": "output_tokens * capacity_headroom * min(nP*bP/Tprefill, nD*bD/((output_tokens-1)*Tdecode), KV_bytes_per_second/KV_bytes_per_request)",
+    "queue_SLO_verified": false,
+    "mean_gemm_speedup": 1.5542382847723613,
+    "same_W_deployment_mean_overlap_speedup": 1.094964799247837,
+    "gemm_operator_count": 1154,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "inference__llama3_1_405b__SS",
+    "model": "LLaMA3.1-405B",
+    "model_id": "llama3_1_405b",
+    "length_tag": "SS",
+    "condition": "SS=2048",
+    "sequence_length": 2048,
+    "estimate_source": "analytical_global_sigma_deployment",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "joint_PD_prefill_plus_complete_decode",
+    "baseline": {
+      "requests_per_s": 2.07280765103133,
+      "output_tokens_per_s": 1061.2775173280409,
+      "prompt_tokens_per_s": 4245.110069312163,
+      "raw_capacity_requests_s": 2.591009563789162,
+      "prefill_capacity_requests_s": 2.591009563789162,
+      "decode_capacity_requests_s": 2.9991659323002584,
+      "KV_capacity_requests_s": 23.652636815630963,
+      "prefill_instance_s": 1.5437997821012641,
+      "decode_step_s": 0.04175981630307629,
+      "prefill_replicas": 2,
+      "decode_replicas": 1,
+      "prefill_batch": 2,
+      "decode_batch": 64,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 2048,
+      "decode_context_length": 2559,
+      "KV_bytes_per_request": 1056964608,
+      "KV_handoff_s": 0.1691154532800017,
+      "TTFT_service_s": 1.7129152353812658,
+      "TPOT_service_s": 0.04175981630307629,
+      "request_service_latency_s": 23.05218136625325,
+      "bottleneck": "prefill",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 60,
+      "reserved_wafers": 2
+    },
+    "optimized": {
+      "requests_per_s": 2.210039075473144,
+      "output_tokens_per_s": 1131.5400066422496,
+      "prompt_tokens_per_s": 4526.160026568999,
+      "raw_capacity_requests_s": 2.76254884434143,
+      "prefill_capacity_requests_s": 2.76254884434143,
+      "decode_capacity_requests_s": 3.145272514664509,
+      "KV_capacity_requests_s": 23.652636815630963,
+      "prefill_instance_s": 1.4479381996062295,
+      "decode_step_s": 0.03981995767023786,
+      "prefill_replicas": 2,
+      "decode_replicas": 1,
+      "prefill_batch": 2,
+      "decode_batch": 64,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 2048,
+      "decode_context_length": 2559,
+      "KV_bytes_per_request": 1056964608,
+      "KV_handoff_s": 0.1691154532800017,
+      "TTFT_service_s": 1.6170536528862312,
+      "TPOT_service_s": 0.03981995767023786,
+      "request_service_latency_s": 21.965052022377776,
+      "bottleneck": "prefill",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 60,
+      "reserved_wafers": 2
+    },
+    "performance_base": 1061.2775173280409,
+    "performance_optimized": 1131.5400066422496,
+    "performance_unit": "generated_tokens/s",
+    "system_speedup": 1.0662055759845996,
+    "reserved_wafers": 2,
+    "output_tokens": 512,
+    "baseline_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/llama3_1_405b/prefill_SS_s2048/config_base_star.json",
+        "sha256": "896408855d782a71cbb870ac66b1457bd336f9f40e860ad4d16dd7b0e7f31d6d",
+        "topologies_sha256": "90000fd37f9e203a85b63c38b700d2759355a76d84d031620482be8c62d80a6f",
+        "config_id": "beda28d582a7ffa968f5"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/llama3_1_405b/decode_SS_s2048/config_base_star.json",
+        "sha256": "49bd082c51ef2e577999bfb47da5d543109e099744c3827ba1b39d2ca1928c74",
+        "topologies_sha256": "83493e45c8a4f14acaf37c8c9cfb2d2da11f10986397009e38589264a00eb194",
+        "config_id": "e0e1f5ba3893f296cdc3"
+      }
+    },
+    "optimized_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/llama3_1_405b/prefill_SS_s2048/config_W_star.json",
+        "sha256": "7a517dfc1728331a1e2c2588f0e4493602c9a40bb1d0620adb5699a164aeeb1d",
+        "topologies_sha256": "90000fd37f9e203a85b63c38b700d2759355a76d84d031620482be8c62d80a6f",
+        "config_id": "53b829cf5e0219f32693"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/llama3_1_405b/decode_SS_s2048/config_W_star.json",
+        "sha256": "39f79f9ea374b172d1227510ece30e9235fa8af1a23fb9281d2eedc5ed550ed0",
+        "topologies_sha256": "83493e45c8a4f14acaf37c8c9cfb2d2da11f10986397009e38589264a00eb194",
+        "config_id": "f7fc3128a5861852590d"
+      }
+    },
+    "baseline_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          6,
+          3
+        ],
+        "TP": 18,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 2,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      },
+      "decode": {
+        "parent_mesh": [
+          4,
+          6
+        ],
+        "TP": 24,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 64,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      }
+    },
+    "optimized_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          6,
+          3
+        ],
+        "TP": 18,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 2,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      },
+      "decode": {
+        "parent_mesh": [
+          4,
+          6
+        ],
+        "TP": 24,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 64,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      }
+    },
+    "throughput_formula": "output_tokens * capacity_headroom * min(nP*bP/Tprefill, nD*bD/((output_tokens-1)*Tdecode), KV_bytes_per_second/KV_bytes_per_request)",
+    "queue_SLO_verified": false,
+    "mean_gemm_speedup": 1.1741991308544932,
+    "same_W_deployment_mean_overlap_speedup": 1.27117821053419,
+    "gemm_operator_count": 2018,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "inference__llama3_1_405b__LS",
+    "model": "LLaMA3.1-405B",
+    "model_id": "llama3_1_405b",
+    "length_tag": "LS",
+    "condition": "LS=32768",
+    "sequence_length": 32768,
+    "estimate_source": "analytical_global_sigma_deployment",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "joint_PD_prefill_plus_complete_decode",
+    "baseline": {
+      "requests_per_s": 0.08977305058804569,
+      "output_tokens_per_s": 45.96380190107939,
+      "prompt_tokens_per_s": 2941.683321669081,
+      "raw_capacity_requests_s": 0.11221631323505711,
+      "prefill_capacity_requests_s": 0.11221631323505711,
+      "decode_capacity_requests_s": 0.11260260640809482,
+      "KV_capacity_requests_s": 1.4782898009769314,
+      "prefill_instance_s": 17.82272062182833,
+      "decode_step_s": 0.03475847007189583,
+      "prefill_replicas": 1,
+      "decode_replicas": 1,
+      "prefill_batch": 2,
+      "decode_batch": 2,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 32768,
+      "decode_context_length": 33279,
+      "KV_bytes_per_request": 16911433728,
+      "KV_handoff_s": 1.3529158102400172,
+      "TTFT_service_s": 19.175636432068348,
+      "TPOT_service_s": 0.03475847007189583,
+      "request_service_latency_s": 36.93721463880712,
+      "bottleneck": "prefill",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 52,
+      "reserved_wafers": 2
+    },
+    "optimized": {
+      "requests_per_s": 0.09845326224024155,
+      "output_tokens_per_s": 50.40807026700367,
+      "prompt_tokens_per_s": 3226.116497088235,
+      "raw_capacity_requests_s": 0.12306657780030193,
+      "prefill_capacity_requests_s": 0.12306657780030193,
+      "decode_capacity_requests_s": 0.16077142465122854,
+      "KV_capacity_requests_s": 1.4782898009769314,
+      "prefill_instance_s": 16.251366014624754,
+      "decode_step_s": 0.04868893005512495,
+      "prefill_replicas": 1,
+      "decode_replicas": 1,
+      "prefill_batch": 2,
+      "decode_batch": 4,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 32768,
+      "decode_context_length": 33279,
+      "KV_bytes_per_request": 16911433728,
+      "KV_handoff_s": 1.3529158102400172,
+      "TTFT_service_s": 17.60428182486477,
+      "TPOT_service_s": 0.04868893005512495,
+      "request_service_latency_s": 42.484325083033625,
+      "bottleneck": "prefill",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 52,
+      "reserved_wafers": 2
+    },
+    "performance_base": 45.96380190107939,
+    "performance_optimized": 50.40807026700367,
+    "performance_unit": "generated_tokens/s",
+    "system_speedup": 1.096690617009641,
+    "reserved_wafers": 2,
+    "output_tokens": 512,
+    "baseline_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/llama3_1_405b/prefill_LS_s32768/config_base_star.json",
+        "sha256": "bfd789e22051ab2fc46a115f37107fba843698c0a43676a6ee3bda21369dc0bd",
+        "topologies_sha256": "b863c38b1d1ac8bce96abc3fe5225b11b4e3993dfcac9db766ecce5db21aee85",
+        "config_id": "f3a11379bbebd857a1ae"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/llama3_1_405b/decode_LS_s32768/config_base_star.json",
+        "sha256": "fc2518defd364ed6e6b0243626236dac7f4951bfa0ec662aa652ee9602953b53",
+        "topologies_sha256": "7bea9d737cc8122a2bf1484ffda899201be32c12d980efaff00d8922e83ea5af",
+        "config_id": "a3528055298e74294f59"
+      }
+    },
+    "optimized_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/llama3_1_405b/prefill_LS_s32768/config_W_star.json",
+        "sha256": "7cb79e27183e2855cb3f28a214a82b3f31eaa744274834b00de79284e676cd5c",
+        "topologies_sha256": "b863c38b1d1ac8bce96abc3fe5225b11b4e3993dfcac9db766ecce5db21aee85",
+        "config_id": "5394bede28f042ea78d7"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/llama3_1_405b/decode_LS_s32768/config_W_star.json",
+        "sha256": "854baa35701c67d2494958b890a6ac5e9c4dc37f250386cb1e277c28bea7e309",
+        "topologies_sha256": "7bea9d737cc8122a2bf1484ffda899201be32c12d980efaff00d8922e83ea5af",
+        "config_id": "70e8a2681e6755a9fc84"
+      }
+    },
+    "baseline_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          6,
+          6
+        ],
+        "TP": 36,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 2,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      },
+      "decode": {
+        "parent_mesh": [
+          4,
+          4
+        ],
+        "TP": 16,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 2,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      }
+    },
+    "optimized_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          6,
+          6
+        ],
+        "TP": 36,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 2,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      },
+      "decode": {
+        "parent_mesh": [
+          4,
+          4
+        ],
+        "TP": 16,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [],
+        "batch": 4,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      }
+    },
+    "throughput_formula": "output_tokens * capacity_headroom * min(nP*bP/Tprefill, nD*bD/((output_tokens-1)*Tdecode), KV_bytes_per_second/KV_bytes_per_request)",
+    "queue_SLO_verified": false,
+    "mean_gemm_speedup": 1.5384001110550125,
+    "same_W_deployment_mean_overlap_speedup": 1.1851422200604615,
+    "gemm_operator_count": 2018,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "inference__mixtral_8x7b__SS",
+    "model": "Mixtral-8x7B",
+    "model_id": "mixtral_8x7b",
+    "length_tag": "SS",
+    "condition": "SS=2048",
+    "sequence_length": 2048,
+    "estimate_source": "analytical_global_sigma_deployment",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "joint_PD_prefill_plus_complete_decode",
+    "baseline": {
+      "requests_per_s": 33.5496466099914,
+      "output_tokens_per_s": 17177.419064315596,
+      "prompt_tokens_per_s": 68709.67625726238,
+      "raw_capacity_requests_s": 41.937058262489245,
+      "prefill_capacity_requests_s": 41.937058262489245,
+      "decode_capacity_requests_s": 43.87870436981745,
+      "KV_capacity_requests_s": 5587.935447692865,
+      "prefill_instance_s": 1.7168586205866676,
+      "decode_step_s": 0.011417348820486551,
+      "prefill_replicas": 9,
+      "decode_replicas": 1,
+      "prefill_batch": 8,
+      "decode_batch": 256,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 2048,
+      "decode_context_length": 2559,
+      "KV_bytes_per_request": 268435456,
+      "KV_handoff_s": 0.012885001888000014,
+      "TTFT_service_s": 1.7297436224746676,
+      "TPOT_service_s": 0.011417348820486551,
+      "request_service_latency_s": 7.564008869743295,
+      "bottleneck": "prefill",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 36,
+      "reserved_wafers": 1
+    },
+    "optimized": {
+      "requests_per_s": 33.86089606151172,
+      "output_tokens_per_s": 17336.778783494,
+      "prompt_tokens_per_s": 69347.115133976,
+      "raw_capacity_requests_s": 42.326120076889644,
+      "prefill_capacity_requests_s": 42.326120076889644,
+      "decode_capacity_requests_s": 46.4536954493836,
+      "KV_capacity_requests_s": 5587.935447692865,
+      "prefill_instance_s": 1.701077251333332,
+      "decode_step_s": 0.01078446975498611,
+      "prefill_replicas": 9,
+      "decode_replicas": 1,
+      "prefill_batch": 8,
+      "decode_batch": 256,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 2048,
+      "decode_context_length": 2559,
+      "KV_bytes_per_request": 268435456,
+      "KV_handoff_s": 0.012885001888000014,
+      "TTFT_service_s": 1.713962253221332,
+      "TPOT_service_s": 0.01078446975498611,
+      "request_service_latency_s": 7.224826298019234,
+      "bottleneck": "prefill",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 36,
+      "reserved_wafers": 1
+    },
+    "performance_base": 17177.419064315596,
+    "performance_optimized": 17336.778783494,
+    "performance_unit": "generated_tokens/s",
+    "system_speedup": 1.0092772795832556,
+    "reserved_wafers": 1,
+    "output_tokens": 512,
+    "baseline_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/mixtral_8x7b/prefill_SS_s2048/config_base_star.json",
+        "sha256": "fd45f2a53ea573b86c20326476b47010a6e1d93f4406d203688b8134227512fd",
+        "topologies_sha256": "bf072f969513880d828ec493432ee49e229e6d7617aafa2610ab885469002e8c",
+        "config_id": "075a1202c94929add4dd"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/mixtral_8x7b/decode_SS_s2048/config_base_star.json",
+        "sha256": "9a2f90ceb8aa864ccba8a277523fe8c4d306d8337ea7edab287a78e542caf995",
+        "topologies_sha256": "a2387e4eaaa378beb7777b20cd3d31bddd448091031f5a3c13bdf1e8b5ebd1ea",
+        "config_id": "85d5531acf4353fb4ca4"
+      }
+    },
+    "optimized_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/mixtral_8x7b/prefill_SS_s2048/config_W_star.json",
+        "sha256": "57c1b95c86cc5aeaf3fc939c1afa769f84745dd849108392bbfa83ad95ee8656",
+        "topologies_sha256": "bf072f969513880d828ec493432ee49e229e6d7617aafa2610ab885469002e8c",
+        "config_id": "721c437d0690927ee9ed"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/mixtral_8x7b/decode_SS_s2048/config_W_star.json",
+        "sha256": "c996386802e2ec132faabba80d09b403870e9668457662ae324ca7a0c0f4545d",
+        "topologies_sha256": "a2387e4eaaa378beb7777b20cd3d31bddd448091031f5a3c13bdf1e8b5ebd1ea",
+        "config_id": "7ae732dd09fd92a66839"
+      }
+    },
+    "baseline_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          1,
+          2
+        ],
+        "TP": 2,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [
+          [
+            2,
+            1
+          ]
+        ],
+        "batch": 8,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      },
+      "decode": {
+        "parent_mesh": [
+          3,
+          6
+        ],
+        "TP": 18,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [
+          [
+            2,
+            9
+          ]
+        ],
+        "batch": 256,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      }
+    },
+    "optimized_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          1,
+          2
+        ],
+        "TP": 2,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [
+          [
+            1,
+            2
+          ]
+        ],
+        "batch": 8,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      },
+      "decode": {
+        "parent_mesh": [
+          3,
+          6
+        ],
+        "TP": 18,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [
+          [
+            1,
+            18
+          ]
+        ],
+        "batch": 256,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      }
+    },
+    "throughput_formula": "output_tokens * capacity_headroom * min(nP*bP/Tprefill, nD*bD/((output_tokens-1)*Tdecode), KV_bytes_per_second/KV_bytes_per_request)",
+    "queue_SLO_verified": false,
+    "mean_gemm_speedup": 1.6481731626084617,
+    "same_W_deployment_mean_overlap_speedup": 1.443711706091876,
+    "gemm_operator_count": 578,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "inference__mixtral_8x7b__LS",
+    "model": "Mixtral-8x7B",
+    "model_id": "mixtral_8x7b",
+    "length_tag": "LS",
+    "condition": "LS=32768",
+    "sequence_length": 32768,
+    "estimate_source": "analytical_global_sigma_deployment",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "joint_PD_prefill_plus_complete_decode",
+    "baseline": {
+      "requests_per_s": 1.5799837696882761,
+      "output_tokens_per_s": 808.9516900803974,
+      "prompt_tokens_per_s": 51772.90816514543,
+      "raw_capacity_requests_s": 1.974979712110345,
+      "prefill_capacity_requests_s": 1.974979712110345,
+      "decode_capacity_requests_s": 2.0468115877665234,
+      "KV_capacity_requests_s": 291.03830456733675,
+      "prefill_instance_s": 12.15202356400666,
+      "decode_step_s": 0.03059505309230001,
+      "prefill_replicas": 12,
+      "decode_replicas": 2,
+      "prefill_batch": 2,
+      "decode_batch": 16,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 32768,
+      "decode_context_length": 33279,
+      "KV_bytes_per_request": 4294967296,
+      "KV_handoff_s": 0.0824634720832001,
+      "TTFT_service_s": 12.23448703608986,
+      "TPOT_service_s": 0.03059505309230001,
+      "request_service_latency_s": 27.868559166255164,
+      "bottleneck": "prefill",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 34,
+      "reserved_wafers": 1
+    },
+    "optimized": {
+      "requests_per_s": 1.5882264868251703,
+      "output_tokens_per_s": 813.1719612544872,
+      "prompt_tokens_per_s": 52043.00552028718,
+      "raw_capacity_requests_s": 1.9852831085314628,
+      "prefill_capacity_requests_s": 1.9852831085314628,
+      "decode_capacity_requests_s": 2.053711932972175,
+      "KV_capacity_requests_s": 349.2459654808042,
+      "prefill_instance_s": 12.088955926166662,
+      "decode_step_s": 0.015246127802116665,
+      "prefill_replicas": 6,
+      "decode_replicas": 1,
+      "prefill_batch": 4,
+      "decode_batch": 16,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 32768,
+      "decode_context_length": 33279,
+      "KV_bytes_per_request": 4294967296,
+      "KV_handoff_s": 0.06871957673600004,
+      "TTFT_service_s": 12.157675502902663,
+      "TPOT_service_s": 0.015246127802116665,
+      "request_service_latency_s": 19.94844680978428,
+      "bottleneck": "prefill",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 34,
+      "reserved_wafers": 1
+    },
+    "performance_base": 808.9516900803974,
+    "performance_optimized": 813.1719612544872,
+    "performance_unit": "generated_tokens/s",
+    "system_speedup": 1.0052169631707801,
+    "reserved_wafers": 1,
+    "output_tokens": 512,
+    "baseline_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/mixtral_8x7b/prefill_LS_s32768/config_base_star.json",
+        "sha256": "4b0e3d783f459bfe4edce1df197feed2ffb8a182a72a03d4494dfd7bc917f825",
+        "topologies_sha256": "4f969107769c517d040c8469a9cd15d164674e5fd8bfe5cc7e62234bb50d0cd4",
+        "config_id": "e3e96a590a8ee3b6d45b"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/mixtral_8x7b/decode_LS_s32768/config_base_star.json",
+        "sha256": "06b1a0bf94a7c49693ea50f144b866159a261a09403941db764d0873cb166266",
+        "topologies_sha256": "ca3462b827633a8e1aadd8a355ef80782a8937fa8f3cc647426029d37916591f",
+        "config_id": "f1ab554fcc43646056dc"
+      }
+    },
+    "optimized_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/mixtral_8x7b/prefill_LS_s32768/config_W_star.json",
+        "sha256": "2b8338001ac9126000415ec8e273d23b7c5515fce97ab9e5f3e35d78573d1b1c",
+        "topologies_sha256": "4f969107769c517d040c8469a9cd15d164674e5fd8bfe5cc7e62234bb50d0cd4",
+        "config_id": "d0b19833188d532116c5"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/mixtral_8x7b/decode_LS_s32768/config_W_star.json",
+        "sha256": "b0230f1b9a5a7f0471293156a926e513c1be32e21124ce8f6dbc552c396ad3c7",
+        "topologies_sha256": "ca3462b827633a8e1aadd8a355ef80782a8937fa8f3cc647426029d37916591f",
+        "config_id": "8a357aa868ab5a9826ee"
+      }
+    },
+    "baseline_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          1,
+          2
+        ],
+        "TP": 2,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [
+          [
+            2,
+            1
+          ]
+        ],
+        "batch": 2,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      },
+      "decode": {
+        "parent_mesh": [
+          1,
+          5
+        ],
+        "TP": 5,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [
+          [
+            1,
+            5
+          ]
+        ],
+        "batch": 16,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      }
+    },
+    "optimized_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          1,
+          4
+        ],
+        "TP": 4,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [
+          [
+            1,
+            4
+          ]
+        ],
+        "batch": 4,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": false
+      },
+      "decode": {
+        "parent_mesh": [
+          5,
+          2
+        ],
+        "TP": 10,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [
+          [
+            1,
+            10
+          ]
+        ],
+        "batch": 16,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      }
+    },
+    "throughput_formula": "output_tokens * capacity_headroom * min(nP*bP/Tprefill, nD*bD/((output_tokens-1)*Tdecode), KV_bytes_per_second/KV_bytes_per_request)",
+    "queue_SLO_verified": false,
+    "mean_gemm_speedup": 3.327615416497991,
+    "same_W_deployment_mean_overlap_speedup": 2.2087032673421128,
+    "gemm_operator_count": 578,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "inference__deepseek_v3__SS",
+    "model": "DeepSeek-V3",
+    "model_id": "deepseek_v3",
+    "length_tag": "SS",
+    "condition": "SS=2048",
+    "sequence_length": 2048,
+    "estimate_source": "analytical_only_mla",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "joint_PD_prefill_plus_complete_decode",
+    "baseline": {
+      "requests_per_s": 5.447101146485547,
+      "output_tokens_per_s": 2788.9157870006,
+      "prompt_tokens_per_s": 11155.6631480024,
+      "raw_capacity_requests_s": 6.808876433106933,
+      "prefill_capacity_requests_s": 13.662590246711307,
+      "decode_capacity_requests_s": 6.808876433106933,
+      "KV_capacity_requests_s": 173.71116874430612,
+      "prefill_instance_s": 0.07319256319208635,
+      "decode_step_s": 0.03678863014353557,
+      "prefill_replicas": 1,
+      "decode_replicas": 1,
+      "prefill_batch": 1,
+      "decode_batch": 128,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 2048,
+      "decode_context_length": 2559,
+      "KV_bytes_per_request": 143917056,
+      "KV_handoff_s": 0.005757798240000057,
+      "TTFT_service_s": 0.0789503614320864,
+      "TPOT_service_s": 0.03678863014353557,
+      "request_service_latency_s": 18.87794036477876,
+      "bottleneck": "decode",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 60,
+      "reserved_wafers": 2
+    },
+    "optimized": {
+      "requests_per_s": 5.819241563189228,
+      "output_tokens_per_s": 2979.4516803528845,
+      "prompt_tokens_per_s": 11917.806721411538,
+      "raw_capacity_requests_s": 7.274051953986534,
+      "prefill_capacity_requests_s": 16.031499523726833,
+      "decode_capacity_requests_s": 7.274051953986534,
+      "KV_capacity_requests_s": 173.71116874430612,
+      "prefill_instance_s": 0.062377196750683664,
+      "decode_step_s": 0.03443599775958795,
+      "prefill_replicas": 1,
+      "decode_replicas": 1,
+      "prefill_batch": 1,
+      "decode_batch": 128,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 2048,
+      "decode_context_length": 2559,
+      "KV_bytes_per_request": 143917056,
+      "KV_handoff_s": 0.005757798240000057,
+      "TTFT_service_s": 0.06813499499068372,
+      "TPOT_service_s": 0.03443599775958795,
+      "request_service_latency_s": 17.664929850140126,
+      "bottleneck": "decode",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 60,
+      "reserved_wafers": 2
+    },
+    "performance_base": 2788.9157870006,
+    "performance_optimized": 2979.4516803528845,
+    "performance_unit": "generated_tokens/s",
+    "system_speedup": 1.0683189841157592,
+    "reserved_wafers": 2,
+    "output_tokens": 512,
+    "baseline_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/deepseek_v3/prefill_SS_s2048/config_base_star.json",
+        "sha256": "dfd77490d0485217fc3fff89036b05a042145f7d4088c006dcf2a430e598afb9",
+        "topologies_sha256": "7a0743f4ee226ad020ca11409e0de2eae21fb488e675e833870d2cc062a10950",
+        "config_id": "e37ce3e329daeff7e3f4"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/deepseek_v3/decode_SS_s2048/config_base_star.json",
+        "sha256": "8944122b3b57bdffb65967b899f2f8a5a9171970fd26a14c6c95f7e445d44625",
+        "topologies_sha256": "723e64df7dee09b4a08bd5a7633a10e144aca126a78f6c225748c36076e43db3",
+        "config_id": "ae585745c3c0d42f7a0c"
+      }
+    },
+    "optimized_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/deepseek_v3/prefill_SS_s2048/config_W_star.json",
+        "sha256": "50374b67144941eb181e1109245636a780c3d931fe66b5a329143f965a2c67b6",
+        "topologies_sha256": "7a0743f4ee226ad020ca11409e0de2eae21fb488e675e833870d2cc062a10950",
+        "config_id": "4e20b5e8fd9623d8f1d5"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/deepseek_v3/decode_SS_s2048/config_W_star.json",
+        "sha256": "4a00ec9b49209e237d5ed69aea05c9ae243d478096fe570ed54906220979f83b",
+        "topologies_sha256": "723e64df7dee09b4a08bd5a7633a10e144aca126a78f6c225748c36076e43db3",
+        "config_id": "c18085697437b8c0aff3"
+      }
+    },
+    "baseline_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          4,
+          6
+        ],
+        "TP": 24,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [
+          [
+            8,
+            3
+          ]
+        ],
+        "batch": 1,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      },
+      "decode": {
+        "parent_mesh": [
+          6,
+          6
+        ],
+        "TP": 36,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [
+          [
+            4,
+            9
+          ]
+        ],
+        "batch": 128,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      }
+    },
+    "optimized_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          4,
+          6
+        ],
+        "TP": 24,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [
+          [
+            8,
+            3
+          ]
+        ],
+        "batch": 1,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      },
+      "decode": {
+        "parent_mesh": [
+          6,
+          6
+        ],
+        "TP": 36,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [
+          [
+            4,
+            9
+          ]
+        ],
+        "batch": 128,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      }
+    },
+    "throughput_formula": "output_tokens * capacity_headroom * min(nP*bP/Tprefill, nD*bD/((output_tokens-1)*Tdecode), KV_bytes_per_second/KV_bytes_per_request)",
+    "queue_SLO_verified": false,
+    "mean_gemm_speedup": 1.4604152178124117,
+    "same_W_deployment_mean_overlap_speedup": 1.5082610060753079,
+    "gemm_operator_count": 1509,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "inference__deepseek_v3__LS",
+    "model": "DeepSeek-V3",
+    "model_id": "deepseek_v3",
+    "length_tag": "LS",
+    "condition": "LS=32768",
+    "sequence_length": 32768,
+    "estimate_source": "analytical_only_mla",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "joint_PD_prefill_plus_complete_decode",
+    "baseline": {
+      "requests_per_s": 0.31002529434766646,
+      "output_tokens_per_s": 158.73295070600523,
+      "prompt_tokens_per_s": 10158.908845184334,
+      "raw_capacity_requests_s": 0.3875316179345831,
+      "prefill_capacity_requests_s": 0.3875316179345831,
+      "decode_capacity_requests_s": 0.5435546417491919,
+      "KV_capacity_requests_s": 10.856948046519454,
+      "prefill_instance_s": 10.321738446320053,
+      "decode_step_s": 0.003600276793017607,
+      "prefill_replicas": 1,
+      "decode_replicas": 1,
+      "prefill_batch": 4,
+      "decode_batch": 1,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 32768,
+      "decode_context_length": 33279,
+      "KV_bytes_per_request": 2302672896,
+      "KV_handoff_s": 0.36842877935999274,
+      "TTFT_service_s": 10.690167225680046,
+      "TPOT_service_s": 0.003600276793017607,
+      "request_service_latency_s": 12.529908666912043,
+      "bottleneck": "prefill",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 61,
+      "reserved_wafers": 2
+    },
+    "optimized": {
+      "requests_per_s": 0.3478215003372347,
+      "output_tokens_per_s": 178.08460817266416,
+      "prompt_tokens_per_s": 11397.414923050506,
+      "raw_capacity_requests_s": 0.4347768754215433,
+      "prefill_capacity_requests_s": 0.4347768754215433,
+      "decode_capacity_requests_s": 0.577547338609088,
+      "KV_capacity_requests_s": 10.856948046519454,
+      "prefill_instance_s": 18.400242635359806,
+      "decode_step_s": 0.0033883753445034413,
+      "prefill_replicas": 1,
+      "decode_replicas": 1,
+      "prefill_batch": 8,
+      "decode_batch": 1,
+      "output_tokens": 512,
+      "decode_steps": 511,
+      "prompt_length": 32768,
+      "decode_context_length": 33279,
+      "KV_bytes_per_request": 2302672896,
+      "KV_handoff_s": 0.7368564427199854,
+      "TTFT_service_s": 19.137099078079792,
+      "TPOT_service_s": 0.0033883753445034413,
+      "request_service_latency_s": 20.86855887912105,
+      "bottleneck": "prefill",
+      "capacity_headroom": 0.8,
+      "service_SLO_passed": true,
+      "queue_SLO_verified": false,
+      "active_dies": 61,
+      "reserved_wafers": 2
+    },
+    "performance_base": 158.73295070600523,
+    "performance_optimized": 178.08460817266416,
+    "performance_unit": "generated_tokens/s",
+    "system_speedup": 1.121913297652362,
+    "reserved_wafers": 2,
+    "output_tokens": 512,
+    "baseline_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/deepseek_v3/prefill_LS_s32768/config_base_star.json",
+        "sha256": "9927dffd2791d4c5339a483b6c5c2aa525ca20ad659bccab0810b8bf99c5d487",
+        "topologies_sha256": "789655403cb560a4ad4bb7458df0cec95f6b46ba2925bcdffdb69376fedf8ce1",
+        "config_id": "b05ec9d1fd4eb492b89b"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/deepseek_v3/decode_LS_s32768/config_base_star.json",
+        "sha256": "abadca51cae3e46aebad921e5ccf910d7e3bac0fd07094c266973a5ffe2021da",
+        "topologies_sha256": "bc366df99172f2873d2a5bf1712a9444fd9922ad51c76206701bffe9a7cc648a",
+        "config_id": "66846d5646650a19db78"
+      }
+    },
+    "optimized_sources": {
+      "prefill": {
+        "path": "exps/new_exp2/res/deepseek_v3/prefill_LS_s32768/config_W_star.json",
+        "sha256": "9adab6a7fa0aa81dfee41a8f86c9eee2c7eb90d7e78f0562faca8284e3b87099",
+        "topologies_sha256": "789655403cb560a4ad4bb7458df0cec95f6b46ba2925bcdffdb69376fedf8ce1",
+        "config_id": "4c46a618365bdfc6b04e"
+      },
+      "decode": {
+        "path": "exps/new_exp2/res/deepseek_v3/decode_LS_s32768/config_W_star.json",
+        "sha256": "0cb1726de2da39046e8dd691d91788b9eed5fecf0aabd48443c30115a07aaeb5",
+        "topologies_sha256": "bc366df99172f2873d2a5bf1712a9444fd9922ad51c76206701bffe9a7cc648a",
+        "config_id": "1cc5336d64923daf4f77"
+      }
+    },
+    "baseline_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          6,
+          6
+        ],
+        "TP": 36,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [
+          [
+            4,
+            9
+          ]
+        ],
+        "batch": 4,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      },
+      "decode": {
+        "parent_mesh": [
+          5,
+          5
+        ],
+        "TP": 25,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [
+          [
+            1,
+            25
+          ]
+        ],
+        "batch": 1,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      }
+    },
+    "optimized_parallelism": {
+      "prefill": {
+        "parent_mesh": [
+          6,
+          6
+        ],
+        "TP": 36,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [
+          [
+            4,
+            9
+          ]
+        ],
+        "batch": 8,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      },
+      "decode": {
+        "parent_mesh": [
+          5,
+          5
+        ],
+        "TP": 25,
+        "DP": 1,
+        "PP": 1,
+        "EP_expert_TP": [
+          [
+            1,
+            25
+          ]
+        ],
+        "batch": 1,
+        "micro_batch": 1,
+        "ZeRO": 0,
+        "recompute": "none",
+        "weight_padding": true
+      }
+    },
+    "throughput_formula": "output_tokens * capacity_headroom * min(nP*bP/Tprefill, nD*bD/((output_tokens-1)*Tdecode), KV_bytes_per_second/KV_bytes_per_request)",
+    "queue_SLO_verified": false,
+    "mean_gemm_speedup": 1.3735654767831502,
+    "same_W_deployment_mean_overlap_speedup": 1.4907740814273103,
+    "gemm_operator_count": 1509,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  }
+]

@@ -1,0 +1,1514 @@
+[
+  {
+    "case_id": "training__llama2_7b__SS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.8566761758719997,
+    "critical_GEMM_s": 0.6456297758719997,
+    "other_exposed_s": 0.21104640000000002,
+    "DP_optimizer_tail_s": 0.034807654118,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama2_7b__SS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.8566761758719997,
+    "critical_GEMM_s": 0.6456297758719997,
+    "other_exposed_s": 0.21104640000000002,
+    "DP_optimizer_tail_s": 0.034807654118,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__llama2_7b__SS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.0656775527733333,
+    "critical_GEMM_s": 0.055074524904000006,
+    "other_exposed_s": 0.010603027869333297,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__llama2_7b__SS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.03444327276800001,
+    "critical_GEMM_s": 0.029139198833333324,
+    "other_exposed_s": 0.005304073934666683,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__llama2_7b__SS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.04316790438480557,
+    "critical_GEMM_s": 0.042829105892361094,
+    "other_exposed_s": 0.00033879849244447394,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__llama2_7b__SS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.04316790438480557,
+    "critical_GEMM_s": 0.042829105892361094,
+    "other_exposed_s": 0.00033879849244447394,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama2_7b__LS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 35.929214970879976,
+    "critical_GEMM_s": 17.452978170879998,
+    "other_exposed_s": 18.476236799999977,
+    "DP_optimizer_tail_s": 0.034807654118,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama2_7b__LS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 35.929214970879976,
+    "critical_GEMM_s": 17.452978170879998,
+    "other_exposed_s": 18.476236799999977,
+    "DP_optimizer_tail_s": 0.034807654118,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__llama2_7b__LS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 6.078635207514072,
+    "critical_GEMM_s": 2.8839731608474057,
+    "other_exposed_s": 3.194662046666666,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__llama2_7b__LS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 6.078635207514072,
+    "critical_GEMM_s": 2.8839731608474057,
+    "other_exposed_s": 3.194662046666666,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__llama2_7b__LS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.03108517687118575,
+    "critical_GEMM_s": 0.03098630009251906,
+    "other_exposed_s": 9.887677866669177e-05,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__llama2_7b__LS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.03108516873287557,
+    "critical_GEMM_s": 0.030986291954208874,
+    "other_exposed_s": 9.887677866669495e-05,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama3_8b__SS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.9504423680000007,
+    "critical_GEMM_s": 0.7050878719999998,
+    "other_exposed_s": 0.24535449600000092,
+    "DP_optimizer_tail_s": 0.041480718054000006,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama3_8b__SS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.9504423680000007,
+    "critical_GEMM_s": 0.7050878719999998,
+    "other_exposed_s": 0.24535449600000092,
+    "DP_optimizer_tail_s": 0.041480718054000006,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__llama3_8b__SS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.06390091682192595,
+    "critical_GEMM_s": 0.052161555619259295,
+    "other_exposed_s": 0.011739361202666648,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__llama3_8b__SS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.03369833677037035,
+    "critical_GEMM_s": 0.027826096169037043,
+    "other_exposed_s": 0.005872240601333311,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__llama3_8b__SS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.03460649550898612,
+    "critical_GEMM_s": 0.03417084910187501,
+    "other_exposed_s": 0.0004356464071111085,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__llama3_8b__SS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.034601399108986124,
+    "critical_GEMM_s": 0.03416575270187501,
+    "other_exposed_s": 0.00043564640711111395,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama3_8b__LS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 37.628972149759996,
+    "critical_GEMM_s": 18.603805813759994,
+    "other_exposed_s": 19.025166336,
+    "DP_optimizer_tail_s": 0.041480718054000006,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama3_8b__LS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 37.628972149759996,
+    "critical_GEMM_s": 18.603805813759994,
+    "other_exposed_s": 19.025166336,
+    "DP_optimizer_tail_s": 0.041480718054000006,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__llama3_8b__LS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.5118284082357534,
+    "critical_GEMM_s": 0.3075906173644199,
+    "other_exposed_s": 0.2042377908713335,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__llama3_8b__LS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.46706408346814804,
+    "critical_GEMM_s": 0.2628262925968149,
+    "other_exposed_s": 0.20423779087133315,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__llama3_8b__LS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.03240288350770368,
+    "critical_GEMM_s": 0.03229921266237038,
+    "other_exposed_s": 0.00010367084533329612,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__llama3_8b__LS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.03240288350770368,
+    "critical_GEMM_s": 0.03229921266237038,
+    "other_exposed_s": 0.00010367084533329612,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__gpt3_175b__SS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      48
+    ],
+    "stage_s": 5.131701865312002,
+    "critical_GEMM_s": 4.066859347967999,
+    "other_exposed_s": 1.0648425173440028,
+    "DP_optimizer_tail_s": 0.080227665,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__gpt3_175b__SS",
+    "mode": "base",
+    "stage_id": 1,
+    "layer_range": [
+      48,
+      96
+    ],
+    "stage_s": 5.164140515956003,
+    "critical_GEMM_s": 4.092732150771999,
+    "other_exposed_s": 1.0714083651840036,
+    "DP_optimizer_tail_s": 0.080227665,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__gpt3_175b__SS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      48
+    ],
+    "stage_s": 2.3874525775040003,
+    "critical_GEMM_s": 1.8629804236799985,
+    "other_exposed_s": 0.5244721538240018,
+    "DP_optimizer_tail_s": 0.18815385431999998,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__gpt3_175b__SS",
+    "mode": "W",
+    "stage_id": 1,
+    "layer_range": [
+      48,
+      96
+    ],
+    "stage_s": 2.4065555749960748,
+    "critical_GEMM_s": 1.8746485294920727,
+    "other_exposed_s": 0.531907045504002,
+    "DP_optimizer_tail_s": 0.18815385431999998,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__gpt3_175b__SS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      96
+    ],
+    "stage_s": 0.3710340934636841,
+    "critical_GEMM_s": 0.3337681803875485,
+    "other_exposed_s": 0.037265913076135596,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__gpt3_175b__SS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      96
+    ],
+    "stage_s": 0.3302919629890179,
+    "critical_GEMM_s": 0.2930260499128824,
+    "other_exposed_s": 0.037265913076135554,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__gpt3_175b__SS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      96
+    ],
+    "stage_s": 0.03552962039127782,
+    "critical_GEMM_s": 0.03488072578027775,
+    "other_exposed_s": 0.0006488946110000682,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__gpt3_175b__SS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      96
+    ],
+    "stage_s": 0.035441437538777744,
+    "critical_GEMM_s": 0.034792542927777795,
+    "other_exposed_s": 0.000648894610999947,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__gpt3_175b__LS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      46
+    ],
+    "stage_s": 15.332422235072002,
+    "critical_GEMM_s": 9.837925161984005,
+    "other_exposed_s": 5.494497073087997,
+    "DP_optimizer_tail_s": 0.0769098825,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__gpt3_175b__LS",
+    "mode": "base",
+    "stage_id": 1,
+    "layer_range": [
+      46,
+      96
+    ],
+    "stage_s": 16.736900355332,
+    "critical_GEMM_s": 10.747095702660006,
+    "other_exposed_s": 5.989804652671994,
+    "DP_optimizer_tail_s": 0.0835454925,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__gpt3_175b__LS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      48
+    ],
+    "stage_s": 14.600371125728017,
+    "critical_GEMM_s": 8.464740899712002,
+    "other_exposed_s": 6.135630226016016,
+    "DP_optimizer_tail_s": 0.07131355,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__gpt3_175b__LS",
+    "mode": "W",
+    "stage_id": 1,
+    "layer_range": [
+      48,
+      96
+    ],
+    "stage_s": 14.67456652921398,
+    "critical_GEMM_s": 8.509201900477965,
+    "other_exposed_s": 6.1653646287360155,
+    "DP_optimizer_tail_s": 0.07131355,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__gpt3_175b__LS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      96
+    ],
+    "stage_s": 4.098967598184701,
+    "critical_GEMM_s": 2.857196349934635,
+    "other_exposed_s": 1.2417712482500658,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__gpt3_175b__LS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      96
+    ],
+    "stage_s": 3.456952475411361,
+    "critical_GEMM_s": 2.2151812271613016,
+    "other_exposed_s": 1.2417712482500596,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__gpt3_175b__LS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      96
+    ],
+    "stage_s": 0.036743974872025964,
+    "critical_GEMM_s": 0.03669020566079169,
+    "other_exposed_s": 5.376921123427738e-05,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__gpt3_175b__LS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      96
+    ],
+    "stage_s": 0.03673017613069273,
+    "critical_GEMM_s": 0.03667640691945835,
+    "other_exposed_s": 5.376921123438146e-05,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama3_1_405b__SS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      28
+    ],
+    "stage_s": 0.3223467983086509,
+    "critical_GEMM_s": 0.2967786549593177,
+    "other_exposed_s": 0.02556814334933316,
+    "DP_optimizer_tail_s": 0.10492784287882291,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama3_1_405b__SS",
+    "mode": "base",
+    "stage_id": 1,
+    "layer_range": [
+      28,
+      59
+    ],
+    "stage_s": 0.3594517024493396,
+    "critical_GEMM_s": 0.32857636799067325,
+    "other_exposed_s": 0.03087533445866636,
+    "DP_optimizer_tail_s": 0.11349875283606772,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama3_1_405b__SS",
+    "mode": "base",
+    "stage_id": 2,
+    "layer_range": [
+      59,
+      92
+    ],
+    "stage_s": 0.38242652928090987,
+    "critical_GEMM_s": 0.34977484334491027,
+    "other_exposed_s": 0.0326516859359996,
+    "DP_optimizer_tail_s": 0.12082124192226562,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama3_1_405b__SS",
+    "mode": "base",
+    "stage_id": 3,
+    "layer_range": [
+      92,
+      126
+    ],
+    "stage_s": 0.39862005238722104,
+    "critical_GEMM_s": 0.3652226987125548,
+    "other_exposed_s": 0.03339735367466621,
+    "DP_optimizer_tail_s": 0.12689531013741664,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama3_1_405b__SS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      28
+    ],
+    "stage_s": 0.2736544111513934,
+    "critical_GEMM_s": 0.24808626780205992,
+    "other_exposed_s": 0.025568143349333466,
+    "DP_optimizer_tail_s": 0.10492784287882291,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama3_1_405b__SS",
+    "mode": "W",
+    "stage_id": 1,
+    "layer_range": [
+      28,
+      59
+    ],
+    "stage_s": 0.30554227381094745,
+    "critical_GEMM_s": 0.27466693935228065,
+    "other_exposed_s": 0.030875334458666803,
+    "DP_optimizer_tail_s": 0.11349875283606772,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama3_1_405b__SS",
+    "mode": "W",
+    "stage_id": 2,
+    "layer_range": [
+      59,
+      92
+    ],
+    "stage_s": 0.32503907298842794,
+    "critical_GEMM_s": 0.2923873870524278,
+    "other_exposed_s": 0.03265168593600015,
+    "DP_optimizer_tail_s": 0.12082124192226562,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama3_1_405b__SS",
+    "mode": "W",
+    "stage_id": 3,
+    "layer_range": [
+      92,
+      126
+    ],
+    "stage_s": 0.3386700747076942,
+    "critical_GEMM_s": 0.3052727210330274,
+    "other_exposed_s": 0.03339735367466683,
+    "DP_optimizer_tail_s": 0.12689531013741664,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__llama3_1_405b__SS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      126
+    ],
+    "stage_s": 0.36948194237288823,
+    "critical_GEMM_s": 0.3438323480572224,
+    "other_exposed_s": 0.025649594315665807,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__llama3_1_405b__SS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      126
+    ],
+    "stage_s": 0.31654854754266665,
+    "critical_GEMM_s": 0.2908989532270003,
+    "other_exposed_s": 0.025649594315666338,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__llama3_1_405b__SS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      126
+    ],
+    "stage_s": 0.04443550597251862,
+    "critical_GEMM_s": 0.04380121778859259,
+    "other_exposed_s": 0.0006342881839260333,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__llama3_1_405b__SS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      126
+    ],
+    "stage_s": 0.04432128961621768,
+    "critical_GEMM_s": 0.043685104691550916,
+    "other_exposed_s": 0.0006361849246667618,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama3_1_405b__LS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      31
+    ],
+    "stage_s": 7.792083334458955,
+    "critical_GEMM_s": 5.448131952763618,
+    "other_exposed_s": 2.3439513816953363,
+    "DP_optimizer_tail_s": 0.08216614054524739,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama3_1_405b__LS",
+    "mode": "base",
+    "stage_id": 1,
+    "layer_range": [
+      31,
+      63
+    ],
+    "stage_s": 8.057517406377588,
+    "critical_GEMM_s": 5.623878144788251,
+    "other_exposed_s": 2.433639261589337,
+    "DP_optimizer_tail_s": 0.08305083044270833,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama3_1_405b__LS",
+    "mode": "base",
+    "stage_id": 2,
+    "layer_range": [
+      63,
+      95
+    ],
+    "stage_s": 8.057517406377588,
+    "critical_GEMM_s": 5.623878144788251,
+    "other_exposed_s": 2.433639261589337,
+    "DP_optimizer_tail_s": 0.08305083044270833,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama3_1_405b__LS",
+    "mode": "base",
+    "stage_id": 3,
+    "layer_range": [
+      95,
+      126
+    ],
+    "stage_s": 7.893552266166713,
+    "critical_GEMM_s": 5.525857446658043,
+    "other_exposed_s": 2.36769481950867,
+    "DP_optimizer_tail_s": 0.08216614054524739,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama3_1_405b__LS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      31
+    ],
+    "stage_s": 6.8381189656496435,
+    "critical_GEMM_s": 4.494167583954306,
+    "other_exposed_s": 2.3439513816953372,
+    "DP_optimizer_tail_s": 0.08216614054524739,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama3_1_405b__LS",
+    "mode": "W",
+    "stage_id": 1,
+    "layer_range": [
+      31,
+      63
+    ],
+    "stage_s": 7.072779993413137,
+    "critical_GEMM_s": 4.6391407318238,
+    "other_exposed_s": 2.433639261589337,
+    "DP_optimizer_tail_s": 0.08305083044270833,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama3_1_405b__LS",
+    "mode": "W",
+    "stage_id": 2,
+    "layer_range": [
+      63,
+      95
+    ],
+    "stage_s": 7.072779993413137,
+    "critical_GEMM_s": 4.6391407318238,
+    "other_exposed_s": 2.433639261589337,
+    "DP_optimizer_tail_s": 0.08305083044270833,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__llama3_1_405b__LS",
+    "mode": "W",
+    "stage_id": 3,
+    "layer_range": [
+      95,
+      126
+    ],
+    "stage_s": 6.930808637837401,
+    "critical_GEMM_s": 4.563113818328731,
+    "other_exposed_s": 2.36769481950867,
+    "DP_optimizer_tail_s": 0.08216614054524739,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__llama3_1_405b__LS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      126
+    ],
+    "stage_s": 6.3336069270342295,
+    "critical_GEMM_s": 4.685234117358568,
+    "other_exposed_s": 1.648372809675662,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__llama3_1_405b__LS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      126
+    ],
+    "stage_s": 5.300747529665318,
+    "critical_GEMM_s": 3.648945983989657,
+    "other_exposed_s": 1.651801545675661,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__llama3_1_405b__LS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      126
+    ],
+    "stage_s": 0.03983092061926856,
+    "critical_GEMM_s": 0.03973529627443982,
+    "other_exposed_s": 9.562434482873888e-05,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__llama3_1_405b__LS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      126
+    ],
+    "stage_s": 0.0398238473257686,
+    "critical_GEMM_s": 0.0397282229809399,
+    "other_exposed_s": 9.562434482870418e-05,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__mixtral_8x7b__SS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 13.541909869440005,
+    "critical_GEMM_s": 10.570758408192,
+    "other_exposed_s": 2.971151461248004,
+    "DP_optimizer_tail_s": 0.04275768375,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__mixtral_8x7b__SS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 13.541909869440005,
+    "critical_GEMM_s": 10.570758408192,
+    "other_exposed_s": 2.971151461248004,
+    "DP_optimizer_tail_s": 0.04275768375,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__mixtral_8x7b__SS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.3008766997427153,
+    "critical_GEMM_s": 0.2215464392982708,
+    "other_exposed_s": 0.0793302604444445,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__mixtral_8x7b__SS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.15584557299952778,
+    "critical_GEMM_s": 0.1161711307773055,
+    "other_exposed_s": 0.03967444222222229,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__mixtral_8x7b__SS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.04031957763541669,
+    "critical_GEMM_s": 0.03913577532430555,
+    "other_exposed_s": 0.0011838023111111352,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__mixtral_8x7b__SS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.04031957763541669,
+    "critical_GEMM_s": 0.03913577532430555,
+    "other_exposed_s": 0.0011838023111111352,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__mixtral_8x7b__LS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 23.884660880256014,
+    "critical_GEMM_s": 13.363762219008004,
+    "other_exposed_s": 10.52089866124801,
+    "DP_optimizer_tail_s": 0.04275768375,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__mixtral_8x7b__LS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 23.778813415424004,
+    "critical_GEMM_s": 13.350095153472008,
+    "other_exposed_s": 10.428718261951996,
+    "DP_optimizer_tail_s": 0.04275768375,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__mixtral_8x7b__LS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 4.648118669974224,
+    "critical_GEMM_s": 2.5218603719742214,
+    "other_exposed_s": 2.1262582980000024,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__mixtral_8x7b__LS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 1.143681285742815,
+    "critical_GEMM_s": 0.6121106632428146,
+    "other_exposed_s": 0.5315706225000003,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__mixtral_8x7b__LS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.03660294547087036,
+    "critical_GEMM_s": 0.03646973558198146,
+    "other_exposed_s": 0.00013320988888890388,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__mixtral_8x7b__LS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      32
+    ],
+    "stage_s": 0.03659637512420371,
+    "critical_GEMM_s": 0.03646316523531483,
+    "other_exposed_s": 0.00013320988888888306,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__SS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      12
+    ],
+    "stage_s": 1.4467808660160002,
+    "critical_GEMM_s": 0.8551472997120001,
+    "other_exposed_s": 0.5916335663040001,
+    "DP_optimizer_tail_s": 0.09726813796875,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__SS",
+    "mode": "base",
+    "stage_id": 1,
+    "layer_range": [
+      12,
+      21
+    ],
+    "stage_s": 1.276267424272,
+    "critical_GEMM_s": 0.715967602032,
+    "other_exposed_s": 0.56029982224,
+    "DP_optimizer_tail_s": 0.094817098125,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__SS",
+    "mode": "base",
+    "stage_id": 2,
+    "layer_range": [
+      21,
+      31
+    ],
+    "stage_s": 1.4174252806933334,
+    "critical_GEMM_s": 0.7955195578133334,
+    "other_exposed_s": 0.62190572288,
+    "DP_optimizer_tail_s": 0.10535233125,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__SS",
+    "mode": "base",
+    "stage_id": 3,
+    "layer_range": [
+      31,
+      41
+    ],
+    "stage_s": 1.4174252806933334,
+    "critical_GEMM_s": 0.7955195578133334,
+    "other_exposed_s": 0.62190572288,
+    "DP_optimizer_tail_s": 0.10535233125,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__SS",
+    "mode": "base",
+    "stage_id": 4,
+    "layer_range": [
+      41,
+      51
+    ],
+    "stage_s": 1.4174252806933334,
+    "critical_GEMM_s": 0.7955195578133334,
+    "other_exposed_s": 0.62190572288,
+    "DP_optimizer_tail_s": 0.10535233125,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__SS",
+    "mode": "base",
+    "stage_id": 5,
+    "layer_range": [
+      51,
+      61
+    ],
+    "stage_s": 1.4688879975573335,
+    "critical_GEMM_s": 0.8345346466453334,
+    "other_exposed_s": 0.6343533509120001,
+    "DP_optimizer_tail_s": 0.10620079171875,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__SS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      12
+    ],
+    "stage_s": 1.3926519364800003,
+    "critical_GEMM_s": 0.8010183701760003,
+    "other_exposed_s": 0.591633566304,
+    "DP_optimizer_tail_s": 0.09726813796875,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__SS",
+    "mode": "W",
+    "stage_id": 1,
+    "layer_range": [
+      12,
+      21
+    ],
+    "stage_s": 1.24162510288,
+    "critical_GEMM_s": 0.6813252806400002,
+    "other_exposed_s": 0.5602998222399999,
+    "DP_optimizer_tail_s": 0.094817098125,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__SS",
+    "mode": "W",
+    "stage_id": 2,
+    "layer_range": [
+      21,
+      31
+    ],
+    "stage_s": 1.3789338124800001,
+    "critical_GEMM_s": 0.7570280896000002,
+    "other_exposed_s": 0.6219057228799999,
+    "DP_optimizer_tail_s": 0.10535233125,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__SS",
+    "mode": "W",
+    "stage_id": 3,
+    "layer_range": [
+      31,
+      41
+    ],
+    "stage_s": 1.3789338124800001,
+    "critical_GEMM_s": 0.7570280896000002,
+    "other_exposed_s": 0.6219057228799999,
+    "DP_optimizer_tail_s": 0.10535233125,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__SS",
+    "mode": "W",
+    "stage_id": 4,
+    "layer_range": [
+      41,
+      51
+    ],
+    "stage_s": 1.3789338124800001,
+    "critical_GEMM_s": 0.7570280896000002,
+    "other_exposed_s": 0.6219057228799999,
+    "DP_optimizer_tail_s": 0.10535233125,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__SS",
+    "mode": "W",
+    "stage_id": 5,
+    "layer_range": [
+      51,
+      61
+    ],
+    "stage_s": 1.4284766522240002,
+    "critical_GEMM_s": 0.7941233013120003,
+    "other_exposed_s": 0.634353350912,
+    "DP_optimizer_tail_s": 0.10620079171875,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__deepseek_v3__SS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      61
+    ],
+    "stage_s": 0.14636739656027783,
+    "critical_GEMM_s": 0.128869324429611,
+    "other_exposed_s": 0.017498072130666845,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__deepseek_v3__SS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      61
+    ],
+    "stage_s": 0.14605513311677765,
+    "critical_GEMM_s": 0.12855706098611122,
+    "other_exposed_s": 0.01749807213066643,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__deepseek_v3__SS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      61
+    ],
+    "stage_s": 0.03400836771730551,
+    "critical_GEMM_s": 0.0333780921876389,
+    "other_exposed_s": 0.0006302755296666119,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__deepseek_v3__SS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      61
+    ],
+    "stage_s": 0.03400634826230555,
+    "critical_GEMM_s": 0.03337607273263892,
+    "other_exposed_s": 0.0006302755296666327,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__LS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      11
+    ],
+    "stage_s": 4.646310256072192,
+    "critical_GEMM_s": 2.3498282222040805,
+    "other_exposed_s": 2.296482033868111,
+    "DP_optimizer_tail_s": 0.0772951486775716,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__LS",
+    "mode": "base",
+    "stage_id": 1,
+    "layer_range": [
+      11,
+      21
+    ],
+    "stage_s": 4.664343190050937,
+    "critical_GEMM_s": 2.363970612472048,
+    "other_exposed_s": 2.3003725775788895,
+    "DP_optimizer_tail_s": 0.09389322245279949,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__LS",
+    "mode": "base",
+    "stage_id": 2,
+    "layer_range": [
+      21,
+      31
+    ],
+    "stage_s": 4.664343190050937,
+    "critical_GEMM_s": 2.363970612472048,
+    "other_exposed_s": 2.3003725775788895,
+    "DP_optimizer_tail_s": 0.09389322245279949,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__LS",
+    "mode": "base",
+    "stage_id": 3,
+    "layer_range": [
+      31,
+      41
+    ],
+    "stage_s": 4.664343190050937,
+    "critical_GEMM_s": 2.363970612472048,
+    "other_exposed_s": 2.3003725775788895,
+    "DP_optimizer_tail_s": 0.09389322245279949,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__LS",
+    "mode": "base",
+    "stage_id": 4,
+    "layer_range": [
+      41,
+      51
+    ],
+    "stage_s": 4.664343190050937,
+    "critical_GEMM_s": 2.363970612472048,
+    "other_exposed_s": 2.3003725775788895,
+    "DP_optimizer_tail_s": 0.09389322245279949,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__LS",
+    "mode": "base",
+    "stage_id": 5,
+    "layer_range": [
+      51,
+      61
+    ],
+    "stage_s": 4.750891838669858,
+    "critical_GEMM_s": 2.43577651103197,
+    "other_exposed_s": 2.3151153276378884,
+    "DP_optimizer_tail_s": 0.0946479647648112,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__LS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      11
+    ],
+    "stage_s": 4.50232656958315,
+    "critical_GEMM_s": 2.2058445357150367,
+    "other_exposed_s": 2.296482033868113,
+    "DP_optimizer_tail_s": 0.0772951486775716,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__LS",
+    "mode": "W",
+    "stage_id": 1,
+    "layer_range": [
+      11,
+      21
+    ],
+    "stage_s": 4.563896849492218,
+    "critical_GEMM_s": 2.263524271913326,
+    "other_exposed_s": 2.3003725775788917,
+    "DP_optimizer_tail_s": 0.09389322245279949,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__LS",
+    "mode": "W",
+    "stage_id": 2,
+    "layer_range": [
+      21,
+      31
+    ],
+    "stage_s": 4.563896849492218,
+    "critical_GEMM_s": 2.263524271913326,
+    "other_exposed_s": 2.3003725775788917,
+    "DP_optimizer_tail_s": 0.09389322245279949,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__LS",
+    "mode": "W",
+    "stage_id": 3,
+    "layer_range": [
+      31,
+      41
+    ],
+    "stage_s": 4.563896849492218,
+    "critical_GEMM_s": 2.263524271913326,
+    "other_exposed_s": 2.3003725775788917,
+    "DP_optimizer_tail_s": 0.09389322245279949,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__LS",
+    "mode": "W",
+    "stage_id": 4,
+    "layer_range": [
+      41,
+      51
+    ],
+    "stage_s": 4.563896849492218,
+    "critical_GEMM_s": 2.263524271913326,
+    "other_exposed_s": 2.3003725775788917,
+    "DP_optimizer_tail_s": 0.09389322245279949,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "training__deepseek_v3__LS",
+    "mode": "W",
+    "stage_id": 5,
+    "layer_range": [
+      51,
+      61
+    ],
+    "stage_s": 4.642760632831139,
+    "critical_GEMM_s": 2.3276453051932475,
+    "other_exposed_s": 2.315115327637891,
+    "DP_optimizer_tail_s": 0.0946479647648112,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__deepseek_v3__LS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      61
+    ],
+    "stage_s": 1.7020313366596505,
+    "critical_GEMM_s": 1.0252002742356536,
+    "other_exposed_s": 0.6768310624239969,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "prefill__deepseek_v3__LS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      61
+    ],
+    "stage_s": 1.6654120737546092,
+    "critical_GEMM_s": 0.9885810113306108,
+    "other_exposed_s": 0.6768310624239984,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__deepseek_v3__LS",
+    "mode": "base",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      61
+    ],
+    "stage_s": 0.027739980235907385,
+    "critical_GEMM_s": 0.02753361497849072,
+    "other_exposed_s": 0.00020636525741666412,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  },
+  {
+    "case_id": "decode__deepseek_v3__LS",
+    "mode": "W",
+    "stage_id": 0,
+    "layer_range": [
+      0,
+      61
+    ],
+    "stage_s": 0.027739475372157422,
+    "critical_GEMM_s": 0.027533110114740758,
+    "other_exposed_s": 0.00020636525741666412,
+    "DP_optimizer_tail_s": 0.0,
+    "note": "Expert TP groups execute concurrently; sum within each group and take the slowest, not the sum across all EP groups."
+  }
+]

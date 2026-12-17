@@ -1,0 +1,846 @@
+[
+  {
+    "case_id": "decode__llama2_7b__SS",
+    "model": "LLaMA2-7B",
+    "model_id": "llama2_7b",
+    "length_tag": "SS",
+    "condition": "SS=2048",
+    "sequence_length": 2048,
+    "estimate_source": "analytical_global_sigma_deployment",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "decode_capacity_component",
+    "performance_base": 53.75718309638404,
+    "performance_optimized": 53.97155281561725,
+    "performance_unit": "complete_request_equivalents/s",
+    "system_speedup": 1.0039877409284794,
+    "baseline_parallelism": {
+      "parent_mesh": [
+        1,
+        2
+      ],
+      "TP": 2,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [],
+      "batch": 64,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": false
+    },
+    "optimized_parallelism": {
+      "parent_mesh": [
+        1,
+        2
+      ],
+      "TP": 2,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [],
+      "batch": 64,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": false
+    },
+    "baseline_source": {
+      "path": "exps/new_exp2/res/llama2_7b/decode_SS_s2048/config_base_star.json",
+      "sha256": "daa51193237409d1f4de105282fdeca846961c16a2cf98c3d2154549b31808d1",
+      "topologies_sha256": "f0f0d90632c303b4fbbe17599efe8abbddb6e41107d9bdb75773fab407a1bca0",
+      "config_id": "655067d2f196f6a9657c"
+    },
+    "optimized_source": {
+      "path": "exps/new_exp2/res/llama2_7b/decode_SS_s2048/config_W_star.json",
+      "sha256": "67899d29781f9f98103c7c1e46d5dbf92c041dcd37fbee89c68949a75039fdae",
+      "topologies_sha256": "f0f0d90632c303b4fbbe17599efe8abbddb6e41107d9bdb75773fab407a1bca0",
+      "config_id": "494fe307da16e34282e5"
+    },
+    "note": "Component capacity only; main inference figure uses the complete joint PD bottleneck, including KV.",
+    "mean_gemm_speedup": 1.0299227684749472,
+    "same_W_deployment_mean_overlap_speedup": 1.0299227684749472,
+    "gemm_operator_count": 257,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "decode__llama2_7b__LS",
+    "model": "LLaMA2-7B",
+    "model_id": "llama2_7b",
+    "length_tag": "LS",
+    "condition": "LS=32768",
+    "sequence_length": 32768,
+    "estimate_source": "analytical_global_sigma_deployment",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "decode_capacity_component",
+    "performance_base": 2.7627378870558763,
+    "performance_optimized": 2.7598967911625487,
+    "performance_unit": "complete_request_equivalents/s",
+    "system_speedup": 0.9989716375532262,
+    "baseline_parallelism": {
+      "parent_mesh": [
+        1,
+        2
+      ],
+      "TP": 2,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [],
+      "batch": 4,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": false
+    },
+    "optimized_parallelism": {
+      "parent_mesh": [
+        6,
+        2
+      ],
+      "TP": 12,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [],
+      "batch": 4,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": true
+    },
+    "baseline_source": {
+      "path": "exps/new_exp2/res/llama2_7b/decode_LS_s32768/config_base_star.json",
+      "sha256": "1d4bf33ef0f48be78e157b54544a4a65fe6189b36c620abc858ee91dd0369d0d",
+      "topologies_sha256": "d87142949f33ae50330a562dad4f83c479e9f9e4f18b02ffed73d32f141d3831",
+      "config_id": "5ad8e34816c55c95b3a0"
+    },
+    "optimized_source": {
+      "path": "exps/new_exp2/res/llama2_7b/decode_LS_s32768/config_W_star.json",
+      "sha256": "5f28360a31cc13b7f1b7e412af5f9ac453cda5c649c6f9b2c23aa782e7a80908",
+      "topologies_sha256": "d87142949f33ae50330a562dad4f83c479e9f9e4f18b02ffed73d32f141d3831",
+      "config_id": "e0ee367082457d87ab3b"
+    },
+    "note": "Component capacity only; main inference figure uses the complete joint PD bottleneck, including KV.",
+    "mean_gemm_speedup": 6.027023333764579,
+    "same_W_deployment_mean_overlap_speedup": 1.0983771769390036,
+    "gemm_operator_count": 257,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "decode__llama3_8b__SS",
+    "model": "LLaMA3-8B",
+    "model_id": "llama3_8b",
+    "length_tag": "SS",
+    "condition": "SS=2048",
+    "sequence_length": 2048,
+    "estimate_source": "analytical_global_sigma_deployment",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "decode_capacity_component",
+    "performance_base": 52.8161399357309,
+    "performance_optimized": 52.8161399357309,
+    "performance_unit": "complete_request_equivalents/s",
+    "system_speedup": 1.0,
+    "baseline_parallelism": {
+      "parent_mesh": [
+        1,
+        1
+      ],
+      "TP": 1,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [],
+      "batch": 64,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": false
+    },
+    "optimized_parallelism": {
+      "parent_mesh": [
+        1,
+        2
+      ],
+      "TP": 2,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [],
+      "batch": 64,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": false
+    },
+    "baseline_source": {
+      "path": "exps/new_exp2/res/llama3_8b/decode_SS_s2048/config_base_star.json",
+      "sha256": "9f2ea526eaa52f954f0adb309cf12722ab2e3e6fc096b71af758343457a6683d",
+      "topologies_sha256": "5439a927ab63c23b9fa11048db40f4562a914febfbd635eec241e6a18ab6faa2",
+      "config_id": "6b85e97e15c07e4ba4af"
+    },
+    "optimized_source": {
+      "path": "exps/new_exp2/res/llama3_8b/decode_SS_s2048/config_W_star.json",
+      "sha256": "5adf407336f4ddf460ac9e4a7f99c1dd933393192b38fcbbfe787b0ac8a48cd9",
+      "topologies_sha256": "5439a927ab63c23b9fa11048db40f4562a914febfbd635eec241e6a18ab6faa2",
+      "config_id": "1d882e4aa53b981d0962"
+    },
+    "note": "Component capacity only; main inference figure uses the complete joint PD bottleneck, including KV.",
+    "mean_gemm_speedup": 2.0,
+    "same_W_deployment_mean_overlap_speedup": 1.0684068492508214,
+    "gemm_operator_count": 257,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "decode__llama3_8b__LS",
+    "model": "LLaMA3-8B",
+    "model_id": "llama3_8b",
+    "length_tag": "LS",
+    "condition": "LS=32768",
+    "sequence_length": 32768,
+    "estimate_source": "analytical_global_sigma_deployment",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "decode_capacity_component",
+    "performance_base": 2.656972267915399,
+    "performance_optimized": 2.6662628270913222,
+    "performance_unit": "complete_request_equivalents/s",
+    "system_speedup": 1.0034966714888645,
+    "baseline_parallelism": {
+      "parent_mesh": [
+        2,
+        5
+      ],
+      "TP": 10,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [],
+      "batch": 32,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": true
+    },
+    "optimized_parallelism": {
+      "parent_mesh": [
+        5,
+        2
+      ],
+      "TP": 10,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [],
+      "batch": 32,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": true
+    },
+    "baseline_source": {
+      "path": "exps/new_exp2/res/llama3_8b/decode_LS_s32768/config_base_star.json",
+      "sha256": "c4887a5a79517c58e2b2284ee92803dbb8d5a0b9ce5831869c93102e67bb5d0d",
+      "topologies_sha256": "c2e85735675c23d62a5443124a9b5c642a9348ddeaf1d38f15f5f07f5ffcc9b3",
+      "config_id": "6ad826b39c4cb4915a7d"
+    },
+    "optimized_source": {
+      "path": "exps/new_exp2/res/llama3_8b/decode_LS_s32768/config_W_star.json",
+      "sha256": "595afe23288fcedeb41a94fe6cf05869f2faa6d9df466d7e6560e8fb74571bc1",
+      "topologies_sha256": "c2e85735675c23d62a5443124a9b5c642a9348ddeaf1d38f15f5f07f5ffcc9b3",
+      "config_id": "8435243c61a7df050a4d"
+    },
+    "note": "Component capacity only; main inference figure uses the complete joint PD bottleneck, including KV.",
+    "mean_gemm_speedup": 1.252741626537133,
+    "same_W_deployment_mean_overlap_speedup": 1.2608704892099363,
+    "gemm_operator_count": 257,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "decode__gpt3_175b__SS",
+    "model": "GPT3-175B",
+    "model_id": "gpt3_175b",
+    "length_tag": "SS",
+    "condition": "SS=2048",
+    "sequence_length": 2048,
+    "estimate_source": "analytical_global_sigma_deployment",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "decode_capacity_component",
+    "performance_base": 3.016931252529794,
+    "performance_optimized": 3.1074880213797655,
+    "performance_unit": "complete_request_equivalents/s",
+    "system_speedup": 1.0300161857430583,
+    "baseline_parallelism": {
+      "parent_mesh": [
+        3,
+        5
+      ],
+      "TP": 15,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [],
+      "batch": 32,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": true
+    },
+    "optimized_parallelism": {
+      "parent_mesh": [
+        3,
+        5
+      ],
+      "TP": 15,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [],
+      "batch": 32,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": true
+    },
+    "baseline_source": {
+      "path": "exps/new_exp2/res/gpt3_175b/decode_SS_s2048/config_base_star.json",
+      "sha256": "32d84adc6feffdc2353861facf48d7be41e89eda30e8b4f76f47e4c714d703e9",
+      "topologies_sha256": "6a69b33222534c1e61577184fb6c8ad341d8fabe8c37a5f0ae8f142ba02ece95",
+      "config_id": "0ac8a2802f1e9f5612eb"
+    },
+    "optimized_source": {
+      "path": "exps/new_exp2/res/gpt3_175b/decode_SS_s2048/config_W_star.json",
+      "sha256": "45ca75a6d35d7fc9ffdd914cc8eff7fb9450cd1219180b6791fb2b650bf7eb6c",
+      "topologies_sha256": "6a69b33222534c1e61577184fb6c8ad341d8fabe8c37a5f0ae8f142ba02ece95",
+      "config_id": "82812b55ed1615b11593"
+    },
+    "note": "Component capacity only; main inference figure uses the complete joint PD bottleneck, including KV.",
+    "mean_gemm_speedup": 1.0458036288394592,
+    "same_W_deployment_mean_overlap_speedup": 1.0879715638361211,
+    "gemm_operator_count": 577,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "decode__gpt3_175b__LS",
+    "model": "GPT3-175B",
+    "model_id": "gpt3_175b",
+    "length_tag": "LS",
+    "condition": "LS=32768",
+    "sequence_length": 32768,
+    "estimate_source": "analytical_global_sigma_deployment",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "decode_capacity_component",
+    "performance_base": 0.17294866892609448,
+    "performance_optimized": 0.1734808384365882,
+    "performance_unit": "complete_request_equivalents/s",
+    "system_speedup": 1.0030770373301985,
+    "baseline_parallelism": {
+      "parent_mesh": [
+        6,
+        2
+      ],
+      "TP": 12,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [],
+      "batch": 2,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": false
+    },
+    "optimized_parallelism": {
+      "parent_mesh": [
+        2,
+        6
+      ],
+      "TP": 12,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [],
+      "batch": 2,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": false
+    },
+    "baseline_source": {
+      "path": "exps/new_exp2/res/gpt3_175b/decode_LS_s32768/config_base_star.json",
+      "sha256": "5d25b4bf664d461801bac134152f89008d88b9e63dca24b6ec82073a50550f68",
+      "topologies_sha256": "b2eb38e52cda2dfa5f6f5f74b561c4f6655cf06044c8622f7d75133c9262000d",
+      "config_id": "b02f0794f30dc28248e0"
+    },
+    "optimized_source": {
+      "path": "exps/new_exp2/res/gpt3_175b/decode_LS_s32768/config_W_star.json",
+      "sha256": "4b11409933b0f3d03e69ceb13804d6968881d9a057e6dca62c850f263ce26f01",
+      "topologies_sha256": "b2eb38e52cda2dfa5f6f5f74b561c4f6655cf06044c8622f7d75133c9262000d",
+      "config_id": "3779c233c6e01c91b50f"
+    },
+    "note": "Component capacity only; main inference figure uses the complete joint PD bottleneck, including KV.",
+    "mean_gemm_speedup": 1.0040242851862318,
+    "same_W_deployment_mean_overlap_speedup": 1.00790332797439,
+    "gemm_operator_count": 577,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "decode__llama3_1_405b__SS",
+    "model": "LLaMA3.1-405B",
+    "model_id": "llama3_1_405b",
+    "length_tag": "SS",
+    "condition": "SS=2048",
+    "sequence_length": 2048,
+    "estimate_source": "analytical_global_sigma_deployment",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "decode_capacity_component",
+    "performance_base": 2.9991659323002584,
+    "performance_optimized": 3.145272514664509,
+    "performance_unit": "complete_request_equivalents/s",
+    "system_speedup": 1.048715738195983,
+    "baseline_parallelism": {
+      "parent_mesh": [
+        4,
+        6
+      ],
+      "TP": 24,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [],
+      "batch": 64,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": true
+    },
+    "optimized_parallelism": {
+      "parent_mesh": [
+        4,
+        6
+      ],
+      "TP": 24,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [],
+      "batch": 64,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": true
+    },
+    "baseline_source": {
+      "path": "exps/new_exp2/res/llama3_1_405b/decode_SS_s2048/config_base_star.json",
+      "sha256": "49bd082c51ef2e577999bfb47da5d543109e099744c3827ba1b39d2ca1928c74",
+      "topologies_sha256": "83493e45c8a4f14acaf37c8c9cfb2d2da11f10986397009e38589264a00eb194",
+      "config_id": "e0e1f5ba3893f296cdc3"
+    },
+    "optimized_source": {
+      "path": "exps/new_exp2/res/llama3_1_405b/decode_SS_s2048/config_W_star.json",
+      "sha256": "39f79f9ea374b172d1227510ece30e9235fa8af1a23fb9281d2eedc5ed550ed0",
+      "topologies_sha256": "83493e45c8a4f14acaf37c8c9cfb2d2da11f10986397009e38589264a00eb194",
+      "config_id": "f7fc3128a5861852590d"
+    },
+    "note": "Component capacity only; main inference figure uses the complete joint PD bottleneck, including KV.",
+    "mean_gemm_speedup": 1.2415942995930467,
+    "same_W_deployment_mean_overlap_speedup": 1.340557313859492,
+    "gemm_operator_count": 1009,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "decode__llama3_1_405b__LS",
+    "model": "LLaMA3.1-405B",
+    "model_id": "llama3_1_405b",
+    "length_tag": "LS",
+    "condition": "LS=32768",
+    "sequence_length": 32768,
+    "estimate_source": "analytical_global_sigma_deployment",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "decode_capacity_component",
+    "performance_base": 0.11260260640809482,
+    "performance_optimized": 0.16077142465122854,
+    "performance_unit": "complete_request_equivalents/s",
+    "system_speedup": 1.4277771161758024,
+    "baseline_parallelism": {
+      "parent_mesh": [
+        4,
+        4
+      ],
+      "TP": 16,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [],
+      "batch": 2,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": false
+    },
+    "optimized_parallelism": {
+      "parent_mesh": [
+        4,
+        4
+      ],
+      "TP": 16,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [],
+      "batch": 4,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": false
+    },
+    "baseline_source": {
+      "path": "exps/new_exp2/res/llama3_1_405b/decode_LS_s32768/config_base_star.json",
+      "sha256": "fc2518defd364ed6e6b0243626236dac7f4951bfa0ec662aa652ee9602953b53",
+      "topologies_sha256": "7bea9d737cc8122a2bf1484ffda899201be32c12d980efaff00d8922e83ea5af",
+      "config_id": "a3528055298e74294f59"
+    },
+    "optimized_source": {
+      "path": "exps/new_exp2/res/llama3_1_405b/decode_LS_s32768/config_W_star.json",
+      "sha256": "854baa35701c67d2494958b890a6ac5e9c4dc37f250386cb1e277c28bea7e309",
+      "topologies_sha256": "7bea9d737cc8122a2bf1484ffda899201be32c12d980efaff00d8922e83ea5af",
+      "config_id": "70e8a2681e6755a9fc84"
+    },
+    "note": "Component capacity only; main inference figure uses the complete joint PD bottleneck, including KV.",
+    "mean_gemm_speedup": 1.8599200653074281,
+    "same_W_deployment_mean_overlap_speedup": 1.0640812285447914,
+    "gemm_operator_count": 1009,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "decode__mixtral_8x7b__SS",
+    "model": "Mixtral-8x7B",
+    "model_id": "mixtral_8x7b",
+    "length_tag": "SS",
+    "condition": "SS=2048",
+    "sequence_length": 2048,
+    "estimate_source": "analytical_global_sigma_deployment",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "decode_capacity_component",
+    "performance_base": 43.87870436981745,
+    "performance_optimized": 46.4536954493836,
+    "performance_unit": "complete_request_equivalents/s",
+    "system_speedup": 1.0586843006544513,
+    "baseline_parallelism": {
+      "parent_mesh": [
+        3,
+        6
+      ],
+      "TP": 18,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [
+        [
+          2,
+          9
+        ]
+      ],
+      "batch": 256,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": true
+    },
+    "optimized_parallelism": {
+      "parent_mesh": [
+        3,
+        6
+      ],
+      "TP": 18,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [
+        [
+          1,
+          18
+        ]
+      ],
+      "batch": 256,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": true
+    },
+    "baseline_source": {
+      "path": "exps/new_exp2/res/mixtral_8x7b/decode_SS_s2048/config_base_star.json",
+      "sha256": "9a2f90ceb8aa864ccba8a277523fe8c4d306d8337ea7edab287a78e542caf995",
+      "topologies_sha256": "a2387e4eaaa378beb7777b20cd3d31bddd448091031f5a3c13bdf1e8b5ebd1ea",
+      "config_id": "85d5531acf4353fb4ca4"
+    },
+    "optimized_source": {
+      "path": "exps/new_exp2/res/mixtral_8x7b/decode_SS_s2048/config_W_star.json",
+      "sha256": "c996386802e2ec132faabba80d09b403870e9668457662ae324ca7a0c0f4545d",
+      "topologies_sha256": "a2387e4eaaa378beb7777b20cd3d31bddd448091031f5a3c13bdf1e8b5ebd1ea",
+      "config_id": "7ae732dd09fd92a66839"
+    },
+    "note": "Component capacity only; main inference figure uses the complete joint PD bottleneck, including KV.",
+    "mean_gemm_speedup": 2.0503944158707452,
+    "same_W_deployment_mean_overlap_speedup": 1.8299481518657923,
+    "gemm_operator_count": 289,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "decode__mixtral_8x7b__LS",
+    "model": "Mixtral-8x7B",
+    "model_id": "mixtral_8x7b",
+    "length_tag": "LS",
+    "condition": "LS=32768",
+    "sequence_length": 32768,
+    "estimate_source": "analytical_global_sigma_deployment",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "decode_capacity_component",
+    "performance_base": 2.0468115877665234,
+    "performance_optimized": 2.053711932972175,
+    "performance_unit": "complete_request_equivalents/s",
+    "system_speedup": 1.003371265458381,
+    "baseline_parallelism": {
+      "parent_mesh": [
+        1,
+        5
+      ],
+      "TP": 5,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [
+        [
+          1,
+          5
+        ]
+      ],
+      "batch": 16,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": true
+    },
+    "optimized_parallelism": {
+      "parent_mesh": [
+        5,
+        2
+      ],
+      "TP": 10,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [
+        [
+          1,
+          10
+        ]
+      ],
+      "batch": 16,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": true
+    },
+    "baseline_source": {
+      "path": "exps/new_exp2/res/mixtral_8x7b/decode_LS_s32768/config_base_star.json",
+      "sha256": "06b1a0bf94a7c49693ea50f144b866159a261a09403941db764d0873cb166266",
+      "topologies_sha256": "ca3462b827633a8e1aadd8a355ef80782a8937fa8f3cc647426029d37916591f",
+      "config_id": "f1ab554fcc43646056dc"
+    },
+    "optimized_source": {
+      "path": "exps/new_exp2/res/mixtral_8x7b/decode_LS_s32768/config_W_star.json",
+      "sha256": "b0230f1b9a5a7f0471293156a926e513c1be32e21124ce8f6dbc552c396ad3c7",
+      "topologies_sha256": "ca3462b827633a8e1aadd8a355ef80782a8937fa8f3cc647426029d37916591f",
+      "config_id": "8a357aa868ab5a9826ee"
+    },
+    "note": "Component capacity only; main inference figure uses the complete joint PD bottleneck, including KV.",
+    "mean_gemm_speedup": 4.157823090474442,
+    "same_W_deployment_mean_overlap_speedup": 3.2469683950992065,
+    "gemm_operator_count": 289,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "decode__deepseek_v3__SS",
+    "model": "DeepSeek-V3",
+    "model_id": "deepseek_v3",
+    "length_tag": "SS",
+    "condition": "SS=2048",
+    "sequence_length": 2048,
+    "estimate_source": "analytical_only_mla",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "decode_capacity_component",
+    "performance_base": 6.808876433106933,
+    "performance_optimized": 7.274051953986534,
+    "performance_unit": "complete_request_equivalents/s",
+    "system_speedup": 1.0683189841157594,
+    "baseline_parallelism": {
+      "parent_mesh": [
+        6,
+        6
+      ],
+      "TP": 36,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [
+        [
+          4,
+          9
+        ]
+      ],
+      "batch": 128,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": true
+    },
+    "optimized_parallelism": {
+      "parent_mesh": [
+        6,
+        6
+      ],
+      "TP": 36,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [
+        [
+          4,
+          9
+        ]
+      ],
+      "batch": 128,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": true
+    },
+    "baseline_source": {
+      "path": "exps/new_exp2/res/deepseek_v3/decode_SS_s2048/config_base_star.json",
+      "sha256": "8944122b3b57bdffb65967b899f2f8a5a9171970fd26a14c6c95f7e445d44625",
+      "topologies_sha256": "723e64df7dee09b4a08bd5a7633a10e144aca126a78f6c225748c36076e43db3",
+      "config_id": "ae585745c3c0d42f7a0c"
+    },
+    "optimized_source": {
+      "path": "exps/new_exp2/res/deepseek_v3/decode_SS_s2048/config_W_star.json",
+      "sha256": "4a00ec9b49209e237d5ed69aea05c9ae243d478096fe570ed54906220979f83b",
+      "topologies_sha256": "723e64df7dee09b4a08bd5a7633a10e144aca126a78f6c225748c36076e43db3",
+      "config_id": "c18085697437b8c0aff3"
+    },
+    "note": "Component capacity only; main inference figure uses the complete joint PD bottleneck, including KV.",
+    "mean_gemm_speedup": 1.534343011774255,
+    "same_W_deployment_mean_overlap_speedup": 1.5621942821754868,
+    "gemm_operator_count": 785,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  },
+  {
+    "case_id": "decode__deepseek_v3__LS",
+    "model": "DeepSeek-V3",
+    "model_id": "deepseek_v3",
+    "length_tag": "LS",
+    "condition": "LS=32768",
+    "sequence_length": 32768,
+    "estimate_source": "analytical_only_mla",
+    "capacity_status": "capacity_feasible",
+    "simulation_invoked": false,
+    "workload": "decode_capacity_component",
+    "performance_base": 0.5435546417491919,
+    "performance_optimized": 0.577547338609088,
+    "performance_unit": "complete_request_equivalents/s",
+    "system_speedup": 1.0625377731123877,
+    "baseline_parallelism": {
+      "parent_mesh": [
+        5,
+        5
+      ],
+      "TP": 25,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [
+        [
+          1,
+          25
+        ]
+      ],
+      "batch": 1,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": true
+    },
+    "optimized_parallelism": {
+      "parent_mesh": [
+        5,
+        5
+      ],
+      "TP": 25,
+      "DP": 1,
+      "PP": 1,
+      "EP_expert_TP": [
+        [
+          1,
+          25
+        ]
+      ],
+      "batch": 1,
+      "micro_batch": 1,
+      "ZeRO": 0,
+      "recompute": "none",
+      "weight_padding": true
+    },
+    "baseline_source": {
+      "path": "exps/new_exp2/res/deepseek_v3/decode_LS_s32768/config_base_star.json",
+      "sha256": "abadca51cae3e46aebad921e5ccf910d7e3bac0fd07094c266973a5ffe2021da",
+      "topologies_sha256": "bc366df99172f2873d2a5bf1712a9444fd9922ad51c76206701bffe9a7cc648a",
+      "config_id": "66846d5646650a19db78"
+    },
+    "optimized_source": {
+      "path": "exps/new_exp2/res/deepseek_v3/decode_LS_s32768/config_W_star.json",
+      "sha256": "0cb1726de2da39046e8dd691d91788b9eed5fecf0aabd48443c30115a07aaeb5",
+      "topologies_sha256": "bc366df99172f2873d2a5bf1712a9444fd9922ad51c76206701bffe9a7cc648a",
+      "config_id": "1cc5336d64923daf4f77"
+    },
+    "note": "Component capacity only; main inference figure uses the complete joint PD bottleneck, including KV.",
+    "mean_gemm_speedup": 1.3446278679444557,
+    "same_W_deployment_mean_overlap_speedup": 1.4422829408701618,
+    "gemm_operator_count": 785,
+    "method": "unweighted arithmetic mean of matched logical GEMM FLOP/s ratios; equal work reduces to baseline/optimized time",
+    "matching_key": "phase, global layer index, GEMM name, role; recompute_fwd folds into fwd",
+    "baseline_unmatched": [],
+    "optimized_unmatched": [],
+    "scope": "GEMM only, including its attached TP communication service; no standalone A2A/norm/softmax/optimizer or EP composite operator"
+  }
+]

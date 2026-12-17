@@ -1,0 +1,30 @@
+{
+  "cases": 48,
+  "independently_optimized_configs": 96,
+  "all_original_objective_upper_bounds_preserved": true,
+  "simulation_invoked": false,
+  "padded_configs": 77,
+  "changed_TP": 73,
+  "changed_PP": 16,
+  "changed_DP": 14,
+  "exact_configs": 19,
+  "old_submesh_record_histogram": {
+    "1": 896,
+    "32": 1120,
+    "4": 920,
+    "9": 56,
+    "36": 112,
+    "2": 64,
+    "16": 80
+  },
+  "new_submesh_record_histogram": {
+    "9": 744,
+    "36": 1071,
+    "1": 320,
+    "32": 164,
+    "4": 16,
+    "18": 104
+  },
+  "old_pair_records": 3248,
+  "new_pair_records": 2419
+}

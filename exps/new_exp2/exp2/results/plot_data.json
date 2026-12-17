@@ -1,0 +1,46 @@
+{
+  "schema_version": "new_exp2.e2e_figures.v2",
+  "figures": [
+    {
+      "figure": "/workspace/exps/new_exp2/exp2/figures/training_e2e.svg",
+      "source_sha256": "9ec80cd55beab867d2c3b363c9334a02b781f2d4d0c5678d95c7bbe9e31a8c41",
+      "bar_metric": "valid_tokens/s",
+      "bar_scale": "log10, normalized to figure maximum",
+      "bar_log_floor": 0.01,
+      "line_metric": "system_speedup",
+      "bound_metric": "ideal_overlap_bound_speedup"
+    },
+    {
+      "figure": "/workspace/exps/new_exp2/exp2/figures/inference_request_e2e.svg",
+      "source_sha256": "3d53ae156cb9ea2b7ac7ef301f7194065ce651c37eb021ee7a7e051cf7943093",
+      "bar_metric": "generated_tokens/s",
+      "bar_scale": "log10, normalized to figure maximum",
+      "bar_log_floor": 0.001,
+      "line_metric": "system_speedup",
+      "bound_metric": "ideal_overlap_bound_speedup"
+    },
+    {
+      "figure": "/workspace/exps/new_exp2/exp2/figures/inference_prefill_e2e.svg",
+      "source_sha256": "e8e65ebc22522deff7a4bc0a271670f19315ed99ec164b27c7216f6ecaf2fd4d",
+      "bar_metric": "prefill instance latency s (same mesh/batch)",
+      "bar_scale": "log10, normalized to figure maximum",
+      "bar_log_floor": 0.001,
+      "line_metric": "system_speedup",
+      "bound_metric": "ideal_overlap_bound_speedup"
+    },
+    {
+      "figure": "/workspace/exps/new_exp2/exp2/figures/inference_decode_e2e.svg",
+      "source_sha256": "c62a2044d8b1f6309f570a296b6ee472e417d27763b57b92a32e56edc3db5c8c",
+      "bar_metric": "complete_request_equivalents/s",
+      "bar_scale": "log10, normalized to figure maximum",
+      "bar_log_floor": 0.001,
+      "line_metric": "system_speedup",
+      "bound_metric": "ideal_overlap_bound_speedup"
+    }
+  ],
+  "renderer_sha256": "457d2ef19546aae5206d7d02d12a343a2716dd7dd35b4282999cc9aefb839b4f",
+  "forked_from": "/workspace/exps/exp2/exp2_1/plot_results.py",
+  "system_speedup": "optimized throughput / baseline throughput (prefill: baseline latency / optimized latency on the same instance)",
+  "inference_main_metric": "joint PD complete generated tokens/s; P, full D and KV bottlenecks included",
+  "simulation_invoked": false
+}

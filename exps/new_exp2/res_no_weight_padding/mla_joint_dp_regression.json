@@ -1,0 +1,391 @@
+{
+  "cases": 48,
+  "all_checks_passed": true,
+  "strict_improvements": 0,
+  "results": [
+    {
+      "size": 1,
+      "phase": "training",
+      "kind": "dense",
+      "mode": "base",
+      "before_s": 0.001085311875,
+      "after_s": 0.001085311875
+    },
+    {
+      "size": 1,
+      "phase": "training",
+      "kind": "moe",
+      "mode": "base",
+      "before_s": 0.010769049374999999,
+      "after_s": 0.010769049374999999
+    },
+    {
+      "size": 1,
+      "phase": "training",
+      "kind": "dense",
+      "mode": "W",
+      "before_s": 0.001085311875,
+      "after_s": 0.001085311875
+    },
+    {
+      "size": 1,
+      "phase": "training",
+      "kind": "moe",
+      "mode": "W",
+      "before_s": 0.010769049374999999,
+      "after_s": 0.010769049374999999
+    },
+    {
+      "size": 1,
+      "phase": "prefill",
+      "kind": "dense",
+      "mode": "base",
+      "before_s": 0.000360170625,
+      "after_s": 0.000360170625
+    },
+    {
+      "size": 1,
+      "phase": "prefill",
+      "kind": "moe",
+      "mode": "base",
+      "before_s": 0.003588083125,
+      "after_s": 0.003588083125
+    },
+    {
+      "size": 1,
+      "phase": "prefill",
+      "kind": "dense",
+      "mode": "W",
+      "before_s": 0.000360170625,
+      "after_s": 0.000360170625
+    },
+    {
+      "size": 1,
+      "phase": "prefill",
+      "kind": "moe",
+      "mode": "W",
+      "before_s": 0.003588083125,
+      "after_s": 0.003588083125
+    },
+    {
+      "size": 1,
+      "phase": "decode",
+      "kind": "dense",
+      "mode": "base",
+      "before_s": 0.003865248,
+      "after_s": 0.003865248
+    },
+    {
+      "size": 1,
+      "phase": "decode",
+      "kind": "moe",
+      "mode": "base",
+      "before_s": 0.010410656,
+      "after_s": 0.010410656
+    },
+    {
+      "size": 1,
+      "phase": "decode",
+      "kind": "dense",
+      "mode": "W",
+      "before_s": 0.003865248,
+      "after_s": 0.003865248
+    },
+    {
+      "size": 1,
+      "phase": "decode",
+      "kind": "moe",
+      "mode": "W",
+      "before_s": 0.010410656,
+      "after_s": 0.010410656
+    },
+    {
+      "size": 4,
+      "phase": "training",
+      "kind": "dense",
+      "mode": "base",
+      "before_s": 0.00027608153675,
+      "after_s": 0.00027608153675
+    },
+    {
+      "size": 4,
+      "phase": "training",
+      "kind": "moe",
+      "mode": "base",
+      "before_s": 0.0026981589067499997,
+      "after_s": 0.0026981589067499997
+    },
+    {
+      "size": 4,
+      "phase": "training",
+      "kind": "dense",
+      "mode": "W",
+      "before_s": 0.00027132796875,
+      "after_s": 0.00027132796875
+    },
+    {
+      "size": 4,
+      "phase": "training",
+      "kind": "moe",
+      "mode": "W",
+      "before_s": 0.0026936227227499997,
+      "after_s": 0.0026936227227499997
+    },
+    {
+      "size": 4,
+      "phase": "prefill",
+      "kind": "dense",
+      "mode": "base",
+      "before_s": 9.155430425e-05,
+      "after_s": 9.155430425e-05
+    },
+    {
+      "size": 4,
+      "phase": "prefill",
+      "kind": "moe",
+      "mode": "base",
+      "before_s": 0.0008994336322500001,
+      "after_s": 0.0008994336322500001
+    },
+    {
+      "size": 4,
+      "phase": "prefill",
+      "kind": "dense",
+      "mode": "W",
+      "before_s": 9.004265625e-05,
+      "after_s": 9.004265625e-05
+    },
+    {
+      "size": 4,
+      "phase": "prefill",
+      "kind": "moe",
+      "mode": "W",
+      "before_s": 0.0008977544082500001,
+      "after_s": 0.0008977544082500001
+    },
+    {
+      "size": 4,
+      "phase": "decode",
+      "kind": "dense",
+      "mode": "base",
+      "before_s": 0.0009699486720000001,
+      "after_s": 0.0009699486720000001
+    },
+    {
+      "size": 4,
+      "phase": "decode",
+      "kind": "moe",
+      "mode": "base",
+      "before_s": 0.0026086499840000006,
+      "after_s": 0.0026086499840000006
+    },
+    {
+      "size": 4,
+      "phase": "decode",
+      "kind": "dense",
+      "mode": "W",
+      "before_s": 0.000966312,
+      "after_s": 0.000966312
+    },
+    {
+      "size": 4,
+      "phase": "decode",
+      "kind": "moe",
+      "mode": "W",
+      "before_s": 0.002604667008,
+      "after_s": 0.002604667008
+    },
+    {
+      "size": 16,
+      "phase": "training",
+      "kind": "dense",
+      "mode": "base",
+      "before_s": 7.27208881875e-05,
+      "after_s": 7.27208881875e-05
+    },
+    {
+      "size": 16,
+      "phase": "training",
+      "kind": "moe",
+      "mode": "base",
+      "before_s": 0.0007003488016875,
+      "after_s": 0.0007003488016875
+    },
+    {
+      "size": 16,
+      "phase": "training",
+      "kind": "dense",
+      "mode": "W",
+      "before_s": 6.79632421875e-05,
+      "after_s": 6.79632421875e-05
+    },
+    {
+      "size": 16,
+      "phase": "training",
+      "kind": "moe",
+      "mode": "W",
+      "before_s": 0.0006741149316875,
+      "after_s": 0.0006741149316875
+    },
+    {
+      "size": 16,
+      "phase": "prefill",
+      "kind": "dense",
+      "mode": "base",
+      "before_s": 2.4130568062499998e-05,
+      "after_s": 2.4130568062499998e-05
+    },
+    {
+      "size": 16,
+      "phase": "prefill",
+      "kind": "moe",
+      "mode": "base",
+      "before_s": 0.00023553875506250003,
+      "after_s": 0.00023553875506250003
+    },
+    {
+      "size": 16,
+      "phase": "prefill",
+      "kind": "dense",
+      "mode": "W",
+      "before_s": 2.2620821499999997e-05,
+      "after_s": 2.2620821499999997e-05
+    },
+    {
+      "size": 16,
+      "phase": "prefill",
+      "kind": "moe",
+      "mode": "W",
+      "before_s": 0.00022489916506250002,
+      "after_s": 0.00022489916506250002
+    },
+    {
+      "size": 16,
+      "phase": "decode",
+      "kind": "dense",
+      "mode": "base",
+      "before_s": 0.000245563792,
+      "after_s": 0.000245563792
+    },
+    {
+      "size": 16,
+      "phase": "decode",
+      "kind": "moe",
+      "mode": "base",
+      "before_s": 0.0006758730400000002,
+      "after_s": 0.0006758730400000002
+    },
+    {
+      "size": 16,
+      "phase": "decode",
+      "kind": "dense",
+      "mode": "W",
+      "before_s": 0.000241578,
+      "after_s": 0.000241578
+    },
+    {
+      "size": 16,
+      "phase": "decode",
+      "kind": "moe",
+      "mode": "W",
+      "before_s": 0.0006531185120000001,
+      "after_s": 0.0006531185120000001
+    },
+    {
+      "size": 32,
+      "phase": "training",
+      "kind": "dense",
+      "mode": "base",
+      "before_s": 3.8863228093749994e-05,
+      "after_s": 3.8863228093749994e-05
+    },
+    {
+      "size": 32,
+      "phase": "training",
+      "kind": "moe",
+      "mode": "base",
+      "before_s": 0.00036639349084375004,
+      "after_s": 0.00036639349084375004
+    },
+    {
+      "size": 32,
+      "phase": "training",
+      "kind": "dense",
+      "mode": "W",
+      "before_s": 3.4051621093749995e-05,
+      "after_s": 3.4051621093749995e-05
+    },
+    {
+      "size": 32,
+      "phase": "training",
+      "kind": "moe",
+      "mode": "W",
+      "before_s": 0.00033772021884375005,
+      "after_s": 0.00033772021884375005
+    },
+    {
+      "size": 32,
+      "phase": "prefill",
+      "kind": "dense",
+      "mode": "base",
+      "before_s": 1.291046803125e-05,
+      "after_s": 1.291046803125e-05
+    },
+    {
+      "size": 32,
+      "phase": "prefill",
+      "kind": "moe",
+      "mode": "base",
+      "before_s": 0.00012446467953125,
+      "after_s": 0.00012446467953125
+    },
+    {
+      "size": 32,
+      "phase": "prefill",
+      "kind": "dense",
+      "mode": "W",
+      "before_s": 1.139095703125e-05,
+      "after_s": 1.139095703125e-05
+    },
+    {
+      "size": 32,
+      "phase": "prefill",
+      "kind": "moe",
+      "mode": "W",
+      "before_s": 0.00011290564753125002,
+      "after_s": 0.00011290564753125002
+    },
+    {
+      "size": 32,
+      "phase": "decode",
+      "kind": "dense",
+      "mode": "base",
+      "before_s": 0.000124829768,
+      "after_s": 0.000124829768
+    },
+    {
+      "size": 32,
+      "phase": "decode",
+      "kind": "moe",
+      "mode": "base",
+      "before_s": 0.00035360786400000005,
+      "after_s": 0.00035360786400000005
+    },
+    {
+      "size": 32,
+      "phase": "decode",
+      "kind": "dense",
+      "mode": "W",
+      "before_s": 0.000120789,
+      "after_s": 0.000120789
+    },
+    {
+      "size": 32,
+      "phase": "decode",
+      "kind": "moe",
+      "mode": "W",
+      "before_s": 0.00032808290400000007,
+      "after_s": 0.00032808290400000007
+    }
+  ]
+}

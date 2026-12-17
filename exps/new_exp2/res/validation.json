@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "input_digest": "b1a04553787538decb0c",
+  "checks": {
+    "joint_PD_budget_geometry_SLO_capacity": 24,
+    "padding_accounted_layers": 4548,
+    "padding_bound_GEMMs": 56104,
+    "resident_KV_configs": 48,
+    "configs": 72,
+    "physical_topologies": 392,
+    "cases": 36
+  },
+  "representative_pairs": 441,
+  "full_pairs": 3315,
+  "simulation_invoked": false
+}

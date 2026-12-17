@@ -1,0 +1,82 @@
+{
+  "schema_version": "mesh_overlap.resource_bounded_experiment.v1",
+  "model_manifest_directory": "exps/exp2/exp2_1/manifests/models",
+  "lengths": {
+    "SS": 2048,
+    "LS": 32768
+  },
+  "training": {
+    "global_batch": 1024,
+    "micro_batches": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "wafer_budgets": {
+      "llama2_7b": 1,
+      "llama3_8b": 1,
+      "gpt3_175b": 2,
+      "llama3_1_405b": 4,
+      "mixtral_8x7b": 1,
+      "deepseek_v3": 6
+    },
+    "min_tp_degree": 2,
+    "min_expert_tp_degree": 2
+  },
+  "serving": {
+    "wafer_budgets": {
+      "llama2_7b": 1,
+      "llama3_8b": 1,
+      "gpt3_175b": 1,
+      "llama3_1_405b": 2,
+      "mixtral_8x7b": 1,
+      "deepseek_v3": 2
+    },
+    "prefill_batches": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "decode_batches": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128,
+      256,
+      512,
+      1024
+    ],
+    "output_tokens": 512,
+    "ttft_limits_s": {
+      "SS": 2.0,
+      "LS": 20.0
+    },
+    "tpot_limit_s": 0.05,
+    "kv_bandwidth_fraction": 0.25,
+    "capacity_headroom": 0.8,
+    "placement_domain": "one axis-aligned P/D band cut per wafer, or whole-wafer P/D; canonical rectangular tiling within each region",
+    "decode_context": "worst-case prompt_length + output_tokens - 1; first output token produced by prefill",
+    "KV_policy": "uniform fractional all-source-die to all-destination-die XY/BFS routing; fixed first-active-die inter-wafer gateway; synchronous prefill batch drain",
+    "min_tp_degree": 2,
+    "min_expert_tp_degree": 2
+  },
+  "provenance": {
+    "lengths": "paper/main.pdf: SS=2048, LS=32768; shapes beyond native model context are mathematical extrapolations",
+    "budgets": "exps/new_exp2/plan/workload.md and user-approved benchmark budgets",
+    "batch_and_service_limits": "User-approved benchmark settings; not parameters stated by the paper",
+    "search_menus": "Explicit finite powers-of-two menus; optimal only in this domain",
+    "capacity_headroom_and_network_partition": "Explicit configurable analytical assumptions, not measured calibration",
+    "no_queue_model": "Service-time-constrained steady-state capacity proxy; no claim of p95/p99 SLO verification or trace-driven goodput",
+    "weight_padding": "Union of exact storage and existing shared parent-TP-aligned padding policy",
+    "simulation_invoked": false,
+    "TP_constraint": "User-required hard lower bound TP>=2 for dense instances and every expert TP group, in training/prefill/decode; EP=1 remains legal."
+  }
+}

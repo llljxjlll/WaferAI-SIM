@@ -1,0 +1,5 @@
+{
+  "baseline_directory": "../res_no_weight_padding",
+  "baseline_input_digest": "ebfbf9b8fb41e5b2861d",
+  "description": "All 48 scenarios are rerun. New domain adds optional shared instance-TP-aligned weight storage; original exact-weight configurations remain available."
+}

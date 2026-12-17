@@ -1,0 +1,97 @@
+{
+  "case_count": 192,
+  "failure_count": 0,
+  "family_counts": {
+    "exp1_1": 176,
+    "exp1_2": 16
+  },
+  "optimized_mechanisms": {
+    "rho": 91,
+    "rho+rho": 86,
+    "rho+epsilon": 2,
+    "epsilon+rho": 5,
+    "pi": 8
+  },
+  "optimized_phi": {
+    "grid": 192
+  },
+  "dense_collectives_by_gemm_position": {
+    "first": {
+      "reduce_scatter": 16,
+      "all_gather": 22,
+      "reduce_scatter+all_gather": 20,
+      "all_gather+all_gather": 18,
+      "all_gather+reduce_scatter": 12
+    },
+    "second": {
+      "reduce_scatter": 37,
+      "all_gather": 8,
+      "all_gather+reduce_scatter": 36,
+      "reduce_scatter+all_gather": 6,
+      "all_gather+all_gather": 1
+    }
+  },
+  "no_overlap_speedup_range": [
+    1.0067567468492706,
+    1.895740209767875
+  ],
+  "grid_epsilon_speedup_range": [
+    0.523944842188611,
+    2.995112627840985
+  ],
+  "family_speedup_summary": {
+    "exp1_1": {
+      "cases": 176,
+      "median_vs_no_overlap": 1.189008073173245,
+      "median_vs_grid_epsilon": 1.1340879657460685,
+      "optimized_faster_than_no_overlap": 176,
+      "serial_and_optimized_equal_within_tolerance": 0,
+      "median_joint_rerank_gain": 1.014130103104598,
+      "median_pure_compute_fraction": 0.6840375935210115,
+      "median_ideal_overlap_attainment": 0.81585413153457,
+      "median_resource_floor_fraction": 0.9999999999999999,
+      "median_overlap_speedup_upper_bound": 1.5194650449106102,
+      "resource_bottlenecks": {
+        "NoC_link": 123,
+        "padded_compute": 29,
+        "SRAM_port": 22,
+        "DTE_endpoint": 2
+      }
+    },
+    "exp1_2": {
+      "cases": 16,
+      "median_vs_no_overlap": 1.4362813587697825,
+      "median_vs_grid_epsilon": 1.227163104469919,
+      "optimized_faster_than_no_overlap": 16,
+      "serial_and_optimized_equal_within_tolerance": 0,
+      "median_joint_rerank_gain": 1.0,
+      "median_pure_compute_fraction": 0.555431067668713,
+      "median_ideal_overlap_attainment": 0.9847411973372744,
+      "median_resource_floor_fraction": 0.9810664261646731,
+      "median_overlap_speedup_upper_bound": 1.5042089303717394,
+      "resource_bottlenecks": {
+        "NoC_link": 9,
+        "padded_compute": 6,
+        "SRAM_port": 1
+      }
+    }
+  },
+  "memory_mode": "hbm_service_excluded_from_all_compared_times",
+  "intra_die_multistream_contention_simulated": true,
+  "optimized_core_group_modes": {
+    "no_partition_placed": 184,
+    "phase_switch": 7,
+    "static_partition": 1
+  },
+  "joint_selection_changed_count": 110,
+  "no_overlap_reference": "same_sigma_and_core_mapping_isolated_compute_then_collective",
+  "ideal_no_overlap_reference": "theoretical_compute_plus_ideal_physical_collective",
+  "limitations": [
+    "analytical scheduler coefficients are not target calibrated",
+    "HBM service time is excluded; capacity is audited separately",
+    "4x4 NoC/SRAM/DTE contention uses an uncalibrated fluid replay, not a cycle simulator",
+    "joint rerank uses mesh-search witnesses; pruning does not certify a joint-resource optimum",
+    "MoE physical D2D routes replay nine simultaneous EP groups on the 6x6 wafer",
+    "MoE transit dies use four NoC router lanes without endpoint DTE or SRAM staging; packet-level backpressure is not simulated"
+  ]
+}

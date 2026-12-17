@@ -1,0 +1,6713 @@
+{
+  "joint_service_capacity_optimized": true,
+  "queue_slo_verified": false,
+  "deployments": [
+    {
+      "model": "deepseek_v3",
+      "tag": "LS",
+      "prompt_length": 32768,
+      "output_tokens": 512,
+      "wafer_budget": 2,
+      "objective": "SLO-constrained deterministic capacity proxy; no queue/tail model",
+      "joint_goodput_optimized": false,
+      "joint_service_capacity_optimized": true,
+      "modes": {
+        "base": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  6,
+                  6
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 1,
+                "shape": [
+                  5,
+                  5
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    4,
+                    4
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 0.3875316179345831,
+            "admitted_requests_s": 0.31002529434766646,
+            "prefill_capacity_requests_s": 0.3875316179345831,
+            "decode_capacity_requests_s": 0.5435546417491919,
+            "KV_capacity_requests_s": 10.856948046519454,
+            "KV_bytes_per_request": 2302672896,
+            "KV_handoff_service_s": 0.36842877935999274,
+            "TTFT_service_s": 10.690167225680046,
+            "TPOT_worst_context_s": 0.003600276793017607,
+            "queue_slo_verified": false,
+            "prefill_replicas": 1,
+            "decode_replicas": 1
+          },
+          "prefill_batch": 4,
+          "decode_batch": 1
+        },
+        "W": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  6,
+                  6
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 1,
+                "shape": [
+                  5,
+                  5
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    4,
+                    4
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 0.4347768754215433,
+            "admitted_requests_s": 0.3478215003372347,
+            "prefill_capacity_requests_s": 0.4347768754215433,
+            "decode_capacity_requests_s": 0.577547338609088,
+            "KV_capacity_requests_s": 10.856948046519454,
+            "KV_bytes_per_request": 2302672896,
+            "KV_handoff_service_s": 0.7368564427199854,
+            "TTFT_service_s": 19.137099078079792,
+            "TPOT_worst_context_s": 0.0033883753445034413,
+            "queue_slo_verified": false,
+            "prefill_replicas": 1,
+            "decode_replicas": 1
+          },
+          "prefill_batch": 8,
+          "decode_batch": 1
+        }
+      },
+      "stats": {
+        "capacity_lower_rejections": 494,
+        "solved_profiles": 92,
+        "joint_candidates": 200,
+        "fleet_capacity_bound_pruned": 20
+      },
+      "simulation_invoked": false
+    },
+    {
+      "model": "deepseek_v3",
+      "tag": "SS",
+      "prompt_length": 2048,
+      "output_tokens": 512,
+      "wafer_budget": 2,
+      "objective": "SLO-constrained deterministic capacity proxy; no queue/tail model",
+      "joint_goodput_optimized": false,
+      "joint_service_capacity_optimized": true,
+      "modes": {
+        "base": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  4,
+                  6
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 1,
+                "shape": [
+                  6,
+                  6
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 6.808876433106933,
+            "admitted_requests_s": 5.447101146485547,
+            "prefill_capacity_requests_s": 13.662590246711307,
+            "decode_capacity_requests_s": 6.808876433106933,
+            "KV_capacity_requests_s": 173.71116874430612,
+            "KV_bytes_per_request": 143917056,
+            "KV_handoff_service_s": 0.005757798240000057,
+            "TTFT_service_s": 0.0789503614320864,
+            "TPOT_worst_context_s": 0.03678863014353557,
+            "queue_slo_verified": false,
+            "prefill_replicas": 1,
+            "decode_replicas": 1
+          },
+          "prefill_batch": 1,
+          "decode_batch": 128
+        },
+        "W": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  4,
+                  6
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 1,
+                "shape": [
+                  6,
+                  6
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 7.274051953986534,
+            "admitted_requests_s": 5.819241563189228,
+            "prefill_capacity_requests_s": 16.031499523726833,
+            "decode_capacity_requests_s": 7.274051953986534,
+            "KV_capacity_requests_s": 173.71116874430612,
+            "KV_bytes_per_request": 143917056,
+            "KV_handoff_service_s": 0.005757798240000057,
+            "TTFT_service_s": 0.06813499499068372,
+            "TPOT_worst_context_s": 0.03443599775958795,
+            "queue_slo_verified": false,
+            "prefill_replicas": 1,
+            "decode_replicas": 1
+          },
+          "prefill_batch": 1,
+          "decode_batch": 128
+        }
+      },
+      "stats": {
+        "capacity_lower_rejections": 457,
+        "solved_profiles": 166,
+        "joint_candidates": 576,
+        "fleet_capacity_bound_pruned": 54
+      },
+      "simulation_invoked": false
+    },
+    {
+      "model": "gpt3_175b",
+      "tag": "LS",
+      "prompt_length": 32768,
+      "output_tokens": 512,
+      "wafer_budget": 1,
+      "objective": "SLO-constrained deterministic capacity proxy; no queue/tail model",
+      "joint_goodput_optimized": false,
+      "joint_service_capacity_optimized": true,
+      "modes": {
+        "base": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  6,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  6,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 0,
+                "shape": [
+                  6,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 0.16720249092284847,
+            "admitted_requests_s": 0.1337619927382788,
+            "prefill_capacity_requests_s": 0.16720249092284847,
+            "decode_capacity_requests_s": 0.17294866892609448,
+            "KV_capacity_requests_s": 9.701276818911241,
+            "KV_bytes_per_request": 154618822656,
+            "KV_handoff_service_s": 0.20615853020799985,
+            "TTFT_service_s": 12.167702816787148,
+            "TPOT_worst_context_s": 0.022630381309992845,
+            "queue_slo_verified": false,
+            "prefill_replicas": 2,
+            "decode_replicas": 1
+          },
+          "prefill_batch": 1,
+          "decode_batch": 2
+        },
+        "W": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  4,
+                  6
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 0,
+                "shape": [
+                  2,
+                  6
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 0.1731737925397621,
+            "admitted_requests_s": 0.13853903403180967,
+            "prefill_capacity_requests_s": 0.1731737925397621,
+            "decode_capacity_requests_s": 0.1734808384365882,
+            "KV_capacity_requests_s": 9.701276818911241,
+            "KV_bytes_per_request": 154618822656,
+            "KV_handoff_service_s": 0.20615853020799985,
+            "TTFT_service_s": 11.755250172009308,
+            "TPOT_worst_context_s": 0.022560960392659504,
+            "queue_slo_verified": false,
+            "prefill_replicas": 1,
+            "decode_replicas": 1
+          },
+          "prefill_batch": 2,
+          "decode_batch": 2
+        }
+      },
+      "stats": {
+        "capacity_lower_rejections": 470,
+        "solved_profiles": 232,
+        "joint_candidates": 60,
+        "fleet_capacity_bound_pruned": 163
+      },
+      "simulation_invoked": false
+    },
+    {
+      "model": "gpt3_175b",
+      "tag": "SS",
+      "prompt_length": 2048,
+      "output_tokens": 512,
+      "wafer_budget": 1,
+      "objective": "SLO-constrained deterministic capacity proxy; no queue/tail model",
+      "joint_goodput_optimized": false,
+      "joint_service_capacity_optimized": true,
+      "modes": {
+        "base": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  3,
+                  3
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  3,
+                  3
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 0,
+                "shape": [
+                  3,
+                  5
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    5,
+                    4
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 2.9799264972066255,
+            "admitted_requests_s": 2.3839411977653007,
+            "prefill_capacity_requests_s": 2.9799264972066255,
+            "decode_capacity_requests_s": 3.016931252529794,
+            "KV_capacity_requests_s": 129.350357585483,
+            "KV_bytes_per_request": 9663676416,
+            "KV_handoff_service_s": 0.030923864531200027,
+            "TTFT_service_s": 1.373238852417508,
+            "TPOT_worst_context_s": 0.020756955978078997,
+            "queue_slo_verified": false,
+            "prefill_replicas": 2,
+            "decode_replicas": 1
+          },
+          "prefill_batch": 2,
+          "decode_batch": 32
+        },
+        "W": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  3,
+                  3
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  3,
+                  3
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 0,
+                "shape": [
+                  3,
+                  5
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    5,
+                    4
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 3.085428457849016,
+            "admitted_requests_s": 2.468342766279213,
+            "prefill_capacity_requests_s": 3.085428457849016,
+            "decode_capacity_requests_s": 3.1074880213797655,
+            "KV_capacity_requests_s": 129.350357585483,
+            "KV_bytes_per_request": 9663676416,
+            "KV_handoff_service_s": 0.030923864531200027,
+            "TTFT_service_s": 1.3273402471001774,
+            "TPOT_worst_context_s": 0.0201520677688233,
+            "queue_slo_verified": false,
+            "prefill_replicas": 2,
+            "decode_replicas": 1
+          },
+          "prefill_batch": 2,
+          "decode_batch": 32
+        }
+      },
+      "stats": {
+        "capacity_lower_rejections": 325,
+        "solved_profiles": 678,
+        "joint_candidates": 1304,
+        "fleet_capacity_bound_pruned": 888
+      },
+      "simulation_invoked": false
+    },
+    {
+      "model": "llama2_7b",
+      "tag": "LS",
+      "prompt_length": 32768,
+      "output_tokens": 512,
+      "wafer_budget": 1,
+      "objective": "SLO-constrained deterministic capacity proxy; no queue/tail model",
+      "joint_goodput_optimized": false,
+      "joint_service_capacity_optimized": true,
+      "modes": {
+        "base": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    0
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    4
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    0
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    2
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    4
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    0
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    2
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    4
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    0
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    2
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    4
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    5
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 2.680086104508757,
+            "admitted_requests_s": 2.1440688836070056,
+            "prefill_capacity_requests_s": 2.680086104508757,
+            "decode_capacity_requests_s": 2.7627378870558763,
+            "KV_capacity_requests_s": 87.31149137020117,
+            "KV_bytes_per_request": 17179869184,
+            "KV_handoff_service_s": 0.5497559138879996,
+            "TTFT_service_s": 18.459628256888003,
+            "TPOT_worst_context_s": 0.01700006798266666,
+            "queue_slo_verified": false,
+            "prefill_replicas": 24,
+            "decode_replicas": 6
+          },
+          "prefill_batch": 2,
+          "decode_batch": 4
+        },
+        "W": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  2,
+                  4
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  2,
+                  4
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  2,
+                  4
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 0,
+                "shape": [
+                  6,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 2.6800980759981106,
+            "admitted_requests_s": 2.1440784607984886,
+            "prefill_capacity_requests_s": 2.6800980759981106,
+            "decode_capacity_requests_s": 2.7598967911625487,
+            "KV_capacity_requests_s": 87.31149137020117,
+            "KV_bytes_per_request": 17179869184,
+            "KV_handoff_service_s": 0.27487800694399983,
+            "TTFT_service_s": 9.229774178444002,
+            "TPOT_worst_context_s": 0.0028362613684583347,
+            "queue_slo_verified": false,
+            "prefill_replicas": 3,
+            "decode_replicas": 1
+          },
+          "prefill_batch": 8,
+          "decode_batch": 4
+        }
+      },
+      "stats": {
+        "solved_profiles": 798,
+        "capacity_lower_rejections": 209,
+        "joint_candidates": 1522,
+        "fleet_capacity_bound_pruned": 9982
+      },
+      "simulation_invoked": false
+    },
+    {
+      "model": "llama2_7b",
+      "tag": "SS",
+      "prompt_length": 2048,
+      "output_tokens": 512,
+      "wafer_budget": 1,
+      "objective": "SLO-constrained deterministic capacity proxy; no queue/tail model",
+      "joint_goodput_optimized": false,
+      "joint_service_capacity_optimized": true,
+      "modes": {
+        "base": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  5
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    4
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  5
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    4
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  5
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 53.75718309638404,
+            "admitted_requests_s": 43.00574647710724,
+            "prefill_capacity_requests_s": 59.311367462868354,
+            "decode_capacity_requests_s": 53.75718309638404,
+            "KV_capacity_requests_s": 1396.9838619232166,
+            "KV_bytes_per_request": 1073741824,
+            "KV_handoff_service_s": 0.0021475836480000015,
+            "TTFT_service_s": 0.05272810688206872,
+            "TPOT_worst_context_s": 0.020968389722666677,
+            "queue_slo_verified": false,
+            "prefill_replicas": 3,
+            "decode_replicas": 9
+          },
+          "prefill_batch": 1,
+          "decode_batch": 64
+        },
+        "W": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    2
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    4
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    0
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    2
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    4
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    0
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    4
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    5
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 53.97155281561725,
+            "admitted_requests_s": 43.177242252493805,
+            "prefill_capacity_requests_s": 78.43632656917802,
+            "decode_capacity_requests_s": 53.97155281561725,
+            "KV_capacity_requests_s": 1396.9838619232162,
+            "KV_bytes_per_request": 1073741824,
+            "KV_handoff_service_s": 0.012885001888000014,
+            "TTFT_service_s": 0.24237050672133317,
+            "TPOT_worst_context_s": 0.02088510533333334,
+            "queue_slo_verified": false,
+            "prefill_replicas": 18,
+            "decode_replicas": 9
+          },
+          "prefill_batch": 1,
+          "decode_batch": 64
+        }
+      },
+      "stats": {
+        "solved_profiles": 1146,
+        "capacity_lower_rejections": 75,
+        "joint_candidates": 1036,
+        "fleet_capacity_bound_pruned": 10043
+      },
+      "simulation_invoked": false
+    },
+    {
+      "model": "llama3_1_405b",
+      "tag": "LS",
+      "prompt_length": 32768,
+      "output_tokens": 512,
+      "wafer_budget": 2,
+      "objective": "SLO-constrained deterministic capacity proxy; no queue/tail model",
+      "joint_goodput_optimized": false,
+      "joint_service_capacity_optimized": true,
+      "modes": {
+        "base": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  6,
+                  6
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 1,
+                "shape": [
+                  4,
+                  4
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 0.11221631323505711,
+            "admitted_requests_s": 0.08977305058804569,
+            "prefill_capacity_requests_s": 0.11221631323505711,
+            "decode_capacity_requests_s": 0.11260260640809482,
+            "KV_capacity_requests_s": 1.4782898009769314,
+            "KV_bytes_per_request": 16911433728,
+            "KV_handoff_service_s": 1.3529158102400172,
+            "TTFT_service_s": 19.175636432068348,
+            "TPOT_worst_context_s": 0.03475847007189583,
+            "queue_slo_verified": false,
+            "prefill_replicas": 1,
+            "decode_replicas": 1
+          },
+          "prefill_batch": 2,
+          "decode_batch": 2
+        },
+        "W": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  6,
+                  6
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 1,
+                "shape": [
+                  4,
+                  4
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 0.12306657780030193,
+            "admitted_requests_s": 0.09845326224024155,
+            "prefill_capacity_requests_s": 0.12306657780030193,
+            "decode_capacity_requests_s": 0.16077142465122854,
+            "KV_capacity_requests_s": 1.4782898009769314,
+            "KV_bytes_per_request": 16911433728,
+            "KV_handoff_service_s": 1.3529158102400172,
+            "TTFT_service_s": 17.60428182486477,
+            "TPOT_worst_context_s": 0.04868893005512495,
+            "queue_slo_verified": false,
+            "prefill_replicas": 1,
+            "decode_replicas": 1
+          },
+          "prefill_batch": 2,
+          "decode_batch": 4
+        }
+      },
+      "stats": {
+        "capacity_lower_rejections": 454,
+        "solved_profiles": 184,
+        "joint_candidates": 434,
+        "fleet_capacity_bound_pruned": 63
+      },
+      "simulation_invoked": false
+    },
+    {
+      "model": "llama3_1_405b",
+      "tag": "SS",
+      "prompt_length": 2048,
+      "output_tokens": 512,
+      "wafer_budget": 2,
+      "objective": "SLO-constrained deterministic capacity proxy; no queue/tail model",
+      "joint_goodput_optimized": false,
+      "joint_service_capacity_optimized": true,
+      "modes": {
+        "base": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  6,
+                  3
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    5,
+                    2
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  6,
+                  3
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 1,
+                "shape": [
+                  4,
+                  6
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 2.591009563789162,
+            "admitted_requests_s": 2.07280765103133,
+            "prefill_capacity_requests_s": 2.591009563789162,
+            "decode_capacity_requests_s": 2.9991659323002584,
+            "KV_capacity_requests_s": 23.652636815630963,
+            "KV_bytes_per_request": 1056964608,
+            "KV_handoff_service_s": 0.1691154532800017,
+            "TTFT_service_s": 1.7129152353812658,
+            "TPOT_worst_context_s": 0.04175981630307629,
+            "queue_slo_verified": false,
+            "prefill_replicas": 2,
+            "decode_replicas": 1
+          },
+          "prefill_batch": 2,
+          "decode_batch": 64
+        },
+        "W": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  6,
+                  3
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    5,
+                    2
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  6,
+                  3
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 1,
+                "shape": [
+                  4,
+                  6
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 2.76254884434143,
+            "admitted_requests_s": 2.210039075473144,
+            "prefill_capacity_requests_s": 2.76254884434143,
+            "decode_capacity_requests_s": 3.145272514664509,
+            "KV_capacity_requests_s": 23.652636815630963,
+            "KV_bytes_per_request": 1056964608,
+            "KV_handoff_service_s": 0.1691154532800017,
+            "TTFT_service_s": 1.6170536528862312,
+            "TPOT_worst_context_s": 0.03981995767023786,
+            "queue_slo_verified": false,
+            "prefill_replicas": 2,
+            "decode_replicas": 1
+          },
+          "prefill_batch": 2,
+          "decode_batch": 64
+        }
+      },
+      "stats": {
+        "capacity_lower_rejections": 382,
+        "solved_profiles": 338,
+        "joint_candidates": 928,
+        "fleet_capacity_bound_pruned": 380
+      },
+      "simulation_invoked": false
+    },
+    {
+      "model": "llama3_8b",
+      "tag": "LS",
+      "prompt_length": 32768,
+      "output_tokens": 512,
+      "wafer_budget": 1,
+      "objective": "SLO-constrained deterministic capacity proxy; no queue/tail model",
+      "joint_goodput_optimized": false,
+      "joint_service_capacity_optimized": true,
+      "modes": {
+        "base": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    2
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    4
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    0
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    2
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    4
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    0
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    4
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    0
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    2
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    4
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    5
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 0,
+                "shape": [
+                  2,
+                  5
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    5,
+                    4
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 2.6035692456012396,
+            "admitted_requests_s": 2.082855396480992,
+            "prefill_capacity_requests_s": 2.6035692456012396,
+            "decode_capacity_requests_s": 2.656972267915399,
+            "KV_capacity_requests_s": 291.03830456733675,
+            "KV_bytes_per_request": 4294967296,
+            "KV_handoff_service_s": 0.1649268441664002,
+            "TTFT_service_s": 18.601156293833064,
+            "TPOT_worst_context_s": 0.02356904885830206,
+            "queue_slo_verified": false,
+            "prefill_replicas": 24,
+            "decode_replicas": 1
+          },
+          "prefill_batch": 2,
+          "decode_batch": 32
+        },
+        "W": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  2,
+                  4
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  2,
+                  4
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  2,
+                  4
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 0,
+                "shape": [
+                  5,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 2.6036145272551865,
+            "admitted_requests_s": 2.082891621804149,
+            "prefill_capacity_requests_s": 2.6036145272551865,
+            "decode_capacity_requests_s": 2.6662628270913222,
+            "KV_capacity_requests_s": 349.2459654808042,
+            "KV_bytes_per_request": 4294967296,
+            "KV_handoff_service_s": 0.06871957673600004,
+            "TTFT_service_s": 9.286673981569333,
+            "TPOT_worst_context_s": 0.023486922804968762,
+            "queue_slo_verified": false,
+            "prefill_replicas": 3,
+            "decode_replicas": 1
+          },
+          "prefill_batch": 8,
+          "decode_batch": 32
+        }
+      },
+      "stats": {
+        "solved_profiles": 994,
+        "capacity_lower_rejections": 133,
+        "joint_candidates": 3028,
+        "fleet_capacity_bound_pruned": 9914
+      },
+      "simulation_invoked": false
+    },
+    {
+      "model": "llama3_8b",
+      "tag": "SS",
+      "prompt_length": 2048,
+      "output_tokens": 512,
+      "wafer_budget": 1,
+      "objective": "SLO-constrained deterministic capacity proxy; no queue/tail model",
+      "joint_goodput_optimized": false,
+      "joint_service_capacity_optimized": true,
+      "modes": {
+        "base": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  5
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    4
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  5
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    4
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  5
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    0
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    2
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    4
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    0
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    2
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    4
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    0
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    2
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    4
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  1
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    5
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 52.8161399357309,
+            "admitted_requests_s": 42.252911948584725,
+            "prefill_capacity_requests_s": 57.45919766670927,
+            "decode_capacity_requests_s": 52.8161399357309,
+            "KV_capacity_requests_s": 5587.935447692867,
+            "KV_bytes_per_request": 268435456,
+            "KV_handoff_service_s": 0.0005369709120000004,
+            "TTFT_service_s": 0.05274793315692081,
+            "TPOT_worst_context_s": 0.04268398133333335,
+            "queue_slo_verified": false,
+            "prefill_replicas": 3,
+            "decode_replicas": 18
+          },
+          "prefill_batch": 1,
+          "decode_batch": 64
+        },
+        "W": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  3,
+                  5
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 52.8161399357309,
+            "admitted_requests_s": 42.252911948584725,
+            "prefill_capacity_requests_s": 58.97487134083196,
+            "decode_capacity_requests_s": 52.8161399357309,
+            "KV_capacity_requests_s": 5587.935447692867,
+            "KV_bytes_per_request": 268435456,
+            "KV_handoff_service_s": 0.0001790569706666668,
+            "TTFT_service_s": 0.017135431393609034,
+            "TPOT_worst_context_s": 0.021341990666666675,
+            "queue_slo_verified": false,
+            "prefill_replicas": 1,
+            "decode_replicas": 9
+          },
+          "prefill_batch": 1,
+          "decode_batch": 64
+        }
+      },
+      "stats": {
+        "solved_profiles": 1286,
+        "capacity_lower_rejections": 21,
+        "joint_candidates": 3520,
+        "fleet_capacity_bound_pruned": 9960
+      },
+      "simulation_invoked": false
+    },
+    {
+      "model": "mixtral_8x7b",
+      "tag": "LS",
+      "prompt_length": 32768,
+      "output_tokens": 512,
+      "wafer_budget": 1,
+      "objective": "SLO-constrained deterministic capacity proxy; no queue/tail model",
+      "joint_goodput_optimized": false,
+      "joint_service_capacity_optimized": true,
+      "modes": {
+        "base": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  5
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    4
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  5
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    1,
+                    4
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 1.974979712110345,
+            "admitted_requests_s": 1.5799837696882761,
+            "prefill_capacity_requests_s": 1.974979712110345,
+            "decode_capacity_requests_s": 2.0468115877665234,
+            "KV_capacity_requests_s": 291.03830456733675,
+            "KV_bytes_per_request": 4294967296,
+            "KV_handoff_service_s": 0.0824634720832001,
+            "TTFT_service_s": 12.23448703608986,
+            "TPOT_worst_context_s": 0.03059505309230001,
+            "queue_slo_verified": false,
+            "prefill_replicas": 12,
+            "decode_replicas": 2
+          },
+          "prefill_batch": 2,
+          "decode_batch": 16
+        },
+        "W": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  4
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  4
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  4
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  4
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  4
+                ],
+                "rank_coordinates": [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  4
+                ],
+                "rank_coordinates": [
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 0,
+                "shape": [
+                  5,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 1.9852831085314628,
+            "admitted_requests_s": 1.5882264868251703,
+            "prefill_capacity_requests_s": 1.9852831085314628,
+            "decode_capacity_requests_s": 2.053711932972175,
+            "KV_capacity_requests_s": 349.2459654808042,
+            "KV_bytes_per_request": 4294967296,
+            "KV_handoff_service_s": 0.06871957673600004,
+            "TTFT_service_s": 12.157675502902663,
+            "TPOT_worst_context_s": 0.015246127802116665,
+            "queue_slo_verified": false,
+            "prefill_replicas": 6,
+            "decode_replicas": 1
+          },
+          "prefill_batch": 4,
+          "decode_batch": 16
+        }
+      },
+      "stats": {
+        "capacity_lower_rejections": 158,
+        "solved_profiles": 910,
+        "joint_candidates": 998,
+        "fleet_capacity_bound_pruned": 8615
+      },
+      "simulation_invoked": false
+    },
+    {
+      "model": "mixtral_8x7b",
+      "tag": "SS",
+      "prompt_length": 2048,
+      "output_tokens": 512,
+      "wafer_budget": 1,
+      "objective": "SLO-constrained deterministic capacity proxy; no queue/tail model",
+      "joint_goodput_optimized": false,
+      "joint_service_capacity_optimized": true,
+      "modes": {
+        "base": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 0,
+                "shape": [
+                  3,
+                  6
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 41.937058262489245,
+            "admitted_requests_s": 33.5496466099914,
+            "prefill_capacity_requests_s": 41.937058262489245,
+            "decode_capacity_requests_s": 43.87870436981745,
+            "KV_capacity_requests_s": 5587.935447692865,
+            "KV_bytes_per_request": 268435456,
+            "KV_handoff_service_s": 0.012885001888000014,
+            "TTFT_service_s": 1.7297436224746676,
+            "TPOT_worst_context_s": 0.011417348820486551,
+            "queue_slo_verified": false,
+            "prefill_replicas": 9,
+            "decode_replicas": 1
+          },
+          "prefill_batch": 8,
+          "decode_batch": 256
+        },
+        "W": {
+          "placement": {
+            "prefill": [
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ]
+                ]
+              },
+              {
+                "wafer": 0,
+                "shape": [
+                  1,
+                  2
+                ],
+                "rank_coordinates": [
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ]
+                ]
+              }
+            ],
+            "decode": [
+              {
+                "wafer": 0,
+                "shape": [
+                  3,
+                  6
+                ],
+                "rank_coordinates": [
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ]
+                ]
+              }
+            ]
+          },
+          "metrics": {
+            "capacity_requests_s": 42.326120076889644,
+            "admitted_requests_s": 33.86089606151172,
+            "prefill_capacity_requests_s": 42.326120076889644,
+            "decode_capacity_requests_s": 46.4536954493836,
+            "KV_capacity_requests_s": 5587.935447692865,
+            "KV_bytes_per_request": 268435456,
+            "KV_handoff_service_s": 0.012885001888000014,
+            "TTFT_service_s": 1.713962253221332,
+            "TPOT_worst_context_s": 0.01078446975498611,
+            "queue_slo_verified": false,
+            "prefill_replicas": 9,
+            "decode_replicas": 1
+          },
+          "prefill_batch": 8,
+          "decode_batch": 256
+        }
+      },
+      "stats": {
+        "capacity_lower_rejections": 41,
+        "solved_profiles": 1210,
+        "joint_candidates": 1644,
+        "fleet_capacity_bound_pruned": 8637
+      },
+      "simulation_invoked": false
+    }
+  ]
+}

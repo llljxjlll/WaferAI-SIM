@@ -1,0 +1,44 @@
+{
+  "exp1_alignment": {
+    "matched_cases": 4,
+    "matches": [
+      {
+        "case_id": "d36_gemm_rs_llama_2_7b_o_proj_s36864",
+        "exp1_case_id": "6x6_gemm_second_llama_2_7b_attention_s36864",
+        "exp1_speedup_vs_no_overlap": 1.4245262631315658,
+        "optimized_time_ns": 143927.99999999997,
+        "passed": true
+      },
+      {
+        "case_id": "d36_gemm_rs_llama_2_7b_down_proj_s36864",
+        "exp1_case_id": "6x6_gemm_second_llama_2_7b_mlp_s36864",
+        "exp1_speedup_vs_no_overlap": 1.408190476190476,
+        "optimized_time_ns": 136080.0,
+        "passed": true
+      },
+      {
+        "case_id": "d36_gemm_rs_gpt_3_175b_o_proj_s36864",
+        "exp1_case_id": "6x6_gemm_second_gpt_3_175b_attention_s36864",
+        "exp1_speedup_vs_no_overlap": 1.254871260531744,
+        "optimized_time_ns": 1040374.6560000002,
+        "passed": true
+      },
+      {
+        "case_id": "d36_gemm_rs_gpt_3_175b_down_proj_s36864",
+        "exp1_case_id": "6x6_gemm_second_gpt_3_175b_mlp_s36864",
+        "exp1_speedup_vs_no_overlap": 1.4571153596571118,
+        "optimized_time_ns": 1423822.644,
+        "passed": true
+      }
+    ],
+    "note": "Identical workloads retain Exp1 schedules and times. Exp3 wafer speedups use the shared canonical C00 baseline; Exp1 speedups remain audit-only.",
+    "reference_sha256": "0b27ef527a49bad36be6c6fbe42ae23e69f42de4e153d0761aa55ee4d8dc4835",
+    "status": "passed"
+  },
+  "gpu_lut_semantic_entries": 120,
+  "gpu_lut_unique_shapes": 120,
+  "logical_cases": 48,
+  "paired_comparisons": 144,
+  "placeholder_shapes": 0,
+  "state_rows": 288
+}

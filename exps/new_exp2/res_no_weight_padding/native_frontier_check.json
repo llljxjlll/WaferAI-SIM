@@ -1,0 +1,8 @@
+{
+  "labels": 80000,
+  "all_checks_passed": true,
+  "kept_indices_and_tie_order_identical": true,
+  "python_s": 0.14773986300133402,
+  "native_s": 0.05037789299967699,
+  "index_speedup": 2.932632831672442
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": "mesh_overlap.deployment_audit.v1",
+  "checks": {
+    "physical_paths": 61832,
+    "HBM_feasible_stages": 971,
+    "cases": 48,
+    "pairs": 3248,
+    "topologies": 783,
+    "bound_backward_GEMMs": 38264
+  },
+  "simulation_invoked": false,
+  "all_checks_passed": true,
+  "current_engine_digests_verified": true,
+  "model_manifests_verified": 6,
+  "assumptions": {
+    "sequence_lengths": "paper/main.pdf section 7.3: SS=2048, LS=32768",
+    "decode_batches": "paper/main.pdf section 7.3: 64 and 512",
+    "training_global_batch": "Explicit assumption: 4 sequences, inferred from the paper four-DP-group setup; not directly specified in paper.",
+    "micro_batch": "1 sequence, following workload.md",
+    "prefill_batch": "Explicit assumption: 1 sequence; not directly specified in paper.",
+    "tpot_limit": "None; paper does not give an SLO.",
+    "resource_domain": "No fixed wafer/PP/DP degrees. DP replicas share each wafer; only PP crosses wafers, as in workload.md. PP ranges 1..number of layers; DP bounded by batch and die count.",
+    "context_extrapolation": "SS/LS follow the paper even when beyond a source model native context. Export marks such mathematical shape extensions."
+  },
+  "optimality_scope": "configured SPMD topology and analytical cost/memory domain; no simulator confirmation",
+  "reused_non_MLA_cost_formula_AST_identical": true,
+  "equivalent_solver_revision_reused_cases": 40,
+  "reused_cases_cost_and_space_identical": true,
+  "equivalent_search_solver_snapshot_verified": true,
+  "case_solver_provenance_verified": 48
+}

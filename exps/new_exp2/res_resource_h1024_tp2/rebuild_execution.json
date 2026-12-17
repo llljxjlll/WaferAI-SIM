@@ -1,0 +1,12 @@
+{
+  "input_digest": "ef916ee89367a052c534",
+  "driver_sha256": "eef507ab5caee91d4ab078e2ae904034fd049b9ee5b59dc3ffaedbb049b929df",
+  "training_orchestrator_sha256": "bd42160424115337288ded0cfe868656f2ee969d03e2e45f00216aa52e0c2416",
+  "pd_workers": 4,
+  "training_workers": 8,
+  "status": "complete",
+  "wall_time_s": 211.10131836899927,
+  "resumed_after_executor_recovery": true,
+  "initial_search_log": "run_initial.log",
+  "wall_time_scope": "final resume, consolidation, E2E and tests; initial search timings are retained in initial logs and per-micro cache metadata"
+}

@@ -1,0 +1,289 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="654">
+<rect width="100%" height="100%" fill="white"/>
+<defs><pattern id="hatch-serial-0" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.4" height="6" fill="#24557a"/></pattern><pattern id="hatch-eps-0" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.6" height="7" fill="#24557a"/><rect width="7" height="1.6" fill="#24557a"/></pattern><pattern id="hatch-serial-1" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.4" height="6" fill="#28735a"/></pattern><pattern id="hatch-eps-1" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.6" height="7" fill="#28735a"/><rect width="7" height="1.6" fill="#28735a"/></pattern></defs>
+<text x="750.0" y="32" text-anchor="middle" font-family="sans-serif" font-size="21">1x4 — Second GEMM</text>
+<text x="750.0" y="56" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#555">bars and baseline fills are normalized by the highest value in each group (Attn / MLP): Attn max = 3936.1 TFLOP/s; MLP max = 3961.8 TFLOP/s; line = ideal-overlap attainment</text>
+<line x1="92" y1="436.00" x2="1400" y2="436.00" stroke="#b8b8b8" stroke-width="1.15"/>
+<text x="82" y="440.00" text-anchor="end" font-family="sans-serif" font-size="11">0.0</text>
+<text x="1410" y="440.00" font-family="sans-serif" font-size="11">0%</text>
+<line x1="92" y1="371.64" x2="1400" y2="371.64" stroke="#b8b8b8" stroke-width="1.15"/>
+<text x="82" y="375.64" text-anchor="end" font-family="sans-serif" font-size="11">0.2</text>
+<text x="1410" y="375.64" font-family="sans-serif" font-size="11">20%</text>
+<line x1="92" y1="307.27" x2="1400" y2="307.27" stroke="#b8b8b8" stroke-width="1.15"/>
+<text x="82" y="311.27" text-anchor="end" font-family="sans-serif" font-size="11">0.4</text>
+<text x="1410" y="311.27" font-family="sans-serif" font-size="11">40%</text>
+<line x1="92" y1="242.91" x2="1400" y2="242.91" stroke="#b8b8b8" stroke-width="1.15"/>
+<text x="82" y="246.91" text-anchor="end" font-family="sans-serif" font-size="11">0.6</text>
+<text x="1410" y="246.91" font-family="sans-serif" font-size="11">60%</text>
+<line x1="92" y1="178.55" x2="1400" y2="178.55" stroke="#b8b8b8" stroke-width="1.15"/>
+<text x="82" y="182.55" text-anchor="end" font-family="sans-serif" font-size="11">0.8</text>
+<text x="1410" y="182.55" font-family="sans-serif" font-size="11">80%</text>
+<line x1="92" y1="114.18" x2="1400" y2="114.18" stroke="#b8b8b8" stroke-width="1.15"/>
+<text x="82" y="118.18" text-anchor="end" font-family="sans-serif" font-size="11">1.0</text>
+<text x="1410" y="118.18" font-family="sans-serif" font-size="11">100%</text>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_2_7b_attention_s2048" x="104.61" y="197.44" width="33.32" height="238.56" fill="#9ecae1"><title>1x4_gemm_second_llama_2_7b_attention_s2048: optimized 2917.8, serial 2759.6, grid+eps 2294.3 TFLOP/s; attainment 84.0%</title></rect>
+<text x="121.27" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="121.27" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="no-overlap-fill" x="104.61" y="210.37" width="16.66" height="225.63" fill="url(#hatch-serial-0)"/>
+<line x1="104.61" y1="210.37" x2="121.27" y2="210.37" stroke="#24557a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="121.27" y="248.41" width="16.66" height="187.59" fill="url(#hatch-eps-0)"/>
+<line x1="121.27" y1="248.41" x2="137.93" y2="248.41" stroke="#24557a" stroke-width="2"/>
+<line x1="121.27" y1="210.37" x2="121.27" y2="436.00" stroke="#24557a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="104.61" y="197.44" width="33.32" height="238.56" fill="none" stroke="#000" stroke-width="1.2"/>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_2_7b_attention_s32768" x="149.63" y="127.93" width="33.32" height="308.07" fill="#a8dcc8"><title>1x4_gemm_second_llama_2_7b_attention_s32768: optimized 3768.0, serial 3051.1, grid+eps 3687.1 TFLOP/s; attainment 95.4%</title></rect>
+<text x="166.29" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="166.29" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="no-overlap-fill" x="149.63" y="186.54" width="16.66" height="249.46" fill="url(#hatch-serial-1)"/>
+<line x1="149.63" y1="186.54" x2="166.29" y2="186.54" stroke="#28735a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="166.29" y="134.54" width="16.66" height="301.46" fill="url(#hatch-eps-1)"/>
+<line x1="166.29" y1="134.54" x2="182.95" y2="134.54" stroke="#28735a" stroke-width="2"/>
+<line x1="166.29" y1="134.54" x2="166.29" y2="436.00" stroke="#28735a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="149.63" y="127.93" width="33.32" height="308.07" fill="none" stroke="#000" stroke-width="1.2"/>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_gpt_3_175b_attention_s2048" x="223.93" y="132.33" width="33.32" height="303.67" fill="#9ecae1"><title>1x4_gemm_second_gpt_3_175b_attention_s2048: optimized 3714.2, serial 3448.0, grid+eps 3576.7 TFLOP/s; attainment 98.5%</title></rect>
+<text x="240.59" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="240.59" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="no-overlap-fill" x="223.93" y="154.09" width="16.66" height="281.91" fill="url(#hatch-serial-0)"/>
+<line x1="223.93" y1="154.09" x2="240.59" y2="154.09" stroke="#24557a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="240.59" y="143.57" width="16.66" height="292.43" fill="url(#hatch-eps-0)"/>
+<line x1="240.59" y1="143.57" x2="257.24" y2="143.57" stroke="#24557a" stroke-width="2"/>
+<line x1="240.59" y1="143.57" x2="240.59" y2="436.00" stroke="#24557a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="223.93" y="132.33" width="33.32" height="303.67" fill="none" stroke="#000" stroke-width="1.2"/>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_gpt_3_175b_attention_s32768" x="268.95" y="114.18" width="33.32" height="321.82" fill="#a8dcc8"><title>1x4_gemm_second_gpt_3_175b_attention_s32768: optimized 3936.1, serial 3638.4, grid+eps 3926.1 TFLOP/s; attainment 98.4%</title></rect>
+<text x="285.61" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="285.61" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="no-overlap-fill" x="268.95" y="138.52" width="16.66" height="297.48" fill="url(#hatch-serial-1)"/>
+<line x1="268.95" y1="138.52" x2="285.61" y2="138.52" stroke="#28735a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="285.61" y="115.00" width="16.66" height="321.00" fill="url(#hatch-eps-1)"/>
+<line x1="285.61" y1="115.00" x2="302.27" y2="115.00" stroke="#28735a" stroke-width="2"/>
+<line x1="285.61" y1="115.00" x2="285.61" y2="436.00" stroke="#28735a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="268.95" y="114.18" width="33.32" height="321.82" fill="none" stroke="#000" stroke-width="1.2"/>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_3_8b_attention_s2048" x="343.24" y="240.04" width="33.32" height="195.96" fill="#9ecae1"><title>1x4_gemm_second_llama_3_8b_attention_s2048: optimized 2396.7, serial 2289.0, grid+eps 1657.0 TFLOP/s; attainment 69.0%</title></rect>
+<text x="359.90" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="359.90" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="no-overlap-fill" x="343.24" y="248.85" width="16.66" height="187.15" fill="url(#hatch-serial-0)"/>
+<line x1="343.24" y1="248.85" x2="359.90" y2="248.85" stroke="#24557a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="359.90" y="300.52" width="16.66" height="135.48" fill="url(#hatch-eps-0)"/>
+<line x1="359.90" y1="300.52" x2="376.56" y2="300.52" stroke="#24557a" stroke-width="2"/>
+<line x1="359.90" y1="248.85" x2="359.90" y2="436.00" stroke="#24557a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="343.24" y="240.04" width="33.32" height="195.96" fill="none" stroke="#000" stroke-width="1.2"/>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_3_8b_attention_s32768" x="388.27" y="133.80" width="33.32" height="302.20" fill="#a8dcc8"><title>1x4_gemm_second_llama_3_8b_attention_s32768: optimized 3696.1, serial 3402.1, grid+eps 3543.6 TFLOP/s; attainment 98.3%</title></rect>
+<text x="404.93" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="404.93" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">AG</text>
+<rect data-role="no-overlap-fill" x="388.27" y="157.85" width="16.66" height="278.15" fill="url(#hatch-serial-1)"/>
+<line x1="388.27" y1="157.85" x2="404.93" y2="157.85" stroke="#28735a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="404.93" y="146.27" width="16.66" height="289.73" fill="url(#hatch-eps-1)"/>
+<line x1="404.93" y1="146.27" x2="421.59" y2="146.27" stroke="#28735a" stroke-width="2"/>
+<line x1="404.93" y1="146.27" x2="404.93" y2="436.00" stroke="#28735a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="388.27" y="133.80" width="33.32" height="302.20" fill="none" stroke="#000" stroke-width="1.2"/>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_3_1_405b_attention_s2048" x="462.56" y="133.69" width="33.32" height="302.31" fill="#9ecae1"><title>1x4_gemm_second_llama_3_1_405b_attention_s2048: optimized 3697.5, serial 3204.8, grid+eps 3496.8 TFLOP/s; attainment 97.0%</title></rect>
+<text x="479.22" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="479.22" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="no-overlap-fill" x="462.56" y="173.97" width="16.66" height="262.03" fill="url(#hatch-serial-0)"/>
+<line x1="462.56" y1="173.97" x2="479.22" y2="173.97" stroke="#24557a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="479.22" y="150.10" width="16.66" height="285.90" fill="url(#hatch-eps-0)"/>
+<line x1="479.22" y1="150.10" x2="495.88" y2="150.10" stroke="#24557a" stroke-width="2"/>
+<line x1="479.22" y1="150.10" x2="479.22" y2="436.00" stroke="#24557a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="462.56" y="133.69" width="33.32" height="302.31" fill="none" stroke="#000" stroke-width="1.2"/>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_3_1_405b_attention_s32768" x="507.59" y="118.73" width="33.32" height="317.27" fill="#a8dcc8"><title>1x4_gemm_second_llama_3_1_405b_attention_s32768: optimized 3880.5, serial 3341.4, grid+eps 3865.9 TFLOP/s; attainment 96.9%</title></rect>
+<text x="524.25" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="524.25" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="no-overlap-fill" x="507.59" y="162.81" width="16.66" height="273.19" fill="url(#hatch-serial-1)"/>
+<line x1="507.59" y1="162.81" x2="524.25" y2="162.81" stroke="#28735a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="524.25" y="119.92" width="16.66" height="316.08" fill="url(#hatch-eps-1)"/>
+<line x1="524.25" y1="119.92" x2="540.91" y2="119.92" stroke="#28735a" stroke-width="2"/>
+<line x1="524.25" y1="119.92" x2="524.25" y2="436.00" stroke="#28735a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="507.59" y="118.73" width="33.32" height="317.27" fill="none" stroke="#000" stroke-width="1.2"/>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_mixtral_8x7b_single_expert_attention_s2048" x="581.88" y="240.04" width="33.32" height="195.96" fill="#9ecae1"><title>1x4_gemm_second_mixtral_8x7b_single_expert_attention_s2048: optimized 2396.7, serial 2289.0, grid+eps 1657.0 TFLOP/s; attainment 69.0%</title></rect>
+<text x="598.54" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="598.54" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="no-overlap-fill" x="581.88" y="248.85" width="16.66" height="187.15" fill="url(#hatch-serial-0)"/>
+<line x1="581.88" y1="248.85" x2="598.54" y2="248.85" stroke="#24557a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="598.54" y="300.52" width="16.66" height="135.48" fill="url(#hatch-eps-0)"/>
+<line x1="598.54" y1="300.52" x2="615.20" y2="300.52" stroke="#24557a" stroke-width="2"/>
+<line x1="598.54" y1="248.85" x2="598.54" y2="436.00" stroke="#24557a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="581.88" y="240.04" width="33.32" height="195.96" fill="none" stroke="#000" stroke-width="1.2"/>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_mixtral_8x7b_single_expert_attention_s32768" x="626.91" y="133.80" width="33.32" height="302.20" fill="#a8dcc8"><title>1x4_gemm_second_mixtral_8x7b_single_expert_attention_s32768: optimized 3696.1, serial 3402.1, grid+eps 3543.6 TFLOP/s; attainment 98.3%</title></rect>
+<text x="643.57" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="643.57" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">AG</text>
+<rect data-role="no-overlap-fill" x="626.91" y="157.85" width="16.66" height="278.15" fill="url(#hatch-serial-1)"/>
+<line x1="626.91" y1="157.85" x2="643.57" y2="157.85" stroke="#28735a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="643.57" y="146.27" width="16.66" height="289.73" fill="url(#hatch-eps-1)"/>
+<line x1="643.57" y1="146.27" x2="660.23" y2="146.27" stroke="#28735a" stroke-width="2"/>
+<line x1="643.57" y1="146.27" x2="643.57" y2="436.00" stroke="#28735a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="626.91" y="133.80" width="33.32" height="302.20" fill="none" stroke="#000" stroke-width="1.2"/>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_2_7b_mlp_s2048" x="712.46" y="204.83" width="33.32" height="231.17" fill="#9ecae1"><title>1x4_gemm_second_llama_2_7b_mlp_s2048: optimized 2845.8, serial 2695.2, grid+eps 2196.1 TFLOP/s; attainment 81.9%</title></rect>
+<text x="729.12" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="729.12" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="no-overlap-fill" x="712.46" y="217.07" width="16.66" height="218.93" fill="url(#hatch-serial-0)"/>
+<line x1="712.46" y1="217.07" x2="729.12" y2="217.07" stroke="#24557a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="729.12" y="257.61" width="16.66" height="178.39" fill="url(#hatch-eps-0)"/>
+<line x1="729.12" y1="257.61" x2="745.77" y2="257.61" stroke="#24557a" stroke-width="2"/>
+<line x1="729.12" y1="217.07" x2="729.12" y2="436.00" stroke="#24557a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="712.46" y="204.83" width="33.32" height="231.17" fill="none" stroke="#000" stroke-width="1.2"/>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_2_7b_mlp_s32768" x="757.48" y="131.55" width="33.32" height="304.45" fill="#a8dcc8"><title>1x4_gemm_second_llama_2_7b_mlp_s32768: optimized 3748.0, serial 2972.5, grid+eps 3658.9 TFLOP/s; attainment 94.9%</title></rect>
+<text x="774.14" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="774.14" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="no-overlap-fill" x="757.48" y="194.55" width="16.66" height="241.45" fill="url(#hatch-serial-1)"/>
+<line x1="757.48" y1="194.55" x2="774.14" y2="194.55" stroke="#28735a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="774.14" y="138.79" width="16.66" height="297.21" fill="url(#hatch-eps-1)"/>
+<line x1="774.14" y1="138.79" x2="790.80" y2="138.79" stroke="#28735a" stroke-width="2"/>
+<line x1="774.14" y1="138.79" x2="774.14" y2="436.00" stroke="#28735a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="757.48" y="131.55" width="33.32" height="304.45" fill="none" stroke="#000" stroke-width="1.2"/>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_gpt_3_175b_mlp_s2048" x="831.77" y="133.16" width="33.32" height="302.84" fill="#9ecae1"><title>1x4_gemm_second_gpt_3_175b_mlp_s2048: optimized 3728.2, serial 3523.4, grid+eps 3623.3 TFLOP/s; attainment 98.9%</title></rect>
+<text x="848.43" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="848.43" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="no-overlap-fill" x="831.77" y="149.80" width="16.66" height="286.20" fill="url(#hatch-serial-0)"/>
+<line x1="831.77" y1="149.80" x2="848.43" y2="149.80" stroke="#24557a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="848.43" y="141.68" width="16.66" height="294.32" fill="url(#hatch-eps-0)"/>
+<line x1="848.43" y1="141.68" x2="865.09" y2="141.68" stroke="#24557a" stroke-width="2"/>
+<line x1="848.43" y1="141.68" x2="848.43" y2="436.00" stroke="#24557a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="831.77" y="133.16" width="33.32" height="302.84" fill="none" stroke="#000" stroke-width="1.2"/>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_gpt_3_175b_mlp_s32768" x="876.80" y="114.99" width="33.32" height="321.01" fill="#a8dcc8"><title>1x4_gemm_second_gpt_3_175b_mlp_s32768: optimized 3951.8, serial 3722.5, grid+eps 3944.3 TFLOP/s; attainment 98.8%</title></rect>
+<text x="893.46" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="893.46" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="no-overlap-fill" x="876.80" y="133.62" width="16.66" height="302.38" fill="url(#hatch-serial-1)"/>
+<line x1="876.80" y1="133.62" x2="893.46" y2="133.62" stroke="#28735a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="893.46" y="115.61" width="16.66" height="320.39" fill="url(#hatch-eps-1)"/>
+<line x1="893.46" y1="115.61" x2="910.12" y2="115.61" stroke="#28735a" stroke-width="2"/>
+<line x1="893.46" y1="115.61" x2="893.46" y2="436.00" stroke="#28735a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="876.80" y="114.99" width="33.32" height="321.01" fill="none" stroke="#000" stroke-width="1.2"/>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_3_8b_mlp_s2048" x="951.09" y="191.39" width="33.32" height="244.61" fill="#9ecae1"><title>1x4_gemm_second_llama_3_8b_mlp_s2048: optimized 3011.3, serial 2843.1, grid+eps 2427.7 TFLOP/s; attainment 86.7%</title></rect>
+<text x="967.75" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="967.75" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="no-overlap-fill" x="951.09" y="205.05" width="16.66" height="230.95" fill="url(#hatch-serial-0)"/>
+<line x1="951.09" y1="205.05" x2="967.75" y2="205.05" stroke="#24557a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="967.75" y="238.80" width="16.66" height="197.20" fill="url(#hatch-eps-0)"/>
+<line x1="967.75" y1="238.80" x2="984.41" y2="238.80" stroke="#24557a" stroke-width="2"/>
+<line x1="967.75" y1="205.05" x2="967.75" y2="436.00" stroke="#24557a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="951.09" y="191.39" width="33.32" height="244.61" fill="none" stroke="#000" stroke-width="1.2"/>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_3_8b_mlp_s32768" x="996.12" y="127.91" width="33.32" height="308.09" fill="#a8dcc8"><title>1x4_gemm_second_llama_3_8b_mlp_s32768: optimized 3792.8, serial 3153.5, grid+eps 3722.3 TFLOP/s; attainment 96.1%</title></rect>
+<text x="1012.78" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="1012.78" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="no-overlap-fill" x="996.12" y="179.85" width="16.66" height="256.15" fill="url(#hatch-serial-1)"/>
+<line x1="996.12" y1="179.85" x2="1012.78" y2="179.85" stroke="#28735a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="1012.78" y="133.64" width="16.66" height="302.36" fill="url(#hatch-eps-1)"/>
+<line x1="1012.78" y1="133.64" x2="1029.44" y2="133.64" stroke="#28735a" stroke-width="2"/>
+<line x1="1012.78" y1="133.64" x2="1012.78" y2="436.00" stroke="#28735a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="996.12" y="127.91" width="33.32" height="308.09" fill="none" stroke="#000" stroke-width="1.2"/>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_3_1_405b_mlp_s2048" x="1070.41" y="129.66" width="33.32" height="306.34" fill="#9ecae1"><title>1x4_gemm_second_llama_3_1_405b_mlp_s2048: optimized 3771.3, serial 3577.2, grid+eps 3696.4 TFLOP/s; attainment 98.9%</title></rect>
+<text x="1087.07" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="1087.07" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="no-overlap-fill" x="1070.41" y="145.43" width="16.66" height="290.57" fill="url(#hatch-serial-0)"/>
+<line x1="1070.41" y1="145.43" x2="1087.07" y2="145.43" stroke="#24557a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="1087.07" y="135.74" width="16.66" height="300.26" fill="url(#hatch-eps-0)"/>
+<line x1="1087.07" y1="135.74" x2="1103.73" y2="135.74" stroke="#24557a" stroke-width="2"/>
+<line x1="1087.07" y1="135.74" x2="1087.07" y2="436.00" stroke="#24557a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="1070.41" y="129.66" width="33.32" height="306.34" fill="none" stroke="#000" stroke-width="1.2"/>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_llama_3_1_405b_mlp_s32768" x="1115.44" y="114.18" width="33.32" height="321.82" fill="#a8dcc8"><title>1x4_gemm_second_llama_3_1_405b_mlp_s32768: optimized 3961.8, serial 3748.1, grid+eps 3956.6 TFLOP/s; attainment 98.9%</title></rect>
+<text x="1132.10" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="1132.10" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="no-overlap-fill" x="1115.44" y="131.54" width="16.66" height="304.46" fill="url(#hatch-serial-1)"/>
+<line x1="1115.44" y1="131.54" x2="1132.10" y2="131.54" stroke="#28735a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="1132.10" y="114.61" width="16.66" height="321.39" fill="url(#hatch-eps-1)"/>
+<line x1="1132.10" y1="114.61" x2="1148.76" y2="114.61" stroke="#28735a" stroke-width="2"/>
+<line x1="1132.10" y1="114.61" x2="1132.10" y2="436.00" stroke="#28735a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="1115.44" y="114.18" width="33.32" height="321.82" fill="none" stroke="#000" stroke-width="1.2"/>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_mixtral_8x7b_single_expert_mlp_s2048" x="1189.73" y="191.39" width="33.32" height="244.61" fill="#9ecae1"><title>1x4_gemm_second_mixtral_8x7b_single_expert_mlp_s2048: optimized 3011.3, serial 2843.1, grid+eps 2427.7 TFLOP/s; attainment 86.7%</title></rect>
+<text x="1206.39" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="1206.39" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="no-overlap-fill" x="1189.73" y="205.05" width="16.66" height="230.95" fill="url(#hatch-serial-0)"/>
+<line x1="1189.73" y1="205.05" x2="1206.39" y2="205.05" stroke="#24557a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="1206.39" y="238.80" width="16.66" height="197.20" fill="url(#hatch-eps-0)"/>
+<line x1="1206.39" y1="238.80" x2="1223.05" y2="238.80" stroke="#24557a" stroke-width="2"/>
+<line x1="1206.39" y1="205.05" x2="1206.39" y2="436.00" stroke="#24557a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="1189.73" y="191.39" width="33.32" height="244.61" fill="none" stroke="#000" stroke-width="1.2"/>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_mixtral_8x7b_single_expert_mlp_s32768" x="1234.76" y="127.91" width="33.32" height="308.09" fill="#a8dcc8"><title>1x4_gemm_second_mixtral_8x7b_single_expert_mlp_s32768: optimized 3792.8, serial 3153.5, grid+eps 3722.3 TFLOP/s; attainment 96.1%</title></rect>
+<text x="1251.41" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="1251.41" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">RS</text>
+<rect data-role="no-overlap-fill" x="1234.76" y="179.85" width="16.66" height="256.15" fill="url(#hatch-serial-1)"/>
+<line x1="1234.76" y1="179.85" x2="1251.41" y2="179.85" stroke="#28735a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="1251.41" y="133.64" width="16.66" height="302.36" fill="url(#hatch-eps-1)"/>
+<line x1="1251.41" y1="133.64" x2="1268.07" y2="133.64" stroke="#28735a" stroke-width="2"/>
+<line x1="1251.41" y1="133.64" x2="1251.41" y2="436.00" stroke="#28735a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="1234.76" y="127.91" width="33.32" height="308.09" fill="none" stroke="#000" stroke-width="1.2"/>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_deepseek_v3_single_routed_expert_mlp_s2048" x="1309.05" y="277.01" width="33.32" height="158.99" fill="#9ecae1"><title>1x4_gemm_second_deepseek_v3_single_routed_expert_mlp_s2048: optimized 1957.3, serial 1957.3, grid+eps 1204.5 TFLOP/s; attainment 75.0%</title></rect>
+<text x="1325.71" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=2048</text>
+<text data-role="selected-collectives" x="1325.71" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">AG</text>
+<rect data-role="no-overlap-fill" x="1309.05" y="277.01" width="16.66" height="158.99" fill="url(#hatch-serial-0)"/>
+<line x1="1309.05" y1="277.01" x2="1325.71" y2="277.01" stroke="#24557a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="1325.71" y="338.16" width="16.66" height="97.84" fill="url(#hatch-eps-0)"/>
+<line x1="1325.71" y1="338.16" x2="1342.37" y2="338.16" stroke="#24557a" stroke-width="2"/>
+<line x1="1325.71" y1="277.01" x2="1325.71" y2="436.00" stroke="#24557a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="1309.05" y="277.01" width="33.32" height="158.99" fill="none" stroke="#000" stroke-width="1.2"/>
+<rect data-role="optimized-bar" data-case="1x4_gemm_second_deepseek_v3_single_routed_expert_mlp_s32768" x="1354.07" y="128.67" width="33.32" height="307.33" fill="#a8dcc8"><title>1x4_gemm_second_deepseek_v3_single_routed_expert_mlp_s32768: optimized 3783.4, serial 3475.9, grid+eps 3517.8 TFLOP/s; attainment 98.3%</title></rect>
+<text x="1370.73" y="454" text-anchor="middle" font-family="sans-serif" font-size="9.5">S=32768</text>
+<text data-role="selected-collectives" x="1370.73" y="467" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#555">AG</text>
+<rect data-role="no-overlap-fill" x="1354.07" y="153.65" width="16.66" height="282.35" fill="url(#hatch-serial-1)"/>
+<line x1="1354.07" y1="153.65" x2="1370.73" y2="153.65" stroke="#28735a" stroke-width="2"/>
+<rect data-role="grid-epsilon-fill" x="1370.73" y="150.25" width="16.66" height="285.75" fill="url(#hatch-eps-1)"/>
+<line x1="1370.73" y1="150.25" x2="1387.39" y2="150.25" stroke="#28735a" stroke-width="2"/>
+<line x1="1370.73" y1="150.25" x2="1370.73" y2="436.00" stroke="#28735a" stroke-width="0.8"/>
+<rect data-role="bar-outline" x="1354.07" y="128.67" width="33.32" height="307.33" fill="none" stroke="#000" stroke-width="1.2"/>
+<polyline data-layer="attention" data-role="ideal-overlap-attainment-line" points="121.27,165.70 166.29,128.91 240.59,119.02 285.61,119.31 359.90,213.97 404.93,119.60 479.22,123.82 524.25,124.29 598.54,213.97 643.57,119.60" fill="none" stroke="#a23b72" stroke-width="6.75" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="121.27" cy="165.70" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<circle cx="166.29" cy="128.91" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<circle cx="240.59" cy="119.02" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<circle cx="285.61" cy="119.31" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<circle cx="359.90" cy="213.97" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<circle cx="404.93" cy="119.60" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<circle cx="479.22" cy="123.82" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<circle cx="524.25" cy="124.29" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<circle cx="598.54" cy="213.97" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<circle cx="643.57" cy="119.60" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<polyline data-layer="mlp" data-role="ideal-overlap-attainment-line" points="729.12,172.36 774.14,130.53 848.43,117.82 893.46,118.04 967.75,157.04 1012.78,126.89 1087.07,117.58 1132.10,117.76 1206.39,157.04 1251.41,126.89 1325.71,194.64 1370.73,119.73" fill="none" stroke="#a23b72" stroke-width="6.75" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="729.12" cy="172.36" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<circle cx="774.14" cy="130.53" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<circle cx="848.43" cy="117.82" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<circle cx="893.46" cy="118.04" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<circle cx="967.75" cy="157.04" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<circle cx="1012.78" cy="126.89" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<circle cx="1087.07" cy="117.58" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<circle cx="1132.10" cy="117.76" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<circle cx="1206.39" cy="157.04" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<circle cx="1251.41" cy="126.89" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<circle cx="1325.71" cy="194.64" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<circle cx="1370.73" cy="119.73" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<rect data-role="plot-frame" x="92" y="82" width="1308" height="354" fill="none" stroke="#111" stroke-width="1.5"/>
+<line x1="102.36" y1="482.00" x2="185.20" y2="482.00" stroke="#666" stroke-width="1.1"/>
+<text x="143.78" y="496.00" text-anchor="middle" font-family="sans-serif" font-size="9.5"><tspan x="143.78">MHA-S</tspan><tspan x="143.78" dy="12">LLaMA-2-7B</tspan></text>
+<line x1="221.67" y1="482.00" x2="304.52" y2="482.00" stroke="#666" stroke-width="1.1"/>
+<text x="263.10" y="496.00" text-anchor="middle" font-family="sans-serif" font-size="9.5"><tspan x="263.10">MHA-L</tspan><tspan x="263.10" dy="12">GPT-3-175B</tspan></text>
+<line x1="340.99" y1="482.00" x2="423.84" y2="482.00" stroke="#666" stroke-width="1.1"/>
+<text x="382.42" y="496.00" text-anchor="middle" font-family="sans-serif" font-size="9.5"><tspan x="382.42">GQA-S</tspan><tspan x="382.42" dy="12">LLaMA-3-8B</tspan></text>
+<line x1="460.31" y1="482.00" x2="543.16" y2="482.00" stroke="#666" stroke-width="1.1"/>
+<text x="501.73" y="496.00" text-anchor="middle" font-family="sans-serif" font-size="9.5"><tspan x="501.73">GQA-L</tspan><tspan x="501.73" dy="12">LLaMA-3.1-405B</tspan></text>
+<line x1="579.63" y1="482.00" x2="662.48" y2="482.00" stroke="#666" stroke-width="1.1"/>
+<text x="621.05" y="496.00" text-anchor="middle" font-family="sans-serif" font-size="9.5"><tspan x="621.05">MoE-S</tspan><tspan x="621.05" dy="12">Mixtral</tspan></text>
+<line x1="710.20" y1="482.00" x2="793.05" y2="482.00" stroke="#666" stroke-width="1.1"/>
+<text x="751.63" y="496.00" text-anchor="middle" font-family="sans-serif" font-size="9.5"><tspan x="751.63">MHA-S</tspan><tspan x="751.63" dy="12">LLaMA-2-7B</tspan></text>
+<line x1="829.52" y1="482.00" x2="912.37" y2="482.00" stroke="#666" stroke-width="1.1"/>
+<text x="870.95" y="496.00" text-anchor="middle" font-family="sans-serif" font-size="9.5"><tspan x="870.95">MHA-L</tspan><tspan x="870.95" dy="12">GPT-3-175B</tspan></text>
+<line x1="948.84" y1="482.00" x2="1031.69" y2="482.00" stroke="#666" stroke-width="1.1"/>
+<text x="990.27" y="496.00" text-anchor="middle" font-family="sans-serif" font-size="9.5"><tspan x="990.27">GQA-S</tspan><tspan x="990.27" dy="12">LLaMA-3-8B</tspan></text>
+<line x1="1068.16" y1="482.00" x2="1151.01" y2="482.00" stroke="#666" stroke-width="1.1"/>
+<text x="1109.58" y="496.00" text-anchor="middle" font-family="sans-serif" font-size="9.5"><tspan x="1109.58">GQA-L</tspan><tspan x="1109.58" dy="12">LLaMA-3.1-405B</tspan></text>
+<line x1="1187.48" y1="482.00" x2="1270.33" y2="482.00" stroke="#666" stroke-width="1.1"/>
+<text x="1228.90" y="496.00" text-anchor="middle" font-family="sans-serif" font-size="9.5"><tspan x="1228.90">MoE-S</tspan><tspan x="1228.90" dy="12">Mixtral</tspan></text>
+<line x1="1306.80" y1="482.00" x2="1389.64" y2="482.00" stroke="#666" stroke-width="1.1"/>
+<text x="1348.22" y="496.00" text-anchor="middle" font-family="sans-serif" font-size="9.5"><tspan x="1348.22">MoE-L</tspan><tspan x="1348.22" dy="12">DeepSeek-V3</tspan></text>
+<line x1="97.85" y1="527.00" x2="666.98" y2="527.00" stroke="#333" stroke-width="2"/>
+<text x="382.42" y="548.00" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold">Attn</text>
+<line x1="705.70" y1="527.00" x2="1394.15" y2="527.00" stroke="#333" stroke-width="2"/>
+<text x="1049.92" y="548.00" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold">MLP</text>
+<text x="22" y="259.0" text-anchor="middle" font-family="sans-serif" font-size="13" transform="rotate(-90 22 259.0)">Normalized performance (per-group max = 1)</text>
+<text x="1480" y="259.0" text-anchor="middle" font-family="sans-serif" font-size="13" transform="rotate(90 1480 259.0)">Ideal-overlap attainment</text>
+<rect x="92" y="609" width="18" height="13" fill="#9ecae1" stroke="#000" stroke-width="1.2"/>
+<text x="116" y="620" font-family="sans-serif" font-size="11">Optimized, S=2048</text>
+<rect x="267" y="609" width="18" height="13" fill="#a8dcc8" stroke="#000" stroke-width="1.2"/>
+<text x="291" y="620" font-family="sans-serif" font-size="11">Optimized, S=32768</text>
+<rect x="442" y="609" width="18" height="13" fill="url(#hatch-serial-0)" stroke="#000" stroke-width="0.8"/>
+<rect x="462" y="609" width="18" height="13" fill="url(#hatch-serial-1)" stroke="#000" stroke-width="0.8"/>
+<text x="486" y="620" font-family="sans-serif" font-size="11">Serial phases (left half)</text>
+<rect x="652" y="609" width="18" height="13" fill="url(#hatch-eps-0)" stroke="#000" stroke-width="0.8"/>
+<rect x="672" y="609" width="18" height="13" fill="url(#hatch-eps-1)" stroke="#000" stroke-width="0.8"/>
+<text x="696" y="620" font-family="sans-serif" font-size="11">Grid + ε (right half)</text>
+<line x1="842" y1="616" x2="882" y2="616" stroke="#a23b72" stroke-width="6.75"/>
+<circle cx="862" cy="616" r="8.68" fill="white" stroke="#a23b72" stroke-width="5.1"/>
+<text x="894" y="620" font-family="sans-serif" font-size="11">Ideal-overlap attainment</text>
+<rect data-role="figure-frame" x="1" y="1" width="1498" height="652" fill="none" stroke="#111" stroke-width="1.4"/>
+</svg>

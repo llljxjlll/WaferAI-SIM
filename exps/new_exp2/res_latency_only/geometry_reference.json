@@ -1,0 +1,5 @@
+{
+  "previous_directory": "../res_padding_folded",
+  "previous_input_digest": "f4eeb39857a9c4a0a993",
+  "reason": "Remove folded/oversized virtual grids. Use bounded physical rectangles and one W-derived primary array per complete workload case. All 48 cases are rerun; end-to-end base/W deployments remain separate."
+}

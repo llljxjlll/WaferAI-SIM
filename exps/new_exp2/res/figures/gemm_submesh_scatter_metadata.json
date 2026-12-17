@@ -1,0 +1,100 @@
+{
+  "case_count": 36,
+  "representative_GEMMs": 441,
+  "TP_records": 441,
+  "EP_A2A_records": 17,
+  "expert_records_with_EP_1_and_no_A2A": 22,
+  "rendered_points": 254,
+  "source_sha256": {
+    "exps/new_exp2/res/case_mesh_configs.csv": "a5e05a2a68c91482c9f6029e74bb1874706cb770e1b51198fa9c18d75dd1cfe2",
+    "exps/new_exp2/res/all_gemm_submesh_pairs.jsonl": "1ed370169ee2d0f7e915634938315e71e956bf7f96eb4588548aba960892d936",
+    "exps/new_exp2/res/deepseek_v3/prefill_LS_s32768/topologies.json": "789655403cb560a4ad4bb7458df0cec95f6b46ba2925bcdffdb69376fedf8ce1",
+    "exps/new_exp2/res/deepseek_v3/decode_LS_s32768/topologies.json": "bc366df99172f2873d2a5bf1712a9444fd9922ad51c76206701bffe9a7cc648a",
+    "exps/new_exp2/res/deepseek_v3/training_LS_s32768/topologies.json": "fc1981e9a4305754929bbd7dad5752aab6e8c45898966f531da5f2576d4dc925",
+    "exps/new_exp2/res/deepseek_v3/prefill_SS_s2048/topologies.json": "7a0743f4ee226ad020ca11409e0de2eae21fb488e675e833870d2cc062a10950",
+    "exps/new_exp2/res/deepseek_v3/decode_SS_s2048/topologies.json": "723e64df7dee09b4a08bd5a7633a10e144aca126a78f6c225748c36076e43db3",
+    "exps/new_exp2/res/deepseek_v3/training_SS_s2048/topologies.json": "83675289c1670046077e984094e3fc808fa4097ce10305596d9240fa0cfcf96f",
+    "exps/new_exp2/res/gpt3_175b/prefill_LS_s32768/topologies.json": "716a626b5c46361b35415e245ace06905dd8fadb74a961365aea17813f0c4faf",
+    "exps/new_exp2/res/gpt3_175b/decode_LS_s32768/topologies.json": "b2eb38e52cda2dfa5f6f5f74b561c4f6655cf06044c8622f7d75133c9262000d",
+    "exps/new_exp2/res/gpt3_175b/training_LS_s32768/topologies.json": "6b9ed484d31d5c962eb9780034e9c89c4e7db10b83b53e9cebffad51ceb116fe",
+    "exps/new_exp2/res/gpt3_175b/prefill_SS_s2048/topologies.json": "aec066143207ec39349696fdc15e1963c565ab80e8fd72a13ae7cbe3aa0e84b1",
+    "exps/new_exp2/res/gpt3_175b/decode_SS_s2048/topologies.json": "6a69b33222534c1e61577184fb6c8ad341d8fabe8c37a5f0ae8f142ba02ece95",
+    "exps/new_exp2/res/gpt3_175b/training_SS_s2048/topologies.json": "3e597254ec3036894e249a3662734e15345b612203224d20066ca24efe903884",
+    "exps/new_exp2/res/llama2_7b/prefill_LS_s32768/topologies.json": "971d7e0f1a1a5c12d45c0d67d8fffc776f0b1c297987e3efffbd8f5be2d47434",
+    "exps/new_exp2/res/llama2_7b/decode_LS_s32768/topologies.json": "d87142949f33ae50330a562dad4f83c479e9f9e4f18b02ffed73d32f141d3831",
+    "exps/new_exp2/res/llama2_7b/training_LS_s32768/topologies.json": "05ac1b9167e14dfd8d458def4ae7c2cab9daed9d704410a770df433c62f3dc2f",
+    "exps/new_exp2/res/llama2_7b/prefill_SS_s2048/topologies.json": "56dd8e1deeeae2659e5cc973b987b911bc32b4f6968f164d4baa17a63ca25d6a",
+    "exps/new_exp2/res/llama2_7b/decode_SS_s2048/topologies.json": "f0f0d90632c303b4fbbe17599efe8abbddb6e41107d9bdb75773fab407a1bca0",
+    "exps/new_exp2/res/llama2_7b/training_SS_s2048/topologies.json": "631e046392304e3ecae657f96092996d2c8574b9ffc6d7274047fbd54c92d3dd",
+    "exps/new_exp2/res/llama3_1_405b/prefill_LS_s32768/topologies.json": "b863c38b1d1ac8bce96abc3fe5225b11b4e3993dfcac9db766ecce5db21aee85",
+    "exps/new_exp2/res/llama3_1_405b/decode_LS_s32768/topologies.json": "7bea9d737cc8122a2bf1484ffda899201be32c12d980efaff00d8922e83ea5af",
+    "exps/new_exp2/res/llama3_1_405b/training_LS_s32768/topologies.json": "0228256f8bb5acc4f81f3361d332ab78af81625d9362e17720bc28d00c2504f2",
+    "exps/new_exp2/res/llama3_1_405b/prefill_SS_s2048/topologies.json": "90000fd37f9e203a85b63c38b700d2759355a76d84d031620482be8c62d80a6f",
+    "exps/new_exp2/res/llama3_1_405b/decode_SS_s2048/topologies.json": "83493e45c8a4f14acaf37c8c9cfb2d2da11f10986397009e38589264a00eb194",
+    "exps/new_exp2/res/llama3_1_405b/training_SS_s2048/topologies.json": "0228256f8bb5acc4f81f3361d332ab78af81625d9362e17720bc28d00c2504f2",
+    "exps/new_exp2/res/llama3_8b/prefill_LS_s32768/topologies.json": "0a204a3d9ad69fd2417f12203e224fc038fd1c63cbb5c26e3cfcb588ccab9647",
+    "exps/new_exp2/res/llama3_8b/decode_LS_s32768/topologies.json": "c2e85735675c23d62a5443124a9b5c642a9348ddeaf1d38f15f5f07f5ffcc9b3",
+    "exps/new_exp2/res/llama3_8b/training_LS_s32768/topologies.json": "05ac1b9167e14dfd8d458def4ae7c2cab9daed9d704410a770df433c62f3dc2f",
+    "exps/new_exp2/res/llama3_8b/prefill_SS_s2048/topologies.json": "7fc27a470a236c92df2061aa749501de7bec785dbc009e8da05b99439e6f6369",
+    "exps/new_exp2/res/llama3_8b/decode_SS_s2048/topologies.json": "5439a927ab63c23b9fa11048db40f4562a914febfbd635eec241e6a18ab6faa2",
+    "exps/new_exp2/res/llama3_8b/training_SS_s2048/topologies.json": "05ac1b9167e14dfd8d458def4ae7c2cab9daed9d704410a770df433c62f3dc2f",
+    "exps/new_exp2/res/mixtral_8x7b/prefill_LS_s32768/topologies.json": "4f969107769c517d040c8469a9cd15d164674e5fd8bfe5cc7e62234bb50d0cd4",
+    "exps/new_exp2/res/mixtral_8x7b/decode_LS_s32768/topologies.json": "ca3462b827633a8e1aadd8a355ef80782a8937fa8f3cc647426029d37916591f",
+    "exps/new_exp2/res/mixtral_8x7b/training_LS_s32768/topologies.json": "b5af83028b653f9becc3284fe53137ee6b98fdffd6d6912d4ebae9241129afba",
+    "exps/new_exp2/res/mixtral_8x7b/prefill_SS_s2048/topologies.json": "bf072f969513880d828ec493432ee49e229e6d7617aafa2610ab885469002e8c",
+    "exps/new_exp2/res/mixtral_8x7b/decode_SS_s2048/topologies.json": "a2387e4eaaa378beb7777b20cd3d31bddd448091031f5a3c13bdf1e8b5ebd1ea",
+    "exps/new_exp2/res/mixtral_8x7b/training_SS_s2048/topologies.json": "b5af83028b653f9becc3284fe53137ee6b98fdffd6d6912d4ebae9241129afba"
+  },
+  "x_definition": "2*M*N*K from valid/unpadded dimensions; no multiplicity/head/expert factor",
+  "y_definition": "actual TP/compute-group die count for circles; EP communication-group die count for triangles",
+  "EP_definition": "Only expert_* GEMMs with EP>1; each EP point is associated communication context, not another GEMM execution",
+  "TP_definition": "Assigned GEMM submesh, including head/query-batched attention; has_TP_collective distinguishes actual collective-bearing GEMMs",
+  "overplotting": "Identical phase/model/type/FLOPs/die-count coordinates merged; no jitter or axis offsets",
+  "raw_by_phase": {
+    "training": {
+      "TP": 241,
+      "EP_A2A": 11
+    },
+    "prefill": {
+      "TP": 100,
+      "EP_A2A": 4
+    },
+    "decode": {
+      "TP": 100,
+      "EP_A2A": 2
+    }
+  },
+  "points_by_phase": {
+    "training": {
+      "EP_A2A": 4,
+      "TP": 71
+    },
+    "prefill": {
+      "EP_A2A": 4,
+      "TP": 87
+    },
+    "decode": {
+      "EP_A2A": 2,
+      "TP": 86
+    }
+  },
+  "EP_models": [
+    "deepseek_v3"
+  ],
+  "matplotlib_version": "3.10.9",
+  "shared_x_limits": false,
+  "model_colors": {
+    "llama2_7b": "#0072B2",
+    "llama3_8b": "#009E73",
+    "gpt3_175b": "#E69F00",
+    "llama3_1_405b": "#AA4499",
+    "mixtral_8x7b": "#56B4E9",
+    "deepseek_v3": "#D55E00"
+  },
+  "markers": {
+    "TP": "o",
+    "EP_A2A": "^"
+  },
+  "simulation_invoked": false,
+  "plot_script_sha256": "e80afd809ec73543b9ba794251706b2e9b3f47c6c43f8ceb2de77b3659ea0121"
+}

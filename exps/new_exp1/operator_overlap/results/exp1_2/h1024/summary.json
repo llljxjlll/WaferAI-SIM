@@ -1,0 +1,62 @@
+{
+  "case_count": 16,
+  "failure_count": 0,
+  "family_counts": {
+    "exp1_2": 16
+  },
+  "optimized_mechanisms": {
+    "rho": 3,
+    "pi+rho": 9,
+    "pi": 3,
+    "rho+rho": 1
+  },
+  "optimized_phi": {
+    "grid": 16
+  },
+  "dense_collectives_by_gemm_position": {
+    "first": {},
+    "second": {}
+  },
+  "no_overlap_speedup_range": [
+    1.0261147248671776,
+    1.7105282000409534
+  ],
+  "grid_epsilon_speedup_range": [
+    1.0043090820993683,
+    1.111164037544542
+  ],
+  "family_speedup_summary": {
+    "exp1_2": {
+      "cases": 16,
+      "median_vs_no_overlap": 1.1531322058941953,
+      "median_vs_grid_epsilon": 1.02274992807147,
+      "optimized_faster_than_no_overlap": 16,
+      "serial_and_optimized_equal_within_tolerance": 0,
+      "median_joint_rerank_gain": 1.0034316094003817,
+      "median_pure_compute_fraction": 0.8896053698333595,
+      "median_ideal_overlap_attainment": 0.9721882718386499,
+      "median_resource_floor_fraction": 0.954767408434787,
+      "median_overlap_speedup_upper_bound": 1.186422574797796,
+      "resource_bottlenecks": {
+        "padded_compute": 8,
+        "SRAM_port": 8
+      }
+    }
+  },
+  "memory_mode": "hbm_service_excluded_from_all_compared_times",
+  "intra_die_multistream_contention_simulated": true,
+  "optimized_core_group_modes": {
+    "no_partition_placed": 16
+  },
+  "joint_selection_changed_count": 10,
+  "no_overlap_reference": "same_sigma_and_core_mapping_isolated_compute_then_collective",
+  "ideal_no_overlap_reference": "theoretical_compute_plus_ideal_physical_collective",
+  "limitations": [
+    "analytical scheduler coefficients are not target calibrated",
+    "HBM service time is excluded; capacity is audited separately",
+    "4x4 NoC/SRAM/DTE contention uses an uncalibrated fluid replay, not a cycle simulator",
+    "joint rerank uses mesh-search witnesses; pruning does not certify a joint-resource optimum",
+    "MoE physical D2D routes replay nine simultaneous EP groups on the 6x6 wafer",
+    "MoE transit dies use four NoC router lanes without endpoint DTE or SRAM staging; packet-level backpressure is not simulated"
+  ]
+}

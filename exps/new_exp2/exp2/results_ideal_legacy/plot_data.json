@@ -1,0 +1,34 @@
+{
+  "schema_version": "new_exp2.e2e_figures.v1",
+  "figures": [
+    {
+      "figure": "/workspace/exps/new_exp2/exp2/figures/training_e2e.svg",
+      "source_sha256": "732d4531b8dbbaee716ef5353d63b460e79eb2d75eda999b327d02ca25a837b6",
+      "system_metric": "valid_tokens/s",
+      "mean_metric": "mean_gemm_speedup"
+    },
+    {
+      "figure": "/workspace/exps/new_exp2/exp2/figures/inference_request_e2e.svg",
+      "source_sha256": "51e6f70feda6d088a6d36b10d959ae4fd73423e5afc12b1a6c19533247d8f624",
+      "system_metric": "generated_tokens/s",
+      "mean_metric": "mean_gemm_speedup"
+    },
+    {
+      "figure": "/workspace/exps/new_exp2/exp2/figures/inference_prefill_e2e.svg",
+      "source_sha256": "ea9e7261063c0aa4b8407ad9b3bad2aa0094abd234754644684a5f4065eab4e4",
+      "system_metric": "complete_request_equivalents/s",
+      "mean_metric": "mean_gemm_speedup"
+    },
+    {
+      "figure": "/workspace/exps/new_exp2/exp2/figures/inference_decode_e2e.svg",
+      "source_sha256": "6972315b4461f4a00fa15939a6bfc2e8d6b6da93c53cdfec5fbc44f3e4b87e02",
+      "system_metric": "complete_request_equivalents/s",
+      "mean_metric": "mean_gemm_speedup"
+    }
+  ],
+  "original_renderer_sha256": "48720974e4e32a60cd059a1a0d7863ef6274e21bd1eae1ee3e7a1186b3f4b90b",
+  "GEMM_scope": "actual workload GEMMs only; no exp1 proxy mean and no EP composite operator",
+  "system_speedup": "optimized throughput / baseline throughput",
+  "inference_main_metric": "joint PD complete generated tokens/s; P, full D and KV bottlenecks included",
+  "simulation_invoked": false
+}

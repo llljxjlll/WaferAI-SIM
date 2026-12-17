@@ -1,0 +1,1100 @@
+[
+  {
+    "model": "deepseek_v3",
+    "context": 32768,
+    "decode_batch": 512,
+    "mode": "base",
+    "prefill_config": "deepseek_v3/prefill_LS_s32768_b1/config_base_star.json",
+    "decode_config": "deepseek_v3/decode_LS_s32768_b512/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 3,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1,
+      2
+    ],
+    "KV_handoff_bytes_per_request": 2302672896,
+    "KV_handoff_lower_time_s": 0.02302772896,
+    "serving_TTFT_with_exposed_KV_s": 2.4409001604154836,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "deepseek_v3",
+    "context": 32768,
+    "decode_batch": 512,
+    "mode": "W",
+    "prefill_config": "deepseek_v3/prefill_LS_s32768_b1/config_W_star.json",
+    "decode_config": "deepseek_v3/decode_LS_s32768_b512/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 3,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1,
+      2
+    ],
+    "KV_handoff_bytes_per_request": 2302672896,
+    "KV_handoff_lower_time_s": 0.02302772896,
+    "serving_TTFT_with_exposed_KV_s": 2.1926661489211052,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "deepseek_v3",
+    "context": 32768,
+    "decode_batch": 64,
+    "mode": "base",
+    "prefill_config": "deepseek_v3/prefill_LS_s32768_b1/config_base_star.json",
+    "decode_config": "deepseek_v3/decode_LS_s32768_b64/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 2302672896,
+    "KV_handoff_lower_time_s": 0.02302772896,
+    "serving_TTFT_with_exposed_KV_s": 2.4409001604154836,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "deepseek_v3",
+    "context": 32768,
+    "decode_batch": 64,
+    "mode": "W",
+    "prefill_config": "deepseek_v3/prefill_LS_s32768_b1/config_W_star.json",
+    "decode_config": "deepseek_v3/decode_LS_s32768_b64/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 2302672896,
+    "KV_handoff_lower_time_s": 0.02302772896,
+    "serving_TTFT_with_exposed_KV_s": 2.1926661489211052,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "deepseek_v3",
+    "context": 2048,
+    "decode_batch": 512,
+    "mode": "base",
+    "prefill_config": "deepseek_v3/prefill_SS_s2048_b1/config_base_star.json",
+    "decode_config": "deepseek_v3/decode_SS_s2048_b512/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 143917056,
+    "KV_handoff_lower_time_s": 0.0014401705599999999,
+    "serving_TTFT_with_exposed_KV_s": 0.07012026647282543,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "deepseek_v3",
+    "context": 2048,
+    "decode_batch": 512,
+    "mode": "W",
+    "prefill_config": "deepseek_v3/prefill_SS_s2048_b1/config_W_star.json",
+    "decode_config": "deepseek_v3/decode_SS_s2048_b512/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 143917056,
+    "KV_handoff_lower_time_s": 0.0014401705599999999,
+    "serving_TTFT_with_exposed_KV_s": 0.05382384774480377,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "deepseek_v3",
+    "context": 2048,
+    "decode_batch": 64,
+    "mode": "base",
+    "prefill_config": "deepseek_v3/prefill_SS_s2048_b1/config_base_star.json",
+    "decode_config": "deepseek_v3/decode_SS_s2048_b64/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 143917056,
+    "KV_handoff_lower_time_s": 0.0014401705599999999,
+    "serving_TTFT_with_exposed_KV_s": 0.07012026647282543,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "deepseek_v3",
+    "context": 2048,
+    "decode_batch": 64,
+    "mode": "W",
+    "prefill_config": "deepseek_v3/prefill_SS_s2048_b1/config_W_star.json",
+    "decode_config": "deepseek_v3/decode_SS_s2048_b64/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 143917056,
+    "KV_handoff_lower_time_s": 0.0014401705599999999,
+    "serving_TTFT_with_exposed_KV_s": 0.05382384774480377,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "gpt3_175b",
+    "context": 32768,
+    "decode_batch": 512,
+    "mode": "base",
+    "prefill_config": "gpt3_175b/prefill_LS_s32768_b1/config_base_star.json",
+    "decode_config": "gpt3_175b/decode_LS_s32768_b512/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 49,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48
+    ],
+    "KV_handoff_bytes_per_request": 154618822656,
+    "KV_handoff_lower_time_s": 1.54618922656,
+    "serving_TTFT_with_exposed_KV_s": 5.738114696759504,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "gpt3_175b",
+    "context": 32768,
+    "decode_batch": 512,
+    "mode": "W",
+    "prefill_config": "gpt3_175b/prefill_LS_s32768_b1/config_W_star.json",
+    "decode_config": "gpt3_175b/decode_LS_s32768_b512/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 49,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48
+    ],
+    "KV_handoff_bytes_per_request": 154618822656,
+    "KV_handoff_lower_time_s": 1.54618922656,
+    "serving_TTFT_with_exposed_KV_s": 5.566231789099497,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "gpt3_175b",
+    "context": 32768,
+    "decode_batch": 64,
+    "mode": "base",
+    "prefill_config": "gpt3_175b/prefill_LS_s32768_b1/config_base_star.json",
+    "decode_config": "gpt3_175b/decode_LS_s32768_b64/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 7,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "KV_handoff_bytes_per_request": 154618822656,
+    "KV_handoff_lower_time_s": 1.54618922656,
+    "serving_TTFT_with_exposed_KV_s": 5.738114696759504,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "gpt3_175b",
+    "context": 32768,
+    "decode_batch": 64,
+    "mode": "W",
+    "prefill_config": "gpt3_175b/prefill_LS_s32768_b1/config_W_star.json",
+    "decode_config": "gpt3_175b/decode_LS_s32768_b64/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 7,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "KV_handoff_bytes_per_request": 154618822656,
+    "KV_handoff_lower_time_s": 1.54618922656,
+    "serving_TTFT_with_exposed_KV_s": 5.566231789099497,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "gpt3_175b",
+    "context": 2048,
+    "decode_batch": 512,
+    "mode": "base",
+    "prefill_config": "gpt3_175b/prefill_SS_s2048_b1/config_base_star.json",
+    "decode_config": "gpt3_175b/decode_SS_s2048_b512/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 5,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "KV_handoff_bytes_per_request": 9663676416,
+    "KV_handoff_lower_time_s": 0.09663776416,
+    "serving_TTFT_with_exposed_KV_s": 0.2764456893995029,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "gpt3_175b",
+    "context": 2048,
+    "decode_batch": 512,
+    "mode": "W",
+    "prefill_config": "gpt3_175b/prefill_SS_s2048_b1/config_W_star.json",
+    "decode_config": "gpt3_175b/decode_SS_s2048_b512/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 5,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "KV_handoff_bytes_per_request": 9663676416,
+    "KV_handoff_lower_time_s": 0.09663776416,
+    "serving_TTFT_with_exposed_KV_s": 0.2656240553395036,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "gpt3_175b",
+    "context": 2048,
+    "decode_batch": 64,
+    "mode": "base",
+    "prefill_config": "gpt3_175b/prefill_SS_s2048_b1/config_base_star.json",
+    "decode_config": "gpt3_175b/decode_SS_s2048_b64/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 9663676416,
+    "KV_handoff_lower_time_s": 0.09663776416,
+    "serving_TTFT_with_exposed_KV_s": 0.2764456893995029,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "gpt3_175b",
+    "context": 2048,
+    "decode_batch": 64,
+    "mode": "W",
+    "prefill_config": "gpt3_175b/prefill_SS_s2048_b1/config_W_star.json",
+    "decode_config": "gpt3_175b/decode_SS_s2048_b64/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 9663676416,
+    "KV_handoff_lower_time_s": 0.09663776416,
+    "serving_TTFT_with_exposed_KV_s": 0.2656240553395036,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama2_7b",
+    "context": 32768,
+    "decode_batch": 512,
+    "mode": "base",
+    "prefill_config": "llama2_7b/prefill_LS_s32768_b1/config_base_star.json",
+    "decode_config": "llama2_7b/decode_LS_s32768_b512/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 6,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "KV_handoff_bytes_per_request": 17179869184,
+    "KV_handoff_lower_time_s": 0.17179969184,
+    "serving_TTFT_with_exposed_KV_s": 0.4930138128778107,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama2_7b",
+    "context": 32768,
+    "decode_batch": 512,
+    "mode": "W",
+    "prefill_config": "llama2_7b/prefill_LS_s32768_b1/config_W_star.json",
+    "decode_config": "llama2_7b/decode_LS_s32768_b512/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 6,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "KV_handoff_bytes_per_request": 17179869184,
+    "KV_handoff_lower_time_s": 0.17179969184,
+    "serving_TTFT_with_exposed_KV_s": 0.44485795272681045,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama2_7b",
+    "context": 32768,
+    "decode_batch": 64,
+    "mode": "base",
+    "prefill_config": "llama2_7b/prefill_LS_s32768_b1/config_base_star.json",
+    "decode_config": "llama2_7b/decode_LS_s32768_b64/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 17179869184,
+    "KV_handoff_lower_time_s": 0.17179969184,
+    "serving_TTFT_with_exposed_KV_s": 0.4930138128778107,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama2_7b",
+    "context": 32768,
+    "decode_batch": 64,
+    "mode": "W",
+    "prefill_config": "llama2_7b/prefill_LS_s32768_b1/config_W_star.json",
+    "decode_config": "llama2_7b/decode_LS_s32768_b64/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 17179869184,
+    "KV_handoff_lower_time_s": 0.17179969184,
+    "serving_TTFT_with_exposed_KV_s": 0.44485795272681045,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama2_7b",
+    "context": 2048,
+    "decode_batch": 512,
+    "mode": "base",
+    "prefill_config": "llama2_7b/prefill_SS_s2048_b1/config_base_star.json",
+    "decode_config": "llama2_7b/decode_SS_s2048_b512/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 1073741824,
+    "KV_handoff_lower_time_s": 0.010738418239999999,
+    "serving_TTFT_with_exposed_KV_s": 0.02167005840381055,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama2_7b",
+    "context": 2048,
+    "decode_batch": 512,
+    "mode": "W",
+    "prefill_config": "llama2_7b/prefill_SS_s2048_b1/config_W_star.json",
+    "decode_config": "llama2_7b/decode_SS_s2048_b512/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 1073741824,
+    "KV_handoff_lower_time_s": 0.010738418239999999,
+    "serving_TTFT_with_exposed_KV_s": 0.01864160612281055,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama2_7b",
+    "context": 2048,
+    "decode_batch": 64,
+    "mode": "base",
+    "prefill_config": "llama2_7b/prefill_SS_s2048_b1/config_base_star.json",
+    "decode_config": "llama2_7b/decode_SS_s2048_b64/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 1073741824,
+    "KV_handoff_lower_time_s": 0.010738418239999999,
+    "serving_TTFT_with_exposed_KV_s": 0.02167005840381055,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama2_7b",
+    "context": 2048,
+    "decode_batch": 64,
+    "mode": "W",
+    "prefill_config": "llama2_7b/prefill_SS_s2048_b1/config_W_star.json",
+    "decode_config": "llama2_7b/decode_SS_s2048_b64/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 1073741824,
+    "KV_handoff_lower_time_s": 0.010738418239999999,
+    "serving_TTFT_with_exposed_KV_s": 0.01864160612281055,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama3_1_405b",
+    "context": 32768,
+    "decode_batch": 512,
+    "mode": "base",
+    "prefill_config": "llama3_1_405b/prefill_LS_s32768_b1/config_base_star.json",
+    "decode_config": "llama3_1_405b/decode_LS_s32768_b512/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 8,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "KV_handoff_bytes_per_request": 16911433728,
+    "KV_handoff_lower_time_s": 0.16911533728,
+    "serving_TTFT_with_exposed_KV_s": 8.868843677020989,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama3_1_405b",
+    "context": 32768,
+    "decode_batch": 512,
+    "mode": "W",
+    "prefill_config": "llama3_1_405b/prefill_LS_s32768_b1/config_W_star.json",
+    "decode_config": "llama3_1_405b/decode_LS_s32768_b512/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 8,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "KV_handoff_bytes_per_request": 16911433728,
+    "KV_handoff_lower_time_s": 0.16911533728,
+    "serving_TTFT_with_exposed_KV_s": 8.279079464541628,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama3_1_405b",
+    "context": 32768,
+    "decode_batch": 64,
+    "mode": "base",
+    "prefill_config": "llama3_1_405b/prefill_LS_s32768_b1/config_base_star.json",
+    "decode_config": "llama3_1_405b/decode_LS_s32768_b64/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 16911433728,
+    "KV_handoff_lower_time_s": 0.16911533728,
+    "serving_TTFT_with_exposed_KV_s": 8.868843677020989,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama3_1_405b",
+    "context": 32768,
+    "decode_batch": 64,
+    "mode": "W",
+    "prefill_config": "llama3_1_405b/prefill_LS_s32768_b1/config_W_star.json",
+    "decode_config": "llama3_1_405b/decode_LS_s32768_b64/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 16911433728,
+    "KV_handoff_lower_time_s": 0.16911533728,
+    "serving_TTFT_with_exposed_KV_s": 8.279079464541628,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama3_1_405b",
+    "context": 2048,
+    "decode_batch": 512,
+    "mode": "base",
+    "prefill_config": "llama3_1_405b/prefill_SS_s2048_b1/config_base_star.json",
+    "decode_config": "llama3_1_405b/decode_SS_s2048_b512/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 3,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1,
+      2
+    ],
+    "KV_handoff_bytes_per_request": 1056964608,
+    "KV_handoff_lower_time_s": 0.01057064608,
+    "serving_TTFT_with_exposed_KV_s": 0.41001552534616803,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama3_1_405b",
+    "context": 2048,
+    "decode_batch": 512,
+    "mode": "W",
+    "prefill_config": "llama3_1_405b/prefill_SS_s2048_b1/config_W_star.json",
+    "decode_config": "llama3_1_405b/decode_SS_s2048_b512/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 3,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1,
+      2
+    ],
+    "KV_handoff_bytes_per_request": 1056964608,
+    "KV_handoff_lower_time_s": 0.01057064608,
+    "serving_TTFT_with_exposed_KV_s": 0.3730350992064334,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama3_1_405b",
+    "context": 2048,
+    "decode_batch": 64,
+    "mode": "base",
+    "prefill_config": "llama3_1_405b/prefill_SS_s2048_b1/config_base_star.json",
+    "decode_config": "llama3_1_405b/decode_SS_s2048_b64/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 1056964608,
+    "KV_handoff_lower_time_s": 0.01057064608,
+    "serving_TTFT_with_exposed_KV_s": 0.41001552534616803,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama3_1_405b",
+    "context": 2048,
+    "decode_batch": 64,
+    "mode": "W",
+    "prefill_config": "llama3_1_405b/prefill_SS_s2048_b1/config_W_star.json",
+    "decode_config": "llama3_1_405b/decode_SS_s2048_b64/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 1056964608,
+    "KV_handoff_lower_time_s": 0.01057064608,
+    "serving_TTFT_with_exposed_KV_s": 0.3730350992064334,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama3_8b",
+    "context": 32768,
+    "decode_batch": 512,
+    "mode": "base",
+    "prefill_config": "llama3_8b/prefill_LS_s32768_b1/config_base_star.json",
+    "decode_config": "llama3_8b/decode_LS_s32768_b512/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 3,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1,
+      2
+    ],
+    "KV_handoff_bytes_per_request": 4294967296,
+    "KV_handoff_lower_time_s": 0.04295067296,
+    "serving_TTFT_with_exposed_KV_s": 0.3443942057364444,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama3_8b",
+    "context": 32768,
+    "decode_batch": 512,
+    "mode": "W",
+    "prefill_config": "llama3_8b/prefill_LS_s32768_b1/config_W_star.json",
+    "decode_config": "llama3_8b/decode_LS_s32768_b512/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 3,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1,
+      2
+    ],
+    "KV_handoff_bytes_per_request": 4294967296,
+    "KV_handoff_lower_time_s": 0.04295067296,
+    "serving_TTFT_with_exposed_KV_s": 0.3074107641791947,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama3_8b",
+    "context": 32768,
+    "decode_batch": 64,
+    "mode": "base",
+    "prefill_config": "llama3_8b/prefill_LS_s32768_b1/config_base_star.json",
+    "decode_config": "llama3_8b/decode_LS_s32768_b64/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 4294967296,
+    "KV_handoff_lower_time_s": 0.04295067296,
+    "serving_TTFT_with_exposed_KV_s": 0.3443942057364444,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama3_8b",
+    "context": 32768,
+    "decode_batch": 64,
+    "mode": "W",
+    "prefill_config": "llama3_8b/prefill_LS_s32768_b1/config_W_star.json",
+    "decode_config": "llama3_8b/decode_LS_s32768_b64/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 4294967296,
+    "KV_handoff_lower_time_s": 0.04295067296,
+    "serving_TTFT_with_exposed_KV_s": 0.3074107641791947,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama3_8b",
+    "context": 2048,
+    "decode_batch": 512,
+    "mode": "base",
+    "prefill_config": "llama3_8b/prefill_SS_s2048_b1/config_base_star.json",
+    "decode_config": "llama3_8b/decode_SS_s2048_b512/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 268435456,
+    "KV_handoff_lower_time_s": 0.00268535456,
+    "serving_TTFT_with_exposed_KV_s": 0.01238598774077799,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama3_8b",
+    "context": 2048,
+    "decode_batch": 512,
+    "mode": "W",
+    "prefill_config": "llama3_8b/prefill_SS_s2048_b1/config_W_star.json",
+    "decode_config": "llama3_8b/decode_SS_s2048_b512/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 268435456,
+    "KV_handoff_lower_time_s": 0.00268535456,
+    "serving_TTFT_with_exposed_KV_s": 0.010056578116027996,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama3_8b",
+    "context": 2048,
+    "decode_batch": 64,
+    "mode": "base",
+    "prefill_config": "llama3_8b/prefill_SS_s2048_b1/config_base_star.json",
+    "decode_config": "llama3_8b/decode_SS_s2048_b64/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 268435456,
+    "KV_handoff_lower_time_s": 0.00268535456,
+    "serving_TTFT_with_exposed_KV_s": 0.01238598774077799,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "llama3_8b",
+    "context": 2048,
+    "decode_batch": 64,
+    "mode": "W",
+    "prefill_config": "llama3_8b/prefill_SS_s2048_b1/config_W_star.json",
+    "decode_config": "llama3_8b/decode_SS_s2048_b64/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 268435456,
+    "KV_handoff_lower_time_s": 0.00268535456,
+    "serving_TTFT_with_exposed_KV_s": 0.010056578116027996,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "mixtral_8x7b",
+    "context": 32768,
+    "decode_batch": 512,
+    "mode": "base",
+    "prefill_config": "mixtral_8x7b/prefill_LS_s32768_b1/config_base_star.json",
+    "decode_config": "mixtral_8x7b/decode_LS_s32768_b512/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 3,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1,
+      2
+    ],
+    "KV_handoff_bytes_per_request": 4294967296,
+    "KV_handoff_lower_time_s": 0.04295067296,
+    "serving_TTFT_with_exposed_KV_s": 0.43109198294356044,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "mixtral_8x7b",
+    "context": 32768,
+    "decode_batch": 512,
+    "mode": "W",
+    "prefill_config": "mixtral_8x7b/prefill_LS_s32768_b1/config_W_star.json",
+    "decode_config": "mixtral_8x7b/decode_LS_s32768_b512/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 3,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1,
+      2
+    ],
+    "KV_handoff_bytes_per_request": 4294967296,
+    "KV_handoff_lower_time_s": 0.04295067296,
+    "serving_TTFT_with_exposed_KV_s": 0.396895449204977,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "mixtral_8x7b",
+    "context": 32768,
+    "decode_batch": 64,
+    "mode": "base",
+    "prefill_config": "mixtral_8x7b/prefill_LS_s32768_b1/config_base_star.json",
+    "decode_config": "mixtral_8x7b/decode_LS_s32768_b64/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 4294967296,
+    "KV_handoff_lower_time_s": 0.04295067296,
+    "serving_TTFT_with_exposed_KV_s": 0.43109198294356044,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "mixtral_8x7b",
+    "context": 32768,
+    "decode_batch": 64,
+    "mode": "W",
+    "prefill_config": "mixtral_8x7b/prefill_LS_s32768_b1/config_W_star.json",
+    "decode_config": "mixtral_8x7b/decode_LS_s32768_b64/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 4294967296,
+    "KV_handoff_lower_time_s": 0.04295067296,
+    "serving_TTFT_with_exposed_KV_s": 0.396895449204977,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "mixtral_8x7b",
+    "context": 2048,
+    "decode_batch": 512,
+    "mode": "base",
+    "prefill_config": "mixtral_8x7b/prefill_SS_s2048_b1/config_base_star.json",
+    "decode_config": "mixtral_8x7b/decode_SS_s2048_b512/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 268435456,
+    "KV_handoff_lower_time_s": 0.00268535456,
+    "serving_TTFT_with_exposed_KV_s": 0.017816988414560538,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "mixtral_8x7b",
+    "context": 2048,
+    "decode_batch": 512,
+    "mode": "W",
+    "prefill_config": "mixtral_8x7b/prefill_SS_s2048_b1/config_W_star.json",
+    "decode_config": "mixtral_8x7b/decode_SS_s2048_b512/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 268435456,
+    "KV_handoff_lower_time_s": 0.00268535456,
+    "serving_TTFT_with_exposed_KV_s": 0.015643880528477205,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "mixtral_8x7b",
+    "context": 2048,
+    "decode_batch": 64,
+    "mode": "base",
+    "prefill_config": "mixtral_8x7b/prefill_SS_s2048_b1/config_base_star.json",
+    "decode_config": "mixtral_8x7b/decode_SS_s2048_b64/config_base_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 268435456,
+    "KV_handoff_lower_time_s": 0.00268535456,
+    "serving_TTFT_with_exposed_KV_s": 0.017816988414560538,
+    "joint_goodput_optimized": false
+  },
+  {
+    "model": "mixtral_8x7b",
+    "context": 2048,
+    "decode_batch": 64,
+    "mode": "W",
+    "prefill_config": "mixtral_8x7b/prefill_SS_s2048_b1/config_W_star.json",
+    "decode_config": "mixtral_8x7b/decode_SS_s2048_b64/config_W_star.json",
+    "resource_pools": "disjoint wafer pools; PP within each pool; per-phase latency optimum",
+    "total_wafers": 2,
+    "prefill_wafer_ids": [
+      0
+    ],
+    "decode_wafer_ids": [
+      1
+    ],
+    "KV_handoff_bytes_per_request": 268435456,
+    "KV_handoff_lower_time_s": 0.00268535456,
+    "serving_TTFT_with_exposed_KV_s": 0.015643880528477205,
+    "joint_goodput_optimized": false
+  }
+]

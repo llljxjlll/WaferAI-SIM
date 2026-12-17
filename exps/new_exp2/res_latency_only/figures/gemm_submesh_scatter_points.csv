@@ -1,0 +1,272 @@
+﻿model,phase,group_type,flops_2MNK,submesh_dies,source_record_count,scenario_count,source_pairs,operators,roles,max_pair_hops
+deepseek_v3,decode,EP_A2A,58720256,4,2,2,"[""decode_LS_s32768_b64:f0b471ce393302a5a9c2"", ""decode_SS_s2048_b64:f0b471ce393302a5a9c2""]",expert_down,fwd,2
+deepseek_v3,decode,EP_A2A,117440512,4,2,2,"[""decode_LS_s32768_b64:8e9d0c6b18ff84cc6dbd"", ""decode_SS_s2048_b64:8e9d0c6b18ff84cc6dbd""]",expert_up_gate,fwd,2
+deepseek_v3,decode,EP_A2A,469762048,4,2,2,"[""decode_LS_s32768_b512:fe5d6d0b04982c895ca3"", ""decode_SS_s2048_b512:fe5d6d0b04982c895ca3""]",expert_down,fwd,2
+deepseek_v3,decode,EP_A2A,939524096,4,2,2,"[""decode_LS_s32768_b512:de40ec7bc4722e1101a1"", ""decode_SS_s2048_b512:de40ec7bc4722e1101a1""]",expert_up_gate,fwd,2
+deepseek_v3,decode,TP,131072,36,8,4,"[""decode_LS_s32768_b512:07a419e6b1ca45061286"", ""decode_LS_s32768_b512:d580e5c4bc7c4c98b349"", ""decode_LS_s32768_b64:07a419e6b1ca45061286"", ""decode_LS_s32768_b64:d580e5c4bc7c4c98b349"", ""decode_SS_s2048_b512:07a419e6b1ca45061286"", ""decode_SS_s2048_b512:d580e5c4bc7c4c98b349"", ""decode_SS_s2048_b64:07a419e6b1ca45061286"", ""decode_SS_s2048_b64:d580e5c4bc7c4c98b349""]","mla_q_absorb,mla_v_expand",attention_fwd,10
+deepseek_v3,decode,TP,2097152,36,2,2,"[""decode_SS_s2048_b512:87ab61be6aeaeabb16a9"", ""decode_SS_s2048_b64:87ab61be6aeaeabb16a9""]",attention_pv,attention_fwd,10
+deepseek_v3,decode,TP,2359296,36,2,2,"[""decode_SS_s2048_b512:7200377299b5b93044dd"", ""decode_SS_s2048_b64:7200377299b5b93044dd""]",attention_qk,attention_fwd,10
+deepseek_v3,decode,TP,33554432,36,2,2,"[""decode_LS_s32768_b512:834d45dfacd6f55014cb"", ""decode_LS_s32768_b64:834d45dfacd6f55014cb""]",attention_pv,attention_fwd,10
+deepseek_v3,decode,TP,37748736,36,2,2,"[""decode_LS_s32768_b512:0e39f0eb470c95320f5e"", ""decode_LS_s32768_b64:0e39f0eb470c95320f5e""]",attention_qk,attention_fwd,10
+deepseek_v3,decode,TP,58720256,9,2,2,"[""decode_LS_s32768_b64:f0b471ce393302a5a9c2"", ""decode_SS_s2048_b64:f0b471ce393302a5a9c2""]",expert_down,fwd,8
+deepseek_v3,decode,TP,117440512,9,2,2,"[""decode_LS_s32768_b64:8e9d0c6b18ff84cc6dbd"", ""decode_SS_s2048_b64:8e9d0c6b18ff84cc6dbd""]",expert_up_gate,fwd,8
+deepseek_v3,decode,TP,234881024,36,2,2,"[""decode_LS_s32768_b64:cf7868f3d8d6a2c980cd"", ""decode_SS_s2048_b64:cf7868f3d8d6a2c980cd""]",router,fwd,10
+deepseek_v3,decode,TP,469762048,9,2,2,"[""decode_LS_s32768_b512:fe5d6d0b04982c895ca3"", ""decode_SS_s2048_b512:fe5d6d0b04982c895ca3""]",expert_down,fwd,8
+deepseek_v3,decode,TP,528482304,36,2,2,"[""decode_LS_s32768_b64:dd0f7e732193ad017b7a"", ""decode_SS_s2048_b64:dd0f7e732193ad017b7a""]",kv_a,fwd,10
+deepseek_v3,decode,TP,939524096,9,2,2,"[""decode_LS_s32768_b512:de40ec7bc4722e1101a1"", ""decode_SS_s2048_b512:de40ec7bc4722e1101a1""]",expert_up_gate,fwd,8
+deepseek_v3,decode,TP,1409286144,36,2,2,"[""decode_LS_s32768_b64:6b9293de0904c214d7c0"", ""decode_SS_s2048_b64:6b9293de0904c214d7c0""]",q_a,fwd,10
+deepseek_v3,decode,TP,1879048192,36,4,4,"[""decode_LS_s32768_b512:964a5a95bd17f5794a04"", ""decode_LS_s32768_b64:a6a5fe8c861b8dcbac68"", ""decode_SS_s2048_b512:964a5a95bd17f5794a04"", ""decode_SS_s2048_b64:a6a5fe8c861b8dcbac68""]","router,shared_down",fwd,10
+deepseek_v3,decode,TP,3758096384,36,2,2,"[""decode_LS_s32768_b64:58c3176c81627322c4ad"", ""decode_SS_s2048_b64:58c3176c81627322c4ad""]",shared_up_gate,fwd,10
+deepseek_v3,decode,TP,4227858432,36,2,2,"[""decode_LS_s32768_b512:470ea99d76cb36f092a7"", ""decode_SS_s2048_b512:470ea99d76cb36f092a7""]",kv_a,fwd,10
+deepseek_v3,decode,TP,4831838208,36,2,2,"[""decode_LS_s32768_b64:c779b3a2352fcc6e7f4e"", ""decode_SS_s2048_b64:c779b3a2352fcc6e7f4e""]",q_b,fwd,10
+deepseek_v3,decode,TP,11274289152,36,2,2,"[""decode_LS_s32768_b512:a335e7cf137689e4c28d"", ""decode_SS_s2048_b512:a335e7cf137689e4c28d""]",q_a,fwd,10
+deepseek_v3,decode,TP,15032385536,36,4,4,"[""decode_LS_s32768_b512:eb7e508ac9c89b3f84b3"", ""decode_LS_s32768_b64:4f2cebb2f8227c02fc3c"", ""decode_SS_s2048_b512:eb7e508ac9c89b3f84b3"", ""decode_SS_s2048_b64:4f2cebb2f8227c02fc3c""]","o_proj,shared_down",fwd,10
+deepseek_v3,decode,TP,16911433728,36,2,2,"[""decode_LS_s32768_b64:d750d6facc0b763abe74"", ""decode_SS_s2048_b64:d750d6facc0b763abe74""]",mlp_down,fwd,10
+deepseek_v3,decode,TP,30064771072,36,2,2,"[""decode_LS_s32768_b512:51d44f9c1bfa8a41ac07"", ""decode_SS_s2048_b512:51d44f9c1bfa8a41ac07""]",shared_up_gate,fwd,10
+deepseek_v3,decode,TP,33822867456,36,2,2,"[""decode_LS_s32768_b64:ce2c63f1a45e1f0b6094"", ""decode_SS_s2048_b64:ce2c63f1a45e1f0b6094""]",mlp_up_gate,fwd,10
+deepseek_v3,decode,TP,38654705664,36,2,2,"[""decode_LS_s32768_b512:565fddda36abb696b765"", ""decode_SS_s2048_b512:565fddda36abb696b765""]",q_b,fwd,10
+deepseek_v3,decode,TP,118614917120,36,2,2,"[""decode_LS_s32768_b64:3f108e932b628768f111"", ""decode_SS_s2048_b64:3f108e932b628768f111""]",lm_head,fwd,10
+deepseek_v3,decode,TP,120259084288,36,2,2,"[""decode_LS_s32768_b512:90c37d0993723463da3e"", ""decode_SS_s2048_b512:90c37d0993723463da3e""]",o_proj,fwd,10
+deepseek_v3,decode,TP,135291469824,36,2,2,"[""decode_LS_s32768_b512:6a40e905acbfab56c581"", ""decode_SS_s2048_b512:6a40e905acbfab56c581""]",mlp_down,fwd,10
+deepseek_v3,decode,TP,270582939648,36,2,2,"[""decode_LS_s32768_b512:5980485bda9cda9f507c"", ""decode_SS_s2048_b512:5980485bda9cda9f507c""]",mlp_up_gate,fwd,10
+deepseek_v3,decode,TP,948919336960,36,2,2,"[""decode_LS_s32768_b512:dead857b53f5bf90d40d"", ""decode_SS_s2048_b512:dead857b53f5bf90d40d""]",lm_head,fwd,10
+deepseek_v3,prefill,EP_A2A,1879048192,4,1,1,"[""prefill_SS_s2048_b1:4455a2a2a703f069fa9f""]",expert_down,fwd,6
+deepseek_v3,prefill,EP_A2A,3758096384,4,1,1,"[""prefill_SS_s2048_b1:07067c52fdbccbf78e75""]",expert_up_gate,fwd,6
+deepseek_v3,prefill,EP_A2A,30064771072,4,1,1,"[""prefill_LS_s32768_b1:23528ff3b9969f284bef""]",expert_down,fwd,6
+deepseek_v3,prefill,EP_A2A,60129542144,4,1,1,"[""prefill_LS_s32768_b1:6b1cad278ed1ee5b689e""]",expert_up_gate,fwd,6
+deepseek_v3,prefill,TP,1073741824,36,1,1,"[""prefill_SS_s2048_b1:c1686daaa4aac10b4bed""]",attention_pv,attention_fwd,10
+deepseek_v3,prefill,TP,1610612736,36,1,1,"[""prefill_SS_s2048_b1:e57e73ae5895f2e30431""]",attention_qk,attention_fwd,10
+deepseek_v3,prefill,TP,1853358080,36,2,2,"[""prefill_LS_s32768_b1:c44106015f41f16b4049"", ""prefill_SS_s2048_b1:c44106015f41f16b4049""]",lm_head,fwd,10
+deepseek_v3,prefill,TP,1879048192,9,1,1,"[""prefill_SS_s2048_b1:4455a2a2a703f069fa9f""]",expert_down,fwd,4
+deepseek_v3,prefill,TP,3758096384,9,1,1,"[""prefill_SS_s2048_b1:07067c52fdbccbf78e75""]",expert_up_gate,fwd,4
+deepseek_v3,prefill,TP,7516192768,36,1,1,"[""prefill_SS_s2048_b1:b5f963f6f7adb2e2cc1e""]",router,fwd,10
+deepseek_v3,prefill,TP,16911433728,36,1,1,"[""prefill_SS_s2048_b1:c10ff5ff05c3a7b6ab88""]",kv_a,fwd,10
+deepseek_v3,prefill,TP,30064771072,9,1,1,"[""prefill_LS_s32768_b1:23528ff3b9969f284bef""]",expert_down,fwd,4
+deepseek_v3,prefill,TP,45097156608,36,1,1,"[""prefill_SS_s2048_b1:6e851f468e779f23e956""]",q_a,fwd,10
+deepseek_v3,prefill,TP,60129542144,9,1,1,"[""prefill_LS_s32768_b1:6b1cad278ed1ee5b689e""]",expert_up_gate,fwd,4
+deepseek_v3,prefill,TP,60129542144,36,1,1,"[""prefill_SS_s2048_b1:f13644685feec71412cc""]",shared_down,fwd,10
+deepseek_v3,prefill,TP,68719476736,36,1,1,"[""prefill_SS_s2048_b1:865370a2b04231f373de""]",kv_b,fwd,10
+deepseek_v3,prefill,TP,120259084288,36,2,2,"[""prefill_LS_s32768_b1:24aade0d7527572734a2"", ""prefill_SS_s2048_b1:a9ab9c44370848d52f44""]","router,shared_up_gate",fwd,10
+deepseek_v3,prefill,TP,154618822656,36,1,1,"[""prefill_SS_s2048_b1:e024594ab9977c2020ee""]",q_b,fwd,10
+deepseek_v3,prefill,TP,270582939648,36,1,1,"[""prefill_LS_s32768_b1:02260129f8d6687e3d9c""]",kv_a,fwd,10
+deepseek_v3,prefill,TP,274877906944,36,1,1,"[""prefill_LS_s32768_b1:6c10507e1dec75186cf6""]",attention_pv,attention_fwd,10
+deepseek_v3,prefill,TP,412316860416,36,1,1,"[""prefill_LS_s32768_b1:b5a84fd49ee47ba8f480""]",attention_qk,attention_fwd,10
+deepseek_v3,prefill,TP,481036337152,36,1,1,"[""prefill_SS_s2048_b1:c204218b03ce35260383""]",o_proj,fwd,10
+deepseek_v3,prefill,TP,541165879296,36,1,1,"[""prefill_SS_s2048_b1:1dbcc6d45c0155bdbc23""]",mlp_down,fwd,10
+deepseek_v3,prefill,TP,721554505728,36,1,1,"[""prefill_LS_s32768_b1:b133a5d92b67c58b447a""]",q_a,fwd,10
+deepseek_v3,prefill,TP,962072674304,36,1,1,"[""prefill_LS_s32768_b1:ace9b7334ae4c0ea80d8""]",shared_down,fwd,10
+deepseek_v3,prefill,TP,1082331758592,36,1,1,"[""prefill_SS_s2048_b1:ac401ce1a39b755f7f03""]",mlp_up_gate,fwd,10
+deepseek_v3,prefill,TP,1099511627776,36,1,1,"[""prefill_LS_s32768_b1:a55719c6aee0adaf977b""]",kv_b,fwd,10
+deepseek_v3,prefill,TP,1924145348608,36,1,1,"[""prefill_LS_s32768_b1:59ddd356ca0c785aa219""]",shared_up_gate,fwd,10
+deepseek_v3,prefill,TP,2473901162496,36,1,1,"[""prefill_LS_s32768_b1:75f8a0aa09826f9c7dcf""]",q_b,fwd,10
+deepseek_v3,prefill,TP,7696581394432,36,1,1,"[""prefill_LS_s32768_b1:cca748262ce226f39fe4""]",o_proj,fwd,10
+deepseek_v3,prefill,TP,8658654068736,36,1,1,"[""prefill_LS_s32768_b1:abcfe00a1e352e5e76d4""]",mlp_down,fwd,10
+deepseek_v3,prefill,TP,17317308137472,36,1,1,"[""prefill_LS_s32768_b1:8f12a0efd376fac7077d""]",mlp_up_gate,fwd,10
+deepseek_v3,training,EP_A2A,1879048192,4,3,1,"[""training_SS_s2048_b4:4455a2a2a703f069fa9f"", ""training_SS_s2048_b4:a27c3cf9660bacc5d17d"", ""training_SS_s2048_b4:cb0378897a9168484b6a""]",expert_down,"dW,dX,fwd",6
+deepseek_v3,training,EP_A2A,3758096384,4,3,1,"[""training_SS_s2048_b4:07067c52fdbccbf78e75"", ""training_SS_s2048_b4:31f120dfd7b613c833b7"", ""training_SS_s2048_b4:c64fb4ed1f6fa1346037""]",expert_up_gate,"dW,dX,fwd",6
+deepseek_v3,training,EP_A2A,30064771072,4,3,1,"[""training_LS_s32768_b4:23528ff3b9969f284bef"", ""training_LS_s32768_b4:40718f9e8a27056f8ae0"", ""training_LS_s32768_b4:f812597f0333c900cc3b""]",expert_down,"dW,dX,fwd",6
+deepseek_v3,training,EP_A2A,60129542144,4,3,1,"[""training_LS_s32768_b4:65fa61b5ae73656d8325"", ""training_LS_s32768_b4:6b1cad278ed1ee5b689e"", ""training_LS_s32768_b4:7b3aa613cc85e4be76bb""]",expert_up_gate,"dW,dX,fwd",6
+deepseek_v3,training,TP,1073741824,36,2,1,"[""training_SS_s2048_b4:91e949b3df79952c6ab4"", ""training_SS_s2048_b4:a49bb464132186d00c61""]","attention_dP,attention_dV",attention_backward,10
+deepseek_v3,training,TP,1610612736,36,2,1,"[""training_SS_s2048_b4:bb1e7e3c11ad268b6484"", ""training_SS_s2048_b4:e57e73ae5895f2e30431""]","attention_dK,attention_qk","attention_backward,attention_fwd",10
+deepseek_v3,training,TP,1879048192,9,3,1,"[""training_SS_s2048_b4:4455a2a2a703f069fa9f"", ""training_SS_s2048_b4:a27c3cf9660bacc5d17d"", ""training_SS_s2048_b4:cb0378897a9168484b6a""]",expert_down,"dW,dX,fwd",4
+deepseek_v3,training,TP,3758096384,9,3,1,"[""training_SS_s2048_b4:07067c52fdbccbf78e75"", ""training_SS_s2048_b4:31f120dfd7b613c833b7"", ""training_SS_s2048_b4:c64fb4ed1f6fa1346037""]",expert_up_gate,"dW,dX,fwd",4
+deepseek_v3,training,TP,7516192768,36,3,1,"[""training_SS_s2048_b4:4dbe6f9eff98376af965"", ""training_SS_s2048_b4:565afa527621101475be"", ""training_SS_s2048_b4:b5f963f6f7adb2e2cc1e""]",router,"dW,dX,fwd",10
+deepseek_v3,training,TP,16911433728,36,3,1,"[""training_SS_s2048_b4:2ef8de47fe02c77924c9"", ""training_SS_s2048_b4:384870ae0e82518269b5"", ""training_SS_s2048_b4:c10ff5ff05c3a7b6ab88""]",kv_a,"dW,dX,fwd",10
+deepseek_v3,training,TP,30064771072,9,3,1,"[""training_LS_s32768_b4:23528ff3b9969f284bef"", ""training_LS_s32768_b4:40718f9e8a27056f8ae0"", ""training_LS_s32768_b4:f812597f0333c900cc3b""]",expert_down,"dW,dX,fwd",4
+deepseek_v3,training,TP,45097156608,36,3,1,"[""training_SS_s2048_b4:345969a18c81383eb2fb"", ""training_SS_s2048_b4:6e851f468e779f23e956"", ""training_SS_s2048_b4:cf6420ccc2d66f1030df""]",q_a,"dW,dX,fwd",10
+deepseek_v3,training,TP,60129542144,9,3,1,"[""training_LS_s32768_b4:65fa61b5ae73656d8325"", ""training_LS_s32768_b4:6b1cad278ed1ee5b689e"", ""training_LS_s32768_b4:7b3aa613cc85e4be76bb""]",expert_up_gate,"dW,dX,fwd",4
+deepseek_v3,training,TP,60129542144,36,2,1,"[""training_SS_s2048_b4:1094001578514a516728"", ""training_SS_s2048_b4:78162cd9323c2c6c9bda""]",shared_down,"dW,dX",10
+deepseek_v3,training,TP,68719476736,36,3,1,"[""training_SS_s2048_b4:865370a2b04231f373de"", ""training_SS_s2048_b4:a2379726553a72ddbdec"", ""training_SS_s2048_b4:ad50c1f20297771f1183""]",kv_b,"dW,dX,fwd",10
+deepseek_v3,training,TP,120259084288,36,6,2,"[""training_LS_s32768_b4:24aade0d7527572734a2"", ""training_LS_s32768_b4:b885b3bb5284f25f310a"", ""training_LS_s32768_b4:b89e80a1d4277b6cdb7b"", ""training_SS_s2048_b4:2c9f43abd9f8b2c6948f"", ""training_SS_s2048_b4:822cbe4113361a3dc79c"", ""training_SS_s2048_b4:a9ab9c44370848d52f44""]","router,shared_up_gate","dW,dX,fwd",10
+deepseek_v3,training,TP,154618822656,36,3,1,"[""training_SS_s2048_b4:02f92d38923e2f7510eb"", ""training_SS_s2048_b4:241510555d47e79e5b19"", ""training_SS_s2048_b4:e024594ab9977c2020ee""]",q_b,"dW,dX,fwd",10
+deepseek_v3,training,TP,270582939648,36,3,1,"[""training_LS_s32768_b4:02260129f8d6687e3d9c"", ""training_LS_s32768_b4:1fc9809c34c864eeb4a6"", ""training_LS_s32768_b4:907ec971a530991261f6""]",kv_a,"dW,dX,fwd",10
+deepseek_v3,training,TP,274877906944,36,2,1,"[""training_LS_s32768_b4:8ad2c1cd09566868412e"", ""training_LS_s32768_b4:dd4957b8e88d0e69436d""]","attention_dP,attention_dV",attention_backward,10
+deepseek_v3,training,TP,412316860416,36,2,1,"[""training_LS_s32768_b4:79dca047502dc3648be7"", ""training_LS_s32768_b4:b5a84fd49ee47ba8f480""]","attention_dK,attention_qk","attention_backward,attention_fwd",10
+deepseek_v3,training,TP,481036337152,36,3,1,"[""training_SS_s2048_b4:8bb1da1654d1ac5ade4d"", ""training_SS_s2048_b4:a28f7e7e560534107078"", ""training_SS_s2048_b4:c204218b03ce35260383""]",o_proj,"dW,dX,fwd",10
+deepseek_v3,training,TP,541165879296,36,3,1,"[""training_SS_s2048_b4:012fe272a04d7d659945"", ""training_SS_s2048_b4:1dbcc6d45c0155bdbc23"", ""training_SS_s2048_b4:4d9fdff1a17bff282393""]",mlp_down,"dW,dX,fwd",10
+deepseek_v3,training,TP,721554505728,36,3,1,"[""training_LS_s32768_b4:1114b536ecfa265d8982"", ""training_LS_s32768_b4:a6b1709647ecd2577d88"", ""training_LS_s32768_b4:b133a5d92b67c58b447a""]",q_a,"dW,dX,fwd",10
+deepseek_v3,training,TP,962072674304,36,3,1,"[""training_LS_s32768_b4:2af6d18bd0f55bffb2d6"", ""training_LS_s32768_b4:ace9b7334ae4c0ea80d8"", ""training_LS_s32768_b4:fbc481737fb489209925""]",shared_down,"dW,dX,fwd",10
+deepseek_v3,training,TP,1082331758592,36,3,1,"[""training_SS_s2048_b4:3430f27a20d43e660783"", ""training_SS_s2048_b4:6f36089ac3011353d849"", ""training_SS_s2048_b4:ac401ce1a39b755f7f03""]",mlp_up_gate,"dW,dX,fwd",10
+deepseek_v3,training,TP,1099511627776,36,3,1,"[""training_LS_s32768_b4:36c95f0a37ca3b232019"", ""training_LS_s32768_b4:a55719c6aee0adaf977b"", ""training_LS_s32768_b4:ca4249cc715ac3aa48ce""]",kv_b,"dW,dX,fwd",10
+deepseek_v3,training,TP,1924145348608,36,3,1,"[""training_LS_s32768_b4:59ddd356ca0c785aa219"", ""training_LS_s32768_b4:9508f4c3b92373d1928d"", ""training_LS_s32768_b4:b92ebf4b7dae9d2f0b2c""]",shared_up_gate,"dW,dX,fwd",10
+deepseek_v3,training,TP,2473901162496,36,3,1,"[""training_LS_s32768_b4:75f8a0aa09826f9c7dcf"", ""training_LS_s32768_b4:890392ef187da72e35d3"", ""training_LS_s32768_b4:fb91e057801633bb4ffb""]",q_b,"dW,dX,fwd",10
+deepseek_v3,training,TP,3795677347840,36,3,1,"[""training_SS_s2048_b4:94afe036f1de4e305690"", ""training_SS_s2048_b4:ea4f8dba4c52732c75aa"", ""training_SS_s2048_b4:ecc7de44cce776b47fa4""]",lm_head,"dW,dX,fwd",10
+deepseek_v3,training,TP,7696581394432,36,3,1,"[""training_LS_s32768_b4:438e69ceaac291190b42"", ""training_LS_s32768_b4:b8146a2544de2bf223c9"", ""training_LS_s32768_b4:cca748262ce226f39fe4""]",o_proj,"dW,dX,fwd",10
+deepseek_v3,training,TP,8658654068736,36,3,1,"[""training_LS_s32768_b4:4a643a1fa9e3fbd8f80f"", ""training_LS_s32768_b4:abcfe00a1e352e5e76d4"", ""training_LS_s32768_b4:ba05af986d7c2e6ce8af""]",mlp_down,"dW,dX,fwd",10
+deepseek_v3,training,TP,17317308137472,36,3,1,"[""training_LS_s32768_b4:4d16cdcb83c45f8f72a1"", ""training_LS_s32768_b4:8484a7643a5e5730a79d"", ""training_LS_s32768_b4:8f12a0efd376fac7077d""]",mlp_up_gate,"dW,dX,fwd",10
+deepseek_v3,training,TP,60730837565440,36,3,1,"[""training_LS_s32768_b4:4e7890123fa779770013"", ""training_LS_s32768_b4:b4009727a16bca5fdc10"", ""training_LS_s32768_b4:fa171319bb47cf5af70e""]",lm_head,"dW,dX,fwd",10
+gpt3_175b,decode,TP,524288,9,2,1,"[""decode_SS_s2048_b512:893fcdfeb6f6c177e500"", ""decode_SS_s2048_b512:d29a3a9281df82a85407""]","attention_pv,attention_qk",attention_fwd,4
+gpt3_175b,decode,TP,524288,36,2,1,"[""decode_SS_s2048_b64:9a16e45347d70f7be013"", ""decode_SS_s2048_b64:c85424b8ab1028783b13""]","attention_pv,attention_qk",attention_fwd,10
+gpt3_175b,decode,TP,8388608,9,2,1,"[""decode_LS_s32768_b512:048abb0e6f245a533e0c"", ""decode_LS_s32768_b512:fe32d0d774c16d58f6fa""]","attention_pv,attention_qk",attention_fwd,4
+gpt3_175b,decode,TP,8388608,36,2,1,"[""decode_LS_s32768_b64:99d0decb7d4777234286"", ""decode_LS_s32768_b64:e690639d8c84bdceba8e""]","attention_pv,attention_qk",attention_fwd,10
+gpt3_175b,decode,TP,19327352832,36,2,2,"[""decode_LS_s32768_b64:b8fda36fcf7d4b7aa037"", ""decode_SS_s2048_b64:b8fda36fcf7d4b7aa037""]",o_proj,fwd,10
+gpt3_175b,decode,TP,38654705664,9,2,2,"[""decode_LS_s32768_b512:47a0b7c10c4ead1b4cf5"", ""decode_SS_s2048_b512:a0fdf6cd589142c7efdf""]",o_proj,fwd,4
+gpt3_175b,decode,TP,57982058496,36,2,2,"[""decode_LS_s32768_b64:ab4d137a9697fc444181"", ""decode_SS_s2048_b64:ab4d137a9697fc444181""]",qkv,fwd,10
+gpt3_175b,decode,TP,77309411328,36,4,2,"[""decode_LS_s32768_b64:1d1e07ee33aae38ebd94"", ""decode_LS_s32768_b64:21d822cc11bf1ed72d60"", ""decode_SS_s2048_b64:1d1e07ee33aae38ebd94"", ""decode_SS_s2048_b64:21d822cc11bf1ed72d60""]","mlp_down,mlp_up_gate",fwd,10
+gpt3_175b,decode,TP,79047426048,36,2,2,"[""decode_LS_s32768_b64:8e49e7cedf17d97fd90f"", ""decode_SS_s2048_b64:8e49e7cedf17d97fd90f""]",lm_head,fwd,10
+gpt3_175b,decode,TP,115964116992,9,2,2,"[""decode_LS_s32768_b512:acb1a946c8ba80b70e1e"", ""decode_SS_s2048_b512:acb1a946c8ba80b70e1e""]",qkv,fwd,4
+gpt3_175b,decode,TP,154618822656,9,4,2,"[""decode_LS_s32768_b512:1422ee58af466703a52d"", ""decode_LS_s32768_b512:f8bda21dcbb47aa0c3cb"", ""decode_SS_s2048_b512:3e3d6a135990920616ca"", ""decode_SS_s2048_b512:f8bda21dcbb47aa0c3cb""]","mlp_down,mlp_up_gate",fwd,4
+gpt3_175b,decode,TP,158094852096,9,2,2,"[""decode_LS_s32768_b512:43d6b0153c941a519039"", ""decode_SS_s2048_b512:43d6b0153c941a519039""]",lm_head,fwd,4
+gpt3_175b,prefill,TP,1073741824,36,2,1,"[""prefill_SS_s2048_b1:3a9e90693f9446697112"", ""prefill_SS_s2048_b1:e67dcd95087c055ee606""]","attention_pv,attention_qk",attention_fwd,10
+gpt3_175b,prefill,TP,1235116032,36,2,2,"[""prefill_LS_s32768_b1:bf5aee6bd92eea1ca020"", ""prefill_SS_s2048_b1:bf5aee6bd92eea1ca020""]",lm_head,fwd,10
+gpt3_175b,prefill,TP,274877906944,36,2,1,"[""prefill_LS_s32768_b1:8f7cf764547b9bccc573"", ""prefill_LS_s32768_b1:dadb52f98a8ae6203491""]","attention_pv,attention_qk",attention_fwd,10
+gpt3_175b,prefill,TP,618475290624,36,1,1,"[""prefill_SS_s2048_b1:939f1a61941e91540edc""]",o_proj,fwd,10
+gpt3_175b,prefill,TP,1855425871872,36,1,1,"[""prefill_SS_s2048_b1:e20406b092b0fb5226f6""]",qkv,fwd,10
+gpt3_175b,prefill,TP,2473901162496,36,2,1,"[""prefill_SS_s2048_b1:3a2e773f50400a584b64"", ""prefill_SS_s2048_b1:dbd302a93daa662190d0""]","mlp_down,mlp_up_gate",fwd,10
+gpt3_175b,prefill,TP,9895604649984,36,1,1,"[""prefill_LS_s32768_b1:1d31d6ab2a1511c52903""]",o_proj,fwd,10
+gpt3_175b,prefill,TP,29686813949952,36,1,1,"[""prefill_LS_s32768_b1:fef25c19aa22c44506db""]",qkv,fwd,10
+gpt3_175b,prefill,TP,39582418599936,36,2,1,"[""prefill_LS_s32768_b1:1fea804e27905d2649e8"", ""prefill_LS_s32768_b1:41bbaa9056384db20052""]","mlp_down,mlp_up_gate",fwd,10
+gpt3_175b,training,TP,1073741824,36,2,1,"[""training_SS_s2048_b4:884ebf36faf3bcebceb7"", ""training_SS_s2048_b4:b8d35ce926dcd010e721""]","attention_dK,attention_dP",attention_backward,10
+gpt3_175b,training,TP,274877906944,36,2,1,"[""training_LS_s32768_b4:27577084cf108a3c311b"", ""training_LS_s32768_b4:85cbf33cd485dc99907d""]","attention_dK,attention_dP",attention_backward,10
+gpt3_175b,training,TP,618475290624,36,2,1,"[""training_SS_s2048_b4:0debe0c958ab00ee202d"", ""training_SS_s2048_b4:2c1609044b3d2c48b869""]",o_proj,"dW,dX",10
+gpt3_175b,training,TP,1855425871872,36,3,1,"[""training_SS_s2048_b4:0a5aeca541f0c9135ae1"", ""training_SS_s2048_b4:c671796a94ce684a1b16"", ""training_SS_s2048_b4:e20406b092b0fb5226f6""]",qkv,"dW,dX,fwd",10
+gpt3_175b,training,TP,2473901162496,36,4,1,"[""training_SS_s2048_b4:38817af9570ccdcffe26"", ""training_SS_s2048_b4:703e0767c3fcde46a83e"", ""training_SS_s2048_b4:9d81ca5dd1219a921f45"", ""training_SS_s2048_b4:dbd302a93daa662190d0""]","mlp_down,mlp_up_gate","dW,dX,fwd",10
+gpt3_175b,training,TP,2529517633536,36,3,1,"[""training_SS_s2048_b4:0e5150b208f59a81b437"", ""training_SS_s2048_b4:3b0b9f1046e07e31b9f1"", ""training_SS_s2048_b4:942043b71b921d0c6df9""]",lm_head,"dW,dX,fwd",10
+gpt3_175b,training,TP,9895604649984,36,2,1,"[""training_LS_s32768_b4:22e360459158de061c07"", ""training_LS_s32768_b4:4aa8bb88bb1b3e0a958a""]",o_proj,"dW,dX",10
+gpt3_175b,training,TP,29686813949952,36,3,1,"[""training_LS_s32768_b4:25cfc148b5e282bb293e"", ""training_LS_s32768_b4:8e53cfc6e08ca892afe2"", ""training_LS_s32768_b4:fef25c19aa22c44506db""]",qkv,"dW,dX,fwd",10
+gpt3_175b,training,TP,39582418599936,36,4,1,"[""training_LS_s32768_b4:1fea804e27905d2649e8"", ""training_LS_s32768_b4:63a60f52638cf22f2097"", ""training_LS_s32768_b4:cf6d8c0eeab8977e9a20"", ""training_LS_s32768_b4:f9c3567238c4861d440f""]","mlp_down,mlp_up_gate","dW,dX,fwd",10
+gpt3_175b,training,TP,40472282136576,36,3,1,"[""training_LS_s32768_b4:0f071c0a44aa89766baa"", ""training_LS_s32768_b4:64ce82daf9002229ed63"", ""training_LS_s32768_b4:be8edd249cad1dce25b7""]",lm_head,"dW,dX,fwd",10
+llama2_7b,decode,TP,524288,9,2,1,"[""decode_SS_s2048_b512:893fcdfeb6f6c177e500"", ""decode_SS_s2048_b512:d29a3a9281df82a85407""]","attention_pv,attention_qk",attention_fwd,4
+llama2_7b,decode,TP,524288,36,2,1,"[""decode_SS_s2048_b64:9a16e45347d70f7be013"", ""decode_SS_s2048_b64:c85424b8ab1028783b13""]","attention_pv,attention_qk",attention_fwd,10
+llama2_7b,decode,TP,8388608,9,2,1,"[""decode_LS_s32768_b512:3a79a6338fdfa70c75c0"", ""decode_LS_s32768_b512:49973640cac6de2acb52""]","attention_pv,attention_qk",attention_fwd,4
+llama2_7b,decode,TP,8388608,36,2,1,"[""decode_LS_s32768_b64:99d0decb7d4777234286"", ""decode_LS_s32768_b64:e690639d8c84bdceba8e""]","attention_pv,attention_qk",attention_fwd,10
+llama2_7b,decode,TP,2147483648,36,2,2,"[""decode_LS_s32768_b64:eda50d42480b217eba3c"", ""decode_SS_s2048_b64:eda50d42480b217eba3c""]",k_proj,fwd,10
+llama2_7b,decode,TP,4294967296,9,2,2,"[""decode_LS_s32768_b512:40811e3e9c3ca7128fbe"", ""decode_SS_s2048_b512:40811e3e9c3ca7128fbe""]",k_proj,fwd,4
+llama2_7b,decode,TP,5771362304,36,2,2,"[""decode_LS_s32768_b64:bae6a9f4198ad8beafc3"", ""decode_SS_s2048_b64:bae6a9f4198ad8beafc3""]",mlp_down,fwd,10
+llama2_7b,decode,TP,11542724608,9,2,2,"[""decode_LS_s32768_b512:c928b2f9e045a969bd80"", ""decode_SS_s2048_b512:c928b2f9e045a969bd80""]",mlp_down,fwd,4
+llama2_7b,decode,TP,11542724608,36,2,2,"[""decode_LS_s32768_b64:4fff3b1debaf32997bba"", ""decode_SS_s2048_b64:4fff3b1debaf32997bba""]",mlp_up_gate,fwd,10
+llama2_7b,decode,TP,16777216000,36,2,2,"[""decode_LS_s32768_b64:3e24f29d1ab3d3e899fe"", ""decode_SS_s2048_b64:3e24f29d1ab3d3e899fe""]",lm_head,fwd,10
+llama2_7b,decode,TP,23085449216,9,2,2,"[""decode_LS_s32768_b512:8b7eb4d8da17ee1fcca2"", ""decode_SS_s2048_b512:8b7eb4d8da17ee1fcca2""]",mlp_up_gate,fwd,4
+llama2_7b,decode,TP,33554432000,9,2,2,"[""decode_LS_s32768_b512:883642a895b93485efa8"", ""decode_SS_s2048_b512:883642a895b93485efa8""]",lm_head,fwd,4
+llama2_7b,prefill,TP,262144000,36,2,2,"[""prefill_LS_s32768_b1:c02ad363cf16a9aea5d0"", ""prefill_SS_s2048_b1:c02ad363cf16a9aea5d0""]",lm_head,fwd,10
+llama2_7b,prefill,TP,1073741824,36,2,1,"[""prefill_SS_s2048_b1:189927400a264b6cd490"", ""prefill_SS_s2048_b1:eae8141650e13d028ed6""]","attention_pv,attention_qk",attention_fwd,10
+llama2_7b,prefill,TP,68719476736,36,1,1,"[""prefill_SS_s2048_b1:8746f3ed86512811a288""]",k_proj,fwd,10
+llama2_7b,prefill,TP,184683593728,36,1,1,"[""prefill_SS_s2048_b1:63d09fb5f4c5f54ec65e""]",mlp_down,fwd,10
+llama2_7b,prefill,TP,274877906944,36,2,1,"[""prefill_LS_s32768_b1:17e9cf6dd717fe45cd5a"", ""prefill_LS_s32768_b1:4335fd5f2327107b290d""]","attention_pv,attention_qk",attention_fwd,10
+llama2_7b,prefill,TP,369367187456,36,1,1,"[""prefill_SS_s2048_b1:f0d357a04a7f4e7e9c95""]",mlp_up_gate,fwd,10
+llama2_7b,prefill,TP,1099511627776,36,1,1,"[""prefill_LS_s32768_b1:b03bdb4e339428bec75c""]",k_proj,fwd,10
+llama2_7b,prefill,TP,2954937499648,36,1,1,"[""prefill_LS_s32768_b1:b2d44a7c01ed13accaa3""]",mlp_down,fwd,10
+llama2_7b,prefill,TP,5909874999296,36,1,1,"[""prefill_LS_s32768_b1:f49cb099904f79031dca""]",mlp_up_gate,fwd,10
+llama2_7b,training,TP,1073741824,36,2,1,"[""training_SS_s2048_b4:1dc4134cab9ef02bf82c"", ""training_SS_s2048_b4:425469465b1b22c1daac""]","attention_dK,attention_dP",attention_backward,10
+llama2_7b,training,TP,68719476736,36,2,1,"[""training_SS_s2048_b4:24ec24801cbd326e0fa7"", ""training_SS_s2048_b4:cbcda1749b24f0e20d36""]",k_proj,"dW,dX",10
+llama2_7b,training,TP,184683593728,36,3,1,"[""training_SS_s2048_b4:1cd0696eec321f59f3cf"", ""training_SS_s2048_b4:63d09fb5f4c5f54ec65e"", ""training_SS_s2048_b4:b96945543dd7c79e6fd7""]",mlp_down,"dW,dX,fwd",10
+llama2_7b,training,TP,274877906944,36,2,1,"[""training_LS_s32768_b4:5fdb6f3d4358c0036272"", ""training_LS_s32768_b4:fe43e04c103dbf6d6b49""]","attention_dK,attention_dP",attention_backward,10
+llama2_7b,training,TP,369367187456,36,3,1,"[""training_SS_s2048_b4:1d4fc3ea79237be318ee"", ""training_SS_s2048_b4:8554bad527f186632af8"", ""training_SS_s2048_b4:f0d357a04a7f4e7e9c95""]",mlp_up_gate,"dW,dX,fwd",10
+llama2_7b,training,TP,536870912000,36,3,1,"[""training_SS_s2048_b4:56382902c650f6869471"", ""training_SS_s2048_b4:64dcc161f0c113d73ca6"", ""training_SS_s2048_b4:f21f8bed648f62464c16""]",lm_head,"dW,dX,fwd",10
+llama2_7b,training,TP,1099511627776,36,2,1,"[""training_LS_s32768_b4:164ce0c27d979f742fd2"", ""training_LS_s32768_b4:720c99130dccf2d6f832""]",k_proj,"dW,dX",10
+llama2_7b,training,TP,2954937499648,36,3,1,"[""training_LS_s32768_b4:4a3648416662eb154599"", ""training_LS_s32768_b4:a2b37f0f2dd1ff97d2ad"", ""training_LS_s32768_b4:b2d44a7c01ed13accaa3""]",mlp_down,"dW,dX,fwd",10
+llama2_7b,training,TP,5909874999296,36,3,1,"[""training_LS_s32768_b4:ba66159cf5a178bf5eda"", ""training_LS_s32768_b4:d79781956c3cd7df75ca"", ""training_LS_s32768_b4:f49cb099904f79031dca""]",mlp_up_gate,"dW,dX,fwd",10
+llama2_7b,training,TP,8589934592000,36,3,1,"[""training_LS_s32768_b4:59170961a043dc65c351"", ""training_LS_s32768_b4:d0f3355a00cf784a26c2"", ""training_LS_s32768_b4:f24f97d143aee37350d9""]",lm_head,"dW,dX,fwd",10
+llama3_1_405b,decode,TP,524288,9,2,1,"[""decode_SS_s2048_b512:893fcdfeb6f6c177e500"", ""decode_SS_s2048_b512:d29a3a9281df82a85407""]","attention_pv,attention_qk",attention_fwd,4
+llama3_1_405b,decode,TP,524288,36,2,1,"[""decode_SS_s2048_b64:9a16e45347d70f7be013"", ""decode_SS_s2048_b64:c85424b8ab1028783b13""]","attention_pv,attention_qk",attention_fwd,10
+llama3_1_405b,decode,TP,8388608,9,2,1,"[""decode_LS_s32768_b512:3a79a6338fdfa70c75c0"", ""decode_LS_s32768_b512:49973640cac6de2acb52""]","attention_pv,attention_qk",attention_fwd,4
+llama3_1_405b,decode,TP,8388608,36,2,1,"[""decode_LS_s32768_b64:99d0decb7d4777234286"", ""decode_LS_s32768_b64:e690639d8c84bdceba8e""]","attention_pv,attention_qk",attention_fwd,10
+llama3_1_405b,decode,TP,2147483648,36,2,2,"[""decode_LS_s32768_b64:db337f1011eb6d85504d"", ""decode_SS_s2048_b64:db337f1011eb6d85504d""]",k_proj,fwd,10
+llama3_1_405b,decode,TP,4294967296,9,2,2,"[""decode_LS_s32768_b512:80f0e1e635bc45c843ef"", ""decode_SS_s2048_b512:80f0e1e635bc45c843ef""]",k_proj,fwd,4
+llama3_1_405b,decode,TP,34359738368,36,2,2,"[""decode_LS_s32768_b64:3930b0d30fc92ec3bed7"", ""decode_SS_s2048_b64:3930b0d30fc92ec3bed7""]",o_proj,fwd,10
+llama3_1_405b,decode,TP,68719476736,9,2,2,"[""decode_LS_s32768_b512:97641e364351c9fb6f99"", ""decode_SS_s2048_b512:97641e364351c9fb6f99""]",o_proj,fwd,4
+llama3_1_405b,decode,TP,111669149696,36,2,2,"[""decode_LS_s32768_b64:4a88545a876eb11450f4"", ""decode_SS_s2048_b64:4a88545a876eb11450f4""]",mlp_down,fwd,10
+llama3_1_405b,decode,TP,223338299392,9,2,2,"[""decode_LS_s32768_b512:7b21f256e67f5d647e8e"", ""decode_SS_s2048_b512:7b21f256e67f5d647e8e""]",mlp_down,fwd,4
+llama3_1_405b,decode,TP,223338299392,36,2,2,"[""decode_LS_s32768_b64:fb026a94240f1fe484b2"", ""decode_SS_s2048_b64:fb026a94240f1fe484b2""]",mlp_up_gate,fwd,10
+llama3_1_405b,decode,TP,268972326912,36,2,2,"[""decode_LS_s32768_b64:a86508c8556ff6d1cf9a"", ""decode_SS_s2048_b64:a86508c8556ff6d1cf9a""]",lm_head,fwd,10
+llama3_1_405b,decode,TP,446676598784,9,2,2,"[""decode_LS_s32768_b512:45ead3c62f9883cf0bb9"", ""decode_SS_s2048_b512:45ead3c62f9883cf0bb9""]",mlp_up_gate,fwd,4
+llama3_1_405b,decode,TP,537944653824,9,2,2,"[""decode_LS_s32768_b512:9f0d31fb9e8529a3adec"", ""decode_SS_s2048_b512:9f0d31fb9e8529a3adec""]",lm_head,fwd,4
+llama3_1_405b,prefill,TP,1073741824,36,2,1,"[""prefill_SS_s2048_b1:189927400a264b6cd490"", ""prefill_SS_s2048_b1:eae8141650e13d028ed6""]","attention_pv,attention_qk",attention_fwd,10
+llama3_1_405b,prefill,TP,4202692608,36,2,2,"[""prefill_LS_s32768_b1:c480c3a88fff6371064b"", ""prefill_SS_s2048_b1:c480c3a88fff6371064b""]",lm_head,fwd,10
+llama3_1_405b,prefill,TP,68719476736,36,1,1,"[""prefill_SS_s2048_b1:8fb8a2eb4721c01b9368""]",k_proj,fwd,10
+llama3_1_405b,prefill,TP,274877906944,36,2,1,"[""prefill_LS_s32768_b1:17e9cf6dd717fe45cd5a"", ""prefill_LS_s32768_b1:4335fd5f2327107b290d""]","attention_pv,attention_qk",attention_fwd,10
+llama3_1_405b,prefill,TP,1099511627776,36,2,2,"[""prefill_LS_s32768_b1:9ae46a391208dd7e5122"", ""prefill_SS_s2048_b1:70cb34aeefb3f4708b11""]","k_proj,o_proj",fwd,10
+llama3_1_405b,prefill,TP,3573412790272,36,1,1,"[""prefill_SS_s2048_b1:bb06da6ac45f59ea0ea2""]",mlp_down,fwd,10
+llama3_1_405b,prefill,TP,7146825580544,36,1,1,"[""prefill_SS_s2048_b1:373543eea7da18b6b3a6""]",mlp_up_gate,fwd,10
+llama3_1_405b,prefill,TP,17592186044416,36,1,1,"[""prefill_LS_s32768_b1:5ab44765231a8652ec2f""]",o_proj,fwd,10
+llama3_1_405b,prefill,TP,57174604644352,36,1,1,"[""prefill_LS_s32768_b1:071fdeb57c5417306fc6""]",mlp_down,fwd,10
+llama3_1_405b,prefill,TP,114349209288704,36,1,1,"[""prefill_LS_s32768_b1:732a2998dd6423e83518""]",mlp_up_gate,fwd,10
+llama3_1_405b,training,TP,1073741824,36,2,1,"[""training_SS_s2048_b4:1dc4134cab9ef02bf82c"", ""training_SS_s2048_b4:425469465b1b22c1daac""]","attention_dK,attention_dP",attention_backward,10
+llama3_1_405b,training,TP,68719476736,36,3,1,"[""training_SS_s2048_b4:1561d4d1b4e1a904598a"", ""training_SS_s2048_b4:67949ecdac041929019a"", ""training_SS_s2048_b4:8fb8a2eb4721c01b9368""]",k_proj,"dW,dX,fwd",10
+llama3_1_405b,training,TP,274877906944,36,2,1,"[""training_LS_s32768_b4:5fdb6f3d4358c0036272"", ""training_LS_s32768_b4:fe43e04c103dbf6d6b49""]","attention_dK,attention_dP",attention_backward,10
+llama3_1_405b,training,TP,1099511627776,36,5,2,"[""training_LS_s32768_b4:0774166383011c8ce4ca"", ""training_LS_s32768_b4:9fcde810bb32729d88ea"", ""training_LS_s32768_b4:d59b5598b789ad4c1540"", ""training_SS_s2048_b4:45894422ff40a13b7230"", ""training_SS_s2048_b4:68bc5502fab0aecaedab""]","k_proj,o_proj","dW,dX,fwd",10
+llama3_1_405b,training,TP,3573412790272,36,3,1,"[""training_SS_s2048_b4:573756e0df3da3964f80"", ""training_SS_s2048_b4:96c96eceaefa70a8e60e"", ""training_SS_s2048_b4:bb06da6ac45f59ea0ea2""]",mlp_down,"dW,dX,fwd",10
+llama3_1_405b,training,TP,7146825580544,36,3,1,"[""training_SS_s2048_b4:32a9bb8cd9a01e2f52c8"", ""training_SS_s2048_b4:373543eea7da18b6b3a6"", ""training_SS_s2048_b4:7af622e30d32512b39b4""]",mlp_up_gate,"dW,dX,fwd",10
+llama3_1_405b,training,TP,8607114461184,36,3,1,"[""training_SS_s2048_b4:12759afa0c0da4bdc613"", ""training_SS_s2048_b4:9d0c70e80e47967806f5"", ""training_SS_s2048_b4:f0fcf23b44d84492142b""]",lm_head,"dW,dX,fwd",10
+llama3_1_405b,training,TP,17592186044416,36,2,1,"[""training_LS_s32768_b4:0d72b8003092f0117414"", ""training_LS_s32768_b4:e9c2fe26b21c7c802278""]",o_proj,"dW,dX",10
+llama3_1_405b,training,TP,57174604644352,36,3,1,"[""training_LS_s32768_b4:071fdeb57c5417306fc6"", ""training_LS_s32768_b4:b91774d55431c045e603"", ""training_LS_s32768_b4:d1b5d88705f4c840b0fd""]",mlp_down,"dW,dX,fwd",10
+llama3_1_405b,training,TP,114349209288704,36,3,1,"[""training_LS_s32768_b4:732a2998dd6423e83518"", ""training_LS_s32768_b4:8004ee92607d581893f0"", ""training_LS_s32768_b4:b56e264c45a1e706dc2e""]",mlp_up_gate,"dW,dX,fwd",10
+llama3_1_405b,training,TP,137713831378944,36,3,1,"[""training_LS_s32768_b4:7f65c1bb8613662938d2"", ""training_LS_s32768_b4:d2576801fb9f238d9385"", ""training_LS_s32768_b4:d3295b9ab67f3450c8c9""]",lm_head,"dW,dX,fwd",10
+llama3_8b,decode,TP,524288,9,2,1,"[""decode_SS_s2048_b512:893fcdfeb6f6c177e500"", ""decode_SS_s2048_b512:d29a3a9281df82a85407""]","attention_pv,attention_qk",attention_fwd,4
+llama3_8b,decode,TP,524288,36,2,1,"[""decode_SS_s2048_b64:9a16e45347d70f7be013"", ""decode_SS_s2048_b64:c85424b8ab1028783b13""]","attention_pv,attention_qk",attention_fwd,10
+llama3_8b,decode,TP,8388608,9,2,1,"[""decode_LS_s32768_b512:3a79a6338fdfa70c75c0"", ""decode_LS_s32768_b512:49973640cac6de2acb52""]","attention_pv,attention_qk",attention_fwd,4
+llama3_8b,decode,TP,8388608,36,2,1,"[""decode_LS_s32768_b64:99d0decb7d4777234286"", ""decode_LS_s32768_b64:e690639d8c84bdceba8e""]","attention_pv,attention_qk",attention_fwd,10
+llama3_8b,decode,TP,536870912,36,2,2,"[""decode_LS_s32768_b64:25de113c5c2e68f1617e"", ""decode_SS_s2048_b64:25de113c5c2e68f1617e""]",k_proj,fwd,10
+llama3_8b,decode,TP,1073741824,9,2,2,"[""decode_LS_s32768_b512:2e0f377af21dbcb723f8"", ""decode_SS_s2048_b512:2e0f377af21dbcb723f8""]",k_proj,fwd,4
+llama3_8b,decode,TP,2147483648,36,2,2,"[""decode_LS_s32768_b64:63b41cc668fc1e7d55a8"", ""decode_SS_s2048_b64:63b41cc668fc1e7d55a8""]",o_proj,fwd,10
+llama3_8b,decode,TP,4294967296,9,2,2,"[""decode_LS_s32768_b512:b734ca0b9a871b6949ec"", ""decode_SS_s2048_b512:b734ca0b9a871b6949ec""]",o_proj,fwd,4
+llama3_8b,decode,TP,7516192768,36,2,2,"[""decode_LS_s32768_b64:64d6f489629afd71858b"", ""decode_SS_s2048_b64:64d6f489629afd71858b""]",mlp_down,fwd,10
+llama3_8b,decode,TP,15032385536,9,2,2,"[""decode_LS_s32768_b512:7f10fd7e64db809130c1"", ""decode_SS_s2048_b512:7f10fd7e64db809130c1""]",mlp_down,fwd,4
+llama3_8b,decode,TP,15032385536,36,2,2,"[""decode_LS_s32768_b64:2ddf5b16936dad4a3b58"", ""decode_SS_s2048_b64:2ddf5b16936dad4a3b58""]",mlp_up_gate,fwd,10
+llama3_8b,decode,TP,30064771072,9,2,2,"[""decode_LS_s32768_b512:f2a9a1754e629cbf2ea9"", ""decode_SS_s2048_b512:f2a9a1754e629cbf2ea9""]",mlp_up_gate,fwd,4
+llama3_8b,decode,TP,67243081728,36,2,2,"[""decode_LS_s32768_b64:35fb9678b2b68d47472f"", ""decode_SS_s2048_b64:35fb9678b2b68d47472f""]",lm_head,fwd,10
+llama3_8b,decode,TP,134486163456,9,2,2,"[""decode_LS_s32768_b512:6bac499529758b663359"", ""decode_SS_s2048_b512:6bac499529758b663359""]",lm_head,fwd,4
+llama3_8b,prefill,TP,1050673152,36,2,2,"[""prefill_LS_s32768_b1:168e2d16211bc5241f15"", ""prefill_SS_s2048_b1:168e2d16211bc5241f15""]",lm_head,fwd,10
+llama3_8b,prefill,TP,1073741824,36,2,1,"[""prefill_SS_s2048_b1:189927400a264b6cd490"", ""prefill_SS_s2048_b1:eae8141650e13d028ed6""]","attention_pv,attention_qk",attention_fwd,10
+llama3_8b,prefill,TP,17179869184,36,1,1,"[""prefill_SS_s2048_b1:d81976625391e025fd41""]",k_proj,fwd,10
+llama3_8b,prefill,TP,68719476736,36,1,1,"[""prefill_SS_s2048_b1:5f210f90d2367e132155""]",o_proj,fwd,10
+llama3_8b,prefill,TP,240518168576,36,1,1,"[""prefill_SS_s2048_b1:9b835166e52c55eb9a41""]",mlp_down,fwd,10
+llama3_8b,prefill,TP,274877906944,36,3,1,"[""prefill_LS_s32768_b1:17e9cf6dd717fe45cd5a"", ""prefill_LS_s32768_b1:4335fd5f2327107b290d"", ""prefill_LS_s32768_b1:4e23d677c6a0789986aa""]","attention_pv,attention_qk,k_proj","attention_fwd,fwd",10
+llama3_8b,prefill,TP,481036337152,36,1,1,"[""prefill_SS_s2048_b1:f80380ebaed38d38de18""]",mlp_up_gate,fwd,10
+llama3_8b,prefill,TP,1099511627776,36,1,1,"[""prefill_LS_s32768_b1:843d77f7d782867d9f69""]",o_proj,fwd,10
+llama3_8b,prefill,TP,3848290697216,36,1,1,"[""prefill_LS_s32768_b1:47f23b9b03777b76bbd6""]",mlp_down,fwd,10
+llama3_8b,prefill,TP,7696581394432,36,1,1,"[""prefill_LS_s32768_b1:71d04f3f155ca354a046""]",mlp_up_gate,fwd,10
+llama3_8b,training,TP,1073741824,36,2,1,"[""training_SS_s2048_b4:1dc4134cab9ef02bf82c"", ""training_SS_s2048_b4:425469465b1b22c1daac""]","attention_dK,attention_dP",attention_backward,10
+llama3_8b,training,TP,17179869184,36,3,1,"[""training_SS_s2048_b4:62fff1d72ebbe4d5c8af"", ""training_SS_s2048_b4:96967070f74b01eb91b3"", ""training_SS_s2048_b4:d81976625391e025fd41""]",k_proj,"dW,dX,fwd",10
+llama3_8b,training,TP,68719476736,36,2,1,"[""training_SS_s2048_b4:68778672b6c4392a69ca"", ""training_SS_s2048_b4:bd40ad0f229e2b9cad88""]",o_proj,"dW,dX",10
+llama3_8b,training,TP,240518168576,36,3,1,"[""training_SS_s2048_b4:26abb8e298cf1e88da7a"", ""training_SS_s2048_b4:9b835166e52c55eb9a41"", ""training_SS_s2048_b4:c13ea8bc3d009b59955d""]",mlp_down,"dW,dX,fwd",10
+llama3_8b,training,TP,274877906944,36,5,1,"[""training_LS_s32768_b4:0724902cb9293945fdfb"", ""training_LS_s32768_b4:4e23d677c6a0789986aa"", ""training_LS_s32768_b4:5fdb6f3d4358c0036272"", ""training_LS_s32768_b4:c8837c64e3e1fad67412"", ""training_LS_s32768_b4:fe43e04c103dbf6d6b49""]","attention_dK,attention_dP,k_proj","attention_backward,dW,dX,fwd",10
+llama3_8b,training,TP,481036337152,36,3,1,"[""training_SS_s2048_b4:1da4f9e82fb503fbe6b0"", ""training_SS_s2048_b4:676c95bc0afacea390f1"", ""training_SS_s2048_b4:f80380ebaed38d38de18""]",mlp_up_gate,"dW,dX,fwd",10
+llama3_8b,training,TP,1099511627776,36,2,1,"[""training_LS_s32768_b4:a4564347c4e32843f165"", ""training_LS_s32768_b4:add752681b6151cece43""]",o_proj,"dW,dX",10
+llama3_8b,training,TP,2151778615296,36,3,1,"[""training_SS_s2048_b4:0cdfbf450bb53d40ec75"", ""training_SS_s2048_b4:2321d302e4dbd30d8597"", ""training_SS_s2048_b4:4196de17aac34554c244""]",lm_head,"dW,dX,fwd",10
+llama3_8b,training,TP,3848290697216,36,3,1,"[""training_LS_s32768_b4:47f23b9b03777b76bbd6"", ""training_LS_s32768_b4:5117a384ce9b9751cc1d"", ""training_LS_s32768_b4:d39cb76ed5decbee3c06""]",mlp_down,"dW,dX,fwd",10
+llama3_8b,training,TP,7696581394432,36,3,1,"[""training_LS_s32768_b4:71d04f3f155ca354a046"", ""training_LS_s32768_b4:a4814c7445876359369f"", ""training_LS_s32768_b4:cb265e06e715e4aada65""]",mlp_up_gate,"dW,dX,fwd",10
+llama3_8b,training,TP,34428457844736,36,3,1,"[""training_LS_s32768_b4:8d5887e9f85e0f107d9e"", ""training_LS_s32768_b4:f6d23e7c84e442d19228"", ""training_LS_s32768_b4:fb8307db3b3af2a3b6e2""]",lm_head,"dW,dX,fwd",10
+mixtral_8x7b,decode,EP_A2A,1879048192,4,2,2,"[""decode_LS_s32768_b64:9b938f1f8ab5141fb47c"", ""decode_SS_s2048_b64:9b938f1f8ab5141fb47c""]",expert_down,fwd,2
+mixtral_8x7b,decode,EP_A2A,3758096384,4,2,2,"[""decode_LS_s32768_b64:0400ff6c4004926607c0"", ""decode_SS_s2048_b64:0400ff6c4004926607c0""]",expert_up_gate,fwd,2
+mixtral_8x7b,decode,TP,524288,18,2,1,"[""decode_SS_s2048_b512:a61848850c0094cbec11"", ""decode_SS_s2048_b512:d3ccb15a97a42b9c8547""]","attention_pv,attention_qk",attention_fwd,7
+mixtral_8x7b,decode,TP,524288,36,2,1,"[""decode_SS_s2048_b64:8a1debad80a8f50fa2b8"", ""decode_SS_s2048_b64:d03cb2a9470986b7572a""]","attention_pv,attention_qk",attention_fwd,10
+mixtral_8x7b,decode,TP,4194304,36,2,2,"[""decode_LS_s32768_b64:1788577409960a8732ff"", ""decode_SS_s2048_b64:1788577409960a8732ff""]",router,fwd,10
+mixtral_8x7b,decode,TP,8388608,18,2,1,"[""decode_LS_s32768_b512:cf0ff0fdd89714c74ce5"", ""decode_LS_s32768_b512:e33059989d90bf81c0d0""]","attention_pv,attention_qk",attention_fwd,7
+mixtral_8x7b,decode,TP,8388608,36,2,1,"[""decode_LS_s32768_b64:6c635a51db96edd114b9"", ""decode_LS_s32768_b64:a29cb167757d78641ae5""]","attention_pv,attention_qk",attention_fwd,10
+mixtral_8x7b,decode,TP,16777216,18,2,2,"[""decode_LS_s32768_b512:27ef8def536e727148b6"", ""decode_SS_s2048_b512:27ef8def536e727148b6""]",router,fwd,7
+mixtral_8x7b,decode,TP,536870912,36,2,2,"[""decode_LS_s32768_b64:826786104997c9b02c08"", ""decode_SS_s2048_b64:826786104997c9b02c08""]",k_proj,fwd,10
+mixtral_8x7b,decode,TP,1879048192,9,2,2,"[""decode_LS_s32768_b64:9b938f1f8ab5141fb47c"", ""decode_SS_s2048_b64:9b938f1f8ab5141fb47c""]",expert_down,fwd,8
+mixtral_8x7b,decode,TP,2147483648,18,2,2,"[""decode_LS_s32768_b512:4a8539b6025003bd5b8e"", ""decode_SS_s2048_b512:4a8539b6025003bd5b8e""]",k_proj,fwd,7
+mixtral_8x7b,decode,TP,2147483648,36,2,2,"[""decode_LS_s32768_b64:1805b3d0d8f711de7bec"", ""decode_SS_s2048_b64:1805b3d0d8f711de7bec""]",o_proj,fwd,10
+mixtral_8x7b,decode,TP,3758096384,9,2,2,"[""decode_LS_s32768_b64:0400ff6c4004926607c0"", ""decode_SS_s2048_b64:0400ff6c4004926607c0""]",expert_up_gate,fwd,8
+mixtral_8x7b,decode,TP,7516192768,18,2,2,"[""decode_LS_s32768_b512:4dcd83610fb5c7c96b17"", ""decode_SS_s2048_b512:4dcd83610fb5c7c96b17""]",expert_down,fwd,7
+mixtral_8x7b,decode,TP,8589934592,18,2,2,"[""decode_LS_s32768_b512:301591c2e4dbf1cb8728"", ""decode_SS_s2048_b512:301591c2e4dbf1cb8728""]",o_proj,fwd,7
+mixtral_8x7b,decode,TP,15032385536,18,2,2,"[""decode_LS_s32768_b512:413aa1c19572052b9fc8"", ""decode_SS_s2048_b512:413aa1c19572052b9fc8""]",expert_up_gate,fwd,7
+mixtral_8x7b,decode,TP,16777216000,36,2,2,"[""decode_LS_s32768_b64:3e24f29d1ab3d3e899fe"", ""decode_SS_s2048_b64:3e24f29d1ab3d3e899fe""]",lm_head,fwd,10
+mixtral_8x7b,decode,TP,67108864000,18,2,2,"[""decode_LS_s32768_b512:c2b7b669ccb7f8f68502"", ""decode_SS_s2048_b512:c2b7b669ccb7f8f68502""]",lm_head,fwd,7
+mixtral_8x7b,prefill,TP,134217728,36,1,1,"[""prefill_SS_s2048_b1:cb89eb599cad89a8c620""]",router,fwd,10
+mixtral_8x7b,prefill,TP,262144000,36,2,2,"[""prefill_LS_s32768_b1:c02ad363cf16a9aea5d0"", ""prefill_SS_s2048_b1:c02ad363cf16a9aea5d0""]",lm_head,fwd,10
+mixtral_8x7b,prefill,TP,1073741824,36,2,1,"[""prefill_SS_s2048_b1:a24c2cfbd0737d015617"", ""prefill_SS_s2048_b1:b9478afedef12ead609c""]","attention_pv,attention_qk",attention_fwd,10
+mixtral_8x7b,prefill,TP,2147483648,36,1,1,"[""prefill_LS_s32768_b1:1ffc9cbd4f9d5f6a2fe1""]",router,fwd,10
+mixtral_8x7b,prefill,TP,17179869184,36,1,1,"[""prefill_SS_s2048_b1:333c15f225fee6623531""]",k_proj,fwd,10
+mixtral_8x7b,prefill,TP,60129542144,36,1,1,"[""prefill_SS_s2048_b1:8832e8e2fc41aecfb4c3""]",expert_down,fwd,10
+mixtral_8x7b,prefill,TP,68719476736,36,1,1,"[""prefill_SS_s2048_b1:f21f92bc121a1343948e""]",o_proj,fwd,10
+mixtral_8x7b,prefill,TP,120259084288,36,1,1,"[""prefill_SS_s2048_b1:e6b5d0294cf310ee6e24""]",expert_up_gate,fwd,10
+mixtral_8x7b,prefill,TP,274877906944,36,3,1,"[""prefill_LS_s32768_b1:341dfed850ce21e14e05"", ""prefill_LS_s32768_b1:3b6a40c5f0ea26feca53"", ""prefill_LS_s32768_b1:c5cabee312ca3c1cd1c4""]","attention_pv,attention_qk,k_proj","attention_fwd,fwd",10
+mixtral_8x7b,prefill,TP,962072674304,36,1,1,"[""prefill_LS_s32768_b1:949ad8dcde6a6a5713ab""]",expert_down,fwd,10
+mixtral_8x7b,prefill,TP,1099511627776,36,1,1,"[""prefill_LS_s32768_b1:92987086c1193bdacbea""]",o_proj,fwd,10
+mixtral_8x7b,prefill,TP,1924145348608,36,1,1,"[""prefill_LS_s32768_b1:a02c82a296441519527f""]",expert_up_gate,fwd,10
+mixtral_8x7b,training,TP,134217728,36,3,1,"[""training_SS_s2048_b4:559e2303fc72c6bfde7c"", ""training_SS_s2048_b4:8c1a0df38a2a16c2c9ca"", ""training_SS_s2048_b4:efad9badcf76fe2de95a""]",router,"dW,dX,fwd",10
+mixtral_8x7b,training,TP,1073741824,36,2,1,"[""training_SS_s2048_b4:aa257e9765d26cdd1256"", ""training_SS_s2048_b4:e1f021a31f1dd8133490""]","attention_dK,attention_dP",attention_backward,10
+mixtral_8x7b,training,TP,2147483648,36,3,1,"[""training_LS_s32768_b4:1ffc9cbd4f9d5f6a2fe1"", ""training_LS_s32768_b4:226b9c2a526dc9fe5c3f"", ""training_LS_s32768_b4:9d75dd9f83c67395645b""]",router,"dW,dX,fwd",10
+mixtral_8x7b,training,TP,17179869184,36,3,1,"[""training_SS_s2048_b4:333c15f225fee6623531"", ""training_SS_s2048_b4:4f86ef29ed43761990a5"", ""training_SS_s2048_b4:5a936d83e09a17345b48""]",k_proj,"dW,dX,fwd",10
+mixtral_8x7b,training,TP,60129542144,36,3,1,"[""training_SS_s2048_b4:700e73997d836deddc51"", ""training_SS_s2048_b4:7f383eefab0765dbe870"", ""training_SS_s2048_b4:8832e8e2fc41aecfb4c3""]",expert_down,"dW,dX,fwd",10
+mixtral_8x7b,training,TP,68719476736,36,2,1,"[""training_SS_s2048_b4:57ad9d966448a32ce780"", ""training_SS_s2048_b4:9090859d6b0d6c4c4370""]",o_proj,"dW,dX",10
+mixtral_8x7b,training,TP,120259084288,36,3,1,"[""training_SS_s2048_b4:77a7782c145797021152"", ""training_SS_s2048_b4:7e3679a44f1e741fd91a"", ""training_SS_s2048_b4:e6b5d0294cf310ee6e24""]",expert_up_gate,"dW,dX,fwd",10
+mixtral_8x7b,training,TP,274877906944,36,5,1,"[""training_LS_s32768_b4:2cdbe6e3a742a8a5c8ad"", ""training_LS_s32768_b4:395d7ac7ac02f6298650"", ""training_LS_s32768_b4:4d8fcc88c4d8204372f0"", ""training_LS_s32768_b4:c5cabee312ca3c1cd1c4"", ""training_LS_s32768_b4:dbe4e7294059d74170a4""]","attention_dK,attention_dP,k_proj","attention_backward,dW,dX,fwd",10
+mixtral_8x7b,training,TP,536870912000,36,3,1,"[""training_SS_s2048_b4:56382902c650f6869471"", ""training_SS_s2048_b4:64dcc161f0c113d73ca6"", ""training_SS_s2048_b4:f21f8bed648f62464c16""]",lm_head,"dW,dX,fwd",10
+mixtral_8x7b,training,TP,962072674304,36,3,1,"[""training_LS_s32768_b4:3dbb8e8372bfe2480d72"", ""training_LS_s32768_b4:949ad8dcde6a6a5713ab"", ""training_LS_s32768_b4:a5f09737fcae7d097e64""]",expert_down,"dW,dX,fwd",10
+mixtral_8x7b,training,TP,1099511627776,36,2,1,"[""training_LS_s32768_b4:11c005bc895fa7037729"", ""training_LS_s32768_b4:7e2aa9044c6e529cf1d7""]",o_proj,"dW,dX",10
+mixtral_8x7b,training,TP,1924145348608,36,3,1,"[""training_LS_s32768_b4:1f118ab57922fcb55f45"", ""training_LS_s32768_b4:3e0425d7635790c3e6d0"", ""training_LS_s32768_b4:a02c82a296441519527f""]",expert_up_gate,"dW,dX,fwd",10
+mixtral_8x7b,training,TP,8589934592000,36,3,1,"[""training_LS_s32768_b4:59170961a043dc65c351"", ""training_LS_s32768_b4:d0f3355a00cf784a26c2"", ""training_LS_s32768_b4:f24f97d143aee37350d9""]",lm_head,"dW,dX,fwd",10
