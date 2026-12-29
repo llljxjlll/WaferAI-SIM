@@ -39,7 +39,7 @@
 | B09 Dense | `stage2_dense_forward_tp1_runtime` 及 TP2、TP4 变体 | TP1 仿真后工件门失败，TP2 静态失败，TP4 缺证 |
 | B10 Swizzle | `swizzle_runtime_comparison`、`swizzle_scale_runtime_comparison` | 有比较入口；可强制的正式运行入口、同版独立复验与收益证据待后续 |
 | B11 D2D 多端口 | `llm/test/d2d_link/run_test_d2d_v5.py` | 有入口，V5-d 共享链路组、V5-e 最小割、V5-f 动态选择与释放及 Program 生命周期矩阵缺证 |
-| B12 片内优化 | `run_intra_die_performance.py`、`run_intra_die_split_k.py` | 有入口，OFF/AUTO 与合法 FORCE 实选、同资源配对和排序证据待补 |
-| B13 跨层消融 | `run_intra_die_ablation.py` | 有入口；保留历史 OFF/AUTO 供回查，尚缺同版正式绑定、固定策略四格实选、匹配周期及独立对照 |
+| B12 片内优化 | `run_intra_die_performance.py`、`run_intra_die_split_k.py` | 同版正式受管运行以每 Die 16 核进入 baseline 的 `npusim`，报 SystemC E546（`sc_start called after sc_stop has been called`），受管入口与目标均退出 1。首次触发 `sc_stop` 的原因和完整子进程日志缺失，AUTO 未执行，周期和收益缺证。原件见 `evidence/bench-support/b12-16core/`。 |
+| B13 跨层消融 | `run_intra_die_ablation.py` | 已有同版正式受管绑定。A00 在编译返回后、Finalizer 和仿真之前首报 `request.profile_id: does not select exactly one linked profile`，受管入口与目标均退出 1。A01、A10、A11 未启动，四格通过、预测排序和交互缺证。原件见 `evidence/bench-support/b13-ablation/`。历史 OFF/AUTO 保留供回查，[新实验 B](experiments.md)仍按自己的固定策略和独立准入执行。 |
 
 Swizzle 正式入口、截止逻辑、B07 逐包归因及完整矩阵均后移。
