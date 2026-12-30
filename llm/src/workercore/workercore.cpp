@@ -12,6 +12,7 @@
 
 #include "defs/const.h"
 #include "defs/global.h"
+#include "die/d2d_link.h"
 #include "die/port.h"
 #include "dte/coll_latency.h"
 #include "dte/coll_multicast.h"
@@ -82,6 +83,26 @@ bool IsP2pEndpointMessage(const Msg &message) {
            (message.msg_type_ == MSG_TYPE::REQUEST ||
             message.msg_type_ == MSG_TYPE::DATA ||
             message.msg_type_ == MSG_TYPE::ACK);
+}
+
+void TraceP1FlowP2p(const char *event, int core, uint32_t fsm,
+                     const P2pFlowKey *flow = nullptr,
+                     const P2pEndpointHandle *handle = nullptr,
+                     uint64_t address = 0, uint64_t bytes = 0) {
+    if (!g_p1_flow.enabled || (core != 0 && core != 16))
+        return;
+    auto &out = P1FlowRecord(event);
+    out << " core=" << core << " rank=" << (core == 0 ? 0 : 1)
+        << " fsm=" << fsm;
+    if (flow)
+        out << " src=" << flow->source << " dst=" << flow->destination
+            << " tag=" << flow->transport_tag
+            << " subflow=" << static_cast<int>(flow->subflow);
+    if (handle)
+        out << " token=" << handle->token << " generation=" << handle->round;
+    if (bytes)
+        out << " address=" << address << " bytes=" << bytes;
+    out << std::endl;
 }
 
 uint64_t ResolveEndpointSramAddress(
@@ -601,6 +622,8 @@ void WorkerCoreExecutor::p2p_tx_worker() {
             }
             CheckedAccumulate(p2p_stats.admission_requests_sent, 1,
                               "admission REQUEST sent");
+            TraceP1FlowP2p("request_send", cid, handle.fsm_id,
+                           &declaration.flow, &handle);
             TraceP2pEndpoint(event_engine, cid,
                              "P2P_admission_request", "i",
                              handle.fsm_id, bytes, fragments, checksum);
@@ -778,6 +801,8 @@ void WorkerCoreExecutor::p2p_request_admission_worker() {
                     "admission ACK unexpectedly reported cancellation");
             CheckedAccumulate(p2p_stats.admission_acks_sent, 1,
                               "admission ACK sent");
+            TraceP1FlowP2p("admission_ack_send", cid, declaration.fsm_id,
+                           &declaration.flow);
             TraceP2pEndpoint(event_engine, cid,
                              "P2P_admission_ack", "i",
                              declaration.fsm_id,
@@ -840,13 +865,19 @@ void WorkerCoreExecutor::commit_p2p_delivery(P2pRxDelivery delivery) {
         write.address = destination->second;
         write.size_bytes = delivery.bytes.size();
         write.payload = delivery.bytes;
+        TraceP1FlowP2p("noc_write_request", cid, fsm_id, &flow,
+                       &delivery.handle, write.address, write.size_bytes);
         (void)sram_access->Access(write);
+        TraceP1FlowP2p("noc_write_return", cid, fsm_id, &flow,
+                       &delivery.handle, write.address, write.size_bytes);
         const P2pTimingMetadata timing =
             P2pSharedTimingSidebandRuntime::Consume(flow, fsm_id);
         Msg ack = p2p_endpoint->CompleteReceive(delivery.handle);
         if (!send_p2p_message(std::move(ack), false))
             throw std::logic_error(
                 "P2P completion ACK unexpectedly reported cancellation");
+        TraceP1FlowP2p("completion_ack_send", cid, fsm_id, &flow,
+                       &delivery.handle);
 
         p2p_rx_addresses.erase(destination);
         p2p_rx_fsm_by_flow.erase(timing_flow);
@@ -867,6 +898,8 @@ void WorkerCoreExecutor::commit_p2p_delivery(P2pRxDelivery delivery) {
         ev_p2p_progress.notify(SC_ZERO_TIME);
     } catch (...) {
         const std::exception_ptr failure = std::current_exception();
+        TraceP1FlowP2p("delivery_failure", cid, fsm_id, &flow,
+                       &delivery.handle);
         // Runtime owns the session/reassembly/token state and must be torn
         // down before Worker indexes or timing metadata are released.
         (void)p2p_endpoint->Abort(delivery.handle);
@@ -977,6 +1010,11 @@ void WorkerCoreExecutor::execute_dte_send_endpoint(
 
     P2pTxIssue issue = p2p_endpoint->IssueSend(*prim, bytes);
     const P2pEndpointHandle handle = issue.handle;
+    if (g_p1_flow.enabled) {
+        const auto declaration = ParseP2pPayloadRequest(issue.messages.request);
+        TraceP1FlowP2p("tx_submit", cid, handle.fsm_id, &declaration.flow,
+                       &handle, 0, prim->length_bytes);
+    }
     try {
         if (prim->completion == DteEndpointCompletion::ASYNC) {
             const auto inserted =
@@ -1041,6 +1079,8 @@ void WorkerCoreExecutor::execute_dte_recv_endpoint(
     try {
         posted = p2p_endpoint->PostReceive(*prim);
         runtime_posted = true;
+        TraceP1FlowP2p("rx_submit", cid, posted.handle.fsm_id, nullptr,
+                       &posted.handle, address, prim->length_bytes);
         const auto destination =
             p2p_rx_addresses.emplace(prim->fsm_id, address);
         if (!destination.second)
@@ -1162,8 +1202,12 @@ void WorkerCoreExecutor::execute_dte_async(Dte_async_prim *prim) {
             if (tracked == p2p_async_handles.end())
                 throw std::logic_error(
                     "P2P token is absent from Worker handle index");
+            TraceP1FlowP2p("endpoint_wait_enter", cid, tracked->second.fsm_id,
+                           nullptr, &tracked->second);
             while (!p2p_endpoint->TryWait(prim->token))
                 wait(ev_p2p_progress);
+            TraceP1FlowP2p("endpoint_wait_exit", cid, tracked->second.fsm_id,
+                           nullptr, &tracked->second);
             p2p_async_handles.erase(tracked);
         } else {
             dte_control->WaitToken(prim->token);
@@ -3198,6 +3242,8 @@ void WorkerCoreExecutor::poll_ctrl_buffer_i() {
                     try {
                         ack = ParseP2pAdmissionAck(m);
                         p2p_endpoint->ReceiveAdmissionAck(m);
+                        TraceP1FlowP2p("admission_ack_receive", cid, ack->fsm_id,
+                                       &ack->flow);
                         CheckedAccumulate(
                             p2p_stats.admission_acks_received, 1,
                             "admission ACK received");
@@ -3235,6 +3281,8 @@ void WorkerCoreExecutor::poll_ctrl_buffer_i() {
                     try {
                         ack = ParseP2pCompletionAck(m);
                         p2p_endpoint->ReceiveAck(m);
+                        TraceP1FlowP2p("completion_ack_receive", cid, ack->fsm_id,
+                                       &ack->flow);
                         CheckedAccumulate(
                             p2p_stats.completion_acks_received, 1,
                             "completion ACK received");

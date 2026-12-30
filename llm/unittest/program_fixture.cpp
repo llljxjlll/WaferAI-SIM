@@ -28,6 +28,7 @@ enum class FixtureMode {
     P8_DOUBLE_BUFFER,
     P8_PROGRAM_B,
     FRONTEND_N0_TP2_RS,
+    P1_EXEC_COMMON,
 };
 
 ExternalRecord DummyRecord() {
@@ -451,6 +452,9 @@ struct EndpointFixtureSpec {
     uint64_t comm_region_base_bytes = 12288;
     uint64_t comm_region_size_bytes = 4096;
     bool include_recv = true;
+    bool flow_consumer = false;
+    bool flow_reuse = false;
+    bool flow_early = false;
 };
 
 bool TryP5EndpointSpec(const std::string &option,
@@ -471,7 +475,24 @@ bool TryP5EndpointSpec(const std::string &option,
         *result = std::move(spec);
         return true;
     }
-    if (option == "--p5-sram-async-17") {
+    if (option == "--p1-flow-normal" || option == "--p1-flow-fill" ||
+        option == "--p1-flow-early-reuse" ||
+        option == "--p1-flow-ordered-reuse") {
+        spec.scenario = option.substr(2);
+        spec.destination_core = 16;
+        spec.completion = EndpointCompletion::ASYNC;
+        spec.fsm_id = 0x50015001;
+        spec.send_token = 0x51015001;
+        spec.recv_token = 0x51015002;
+        spec.send_length_bytes = spec.recv_length_bytes =
+            option == "--p1-flow-normal" ? 128 : 2048;
+        spec.source_offset_bytes = 17;
+        spec.destination_offset_bytes = 19;
+        spec.flow_consumer = true;
+        spec.flow_early = option == "--p1-flow-early-reuse";
+        spec.flow_reuse = spec.flow_early ||
+                          option == "--p1-flow-ordered-reuse";
+    } else if (option == "--p5-sram-async-17") {
         spec.scenario = "same_die_sram_async_17";
         spec.completion = EndpointCompletion::ASYNC;
         spec.fsm_id = 0x50011001;
@@ -586,6 +607,17 @@ ExternalRecord P5EndpointWaitRecord(uint64_t token) {
     return {Opcode::DTE_WAIT, TokenOperands{token}};
 }
 
+ExternalRecord P1FlowConsumeRecord(const EndpointFixtureSpec &spec,
+                                   uint64_t hbm_address) {
+    LsuOperands store;
+    store.hbm_address_bytes = hbm_address;
+    store.size_bytes = spec.recv_length_bytes;
+    store.sram.kind = SramAddressKind::REGION;
+    store.sram.region_symbol_index = 1;
+    store.sram.region_offset_bytes = spec.destination_offset_bytes;
+    return {Opcode::LSU_STORE, std::move(store)};
+}
+
 ProgramArtifact P5EndpointArtifact(const EndpointFixtureSpec &spec) {
     ProgramArtifact artifact;
     artifact.strings = {"input", "comm"};
@@ -606,6 +638,33 @@ ProgramArtifact P5EndpointArtifact(const EndpointFixtureSpec &spec) {
         if (spec.completion == EndpointCompletion::ASYNC)
             destination_records.push_back(
                 P5EndpointWaitRecord(spec.recv_token));
+    }
+    if (spec.flow_consumer) {
+        // The receiver records the actual read in local die-1 HBM.
+        auto consume = P1FlowConsumeRecord(spec, 0x110000);
+        if (!spec.flow_reuse) {
+            destination_records.push_back(std::move(consume));
+        } else {
+            EndpointFixtureSpec second = spec;
+            ++second.fsm_id;
+            second.send_token += 2;
+            second.recv_token += 2;
+            second.send_length_bytes = second.recv_length_bytes = 128;
+            second.source_offset_bytes = 2305;
+            source_records.push_back(P5EndpointSendRecord(second));
+            source_records.push_back(P5EndpointWaitRecord(second.send_token));
+            // Change only the position of the second receive relative to the
+            // first read. The second transfer can arrive during the read.
+            if (!spec.flow_early)
+                destination_records.push_back(consume);
+            destination_records.push_back(P5EndpointRecvRecord(second));
+            if (spec.flow_early)
+                destination_records.push_back(std::move(consume));
+            destination_records.push_back(
+                P5EndpointWaitRecord(second.recv_token));
+            destination_records.push_back(
+                P1FlowConsumeRecord(second, 0x112000));
+        }
     }
 
     artifact.cores = {
@@ -1915,7 +1974,7 @@ ExternalRecord FrontendN0MatmulRecord() {
     return {Opcode::MATMUL, std::move(operands)};
 }
 
-ExternalRecord FrontendN0ReceiveRecord(uint64_t core) {
+ExternalRecord FrontendN0ReceiveRecord(uint64_t core, uint64_t peer) {
     const bool core0 = core == kFrontendN0Cores[0];
     DteRecvOperands operands;
     operands.mode = DteRecvMode::P2P;
@@ -1930,12 +1989,11 @@ ExternalRecord FrontendN0ReceiveRecord(uint64_t core) {
     operands.destination = FrontendN0RegionAddress(
         N0_COMM, kFrontendN0PayloadOffset +
                      (core0 ? kFrontendN0ChunkBytes : 0));
-    operands.peer_core = core0 ? kFrontendN0Cores[1]
-                               : kFrontendN0Cores[0];
+    operands.peer_core = peer;
     return {Opcode::DTE_RECV, std::move(operands)};
 }
 
-ExternalRecord FrontendN0SendRecord(uint64_t core) {
+ExternalRecord FrontendN0SendRecord(uint64_t core, uint64_t peer) {
     const bool core0 = core == kFrontendN0Cores[0];
     DteSendOperands operands;
     operands.mode = DteSendMode::P2P;
@@ -1951,8 +2009,7 @@ ExternalRecord FrontendN0SendRecord(uint64_t core) {
     operands.source = FrontendN0RegionAddress(
         N0_DOUBLE_B, kFrontendN0PayloadOffset +
                          (core0 ? kFrontendN0ChunkBytes : 0));
-    operands.peer_core = core0 ? kFrontendN0Cores[1]
-                               : kFrontendN0Cores[0];
+    operands.peer_core = peer;
     return {Opcode::DTE_SEND, std::move(operands)};
 }
 
@@ -1970,13 +2027,25 @@ ExternalRecord FrontendN0LocalReduceRecord(uint64_t core) {
     return {Opcode::LOCAL_REDUCE, std::move(operands)};
 }
 
-std::vector<ExternalRecord> FrontendN0CoreRecords(uint64_t core) {
+std::vector<ExternalRecord> FrontendN0FunctionalRecords(uint64_t core,
+                                                       uint64_t peer) {
     const bool core0 = core == kFrontendN0Cores[0];
     const uint64_t receive_token = core0 ? kFrontendN0Core0RecvToken
                                          : kFrontendN0Core16RecvToken;
     const uint64_t send_token = core0 ? kFrontendN0Core0SendToken
                                       : kFrontendN0Core16SendToken;
     return {
+        FrontendN0ReceiveRecord(core, peer),
+        FrontendN0SendRecord(core, peer),
+        {Opcode::DTE_WAIT, TokenOperands{receive_token}},
+        {Opcode::DTE_WAIT, TokenOperands{send_token}},
+        FrontendN0LocalReduceRecord(core),
+    };
+}
+
+std::vector<ExternalRecord> FrontendN0CoreRecords(uint64_t core,
+                                                 uint64_t peer) {
+    std::vector<ExternalRecord> records = {
         // Matmul_f otherwise performs its legacy static-data first write at
         // address zero before assigning a preferred region. Pre-register the
         // exact eternal labels so timing-only compute cannot clobber the
@@ -1989,15 +2058,13 @@ std::vector<ExternalRecord> FrontendN0CoreRecords(uint64_t core) {
         FrontendN0MatmulRecord(),
         {Opcode::SRAM_FREE, SymbolOperands{N0_GEMM_OUTPUT}},
         {Opcode::SRAM_FREE, SymbolOperands{N0_GEMM_INPUT}},
-        FrontendN0ReceiveRecord(core),
-        FrontendN0SendRecord(core),
-        {Opcode::DTE_WAIT, TokenOperands{receive_token}},
-        {Opcode::DTE_WAIT, TokenOperands{send_token}},
-        FrontendN0LocalReduceRecord(core),
     };
+    const auto functional = FrontendN0FunctionalRecords(core, peer);
+    records.insert(records.end(), functional.begin(), functional.end());
+    return records;
 }
 
-ProgramArtifact FrontendN0Tp2RsArtifact() {
+ProgramArtifact FrontendN0Tp2RsArtifact(bool functional_only = false) {
     ProgramArtifact artifact;
     artifact.strings = {
         "double_a", "double_b", "input", "intermediate", "comm",
@@ -2019,15 +2086,23 @@ ProgramArtifact FrontendN0Tp2RsArtifact() {
         {7, ProgramSymbolKind::SRAM_LABEL, 0, 0, 128},
         {8, ProgramSymbolKind::SRAM_LABEL, 0, 0, 16},
     };
-    artifact.cores = {
-        {kFrontendN0Cores[0], FrontendN0CoreRecords(kFrontendN0Cores[0])},
-        {kFrontendN0Cores[1], FrontendN0CoreRecords(kFrontendN0Cores[1])},
-    };
-    artifact.envelope.active_cores.assign(
-        kFrontendN0Cores.begin(), kFrontendN0Cores.end());
+    const std::array<uint64_t, 2> cores =
+        functional_only ? std::array<uint64_t, 2>{0, 1} : kFrontendN0Cores;
+    if (functional_only) {
+        artifact.strings.resize(N0_GEMM_INPUT);
+        artifact.symbols.resize(N0_GEMM_INPUT);
+    }
+    for (std::size_t rank = 0; rank < cores.size(); ++rank) {
+        const uint64_t core = cores[rank];
+        const uint64_t peer = cores[1 - rank];
+        artifact.cores.push_back({core, functional_only
+            ? FrontendN0FunctionalRecords(core, peer)
+            : FrontendN0CoreRecords(core, peer)});
+    }
+    artifact.envelope.active_cores.assign(cores.begin(), cores.end());
     artifact.envelope.start_events = {
-        {kFrontendN0Cores[0], 0x4e01, 1},
-        {kFrontendN0Cores[1], 0x4e02, 1},
+        {cores[0], 0x4e01, 1},
+        {cores[1], 0x4e02, 1},
     };
     artifact.envelope.terminal_cores = artifact.envelope.active_cores;
     artifact.envelope.expected_ack_cores = artifact.envelope.active_cores;
@@ -2082,6 +2157,8 @@ ProgramArtifact FixtureArtifact(FixtureMode mode) {
         return P8ProgramBArtifact();
     case FixtureMode::FRONTEND_N0_TP2_RS:
         return FrontendN0Tp2RsArtifact();
+    case FixtureMode::P1_EXEC_COMMON:
+        return FrontendN0Tp2RsArtifact(true);
     }
     throw std::logic_error("unknown fixture mode");
 }
@@ -2133,6 +2210,8 @@ int main(int argc, char **argv) {
             mode = FixtureMode::P8_PROGRAM_B;
         else if (option == "--frontend-n0-tp2-rs")
             mode = FixtureMode::FRONTEND_N0_TP2_RS;
+        else if (option == "--p1-exec-common")
+            mode = FixtureMode::P1_EXEC_COMMON;
         else if (TryP5EndpointSpec(option, &p5_endpoint))
             is_p5_endpoint = true;
         else if (TryP6CollectiveSpec(option, &p6_collective))
@@ -2147,10 +2226,11 @@ int main(int argc, char **argv) {
                      " --p4-lifecycle-dangling|--p4-sync-event|\n"
                      " --p4-sync-bad-endpoint|\n"
                      " --p8-double-buffer|--p8-program-b|\n"
-                     " --frontend-n0-tp2-rs|\n"
+                     " --frontend-n0-tp2-rs|--p1-exec-common|\n"
                      " --p5-sram-sync-{1,15,16,17,127,128,129,255,256,257}|\n"
                      " --p5-sram-async-{17,4k,32k}|\n"
                      " --p5-cross-die-sram-sync-128|--p5-hbm-sync-129|\n"
+                     " --p1-flow-{normal,fill,early-reuse,ordered-reuse}|\n"
                      " --p5-pair-missing|--p5-pair-mismatch|\n"
                      " --p6-<unicast|scatter|broadcast>-"
                      "<unicast|gather|reduce>-n<1|2|4>-l<bytes>-"

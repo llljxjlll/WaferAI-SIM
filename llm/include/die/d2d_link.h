@@ -14,8 +14,11 @@
 #include "die/port.h"
 #include "macros/macros.h"
 #include "memory/hbm_mem_wire.h"
+#include <array>
 #include <deque>
+#include <iosfwd>
 #include <map>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -72,6 +75,20 @@ struct D2DLinkBehavioral {
     D2DRate port_rate;
     D2DRate link_rate;
 };
+
+// Populated by npusim only for the FLOW fixture. A zero reopen cycle leaves
+// delivery enabled. A negative value keeps the selected DATA gate closed.
+struct P1FlowObservation {
+    bool enabled = false;
+    int source_router = 11;
+    int destination_router = 24;
+    int reopen_cycle = 0;
+};
+
+extern P1FlowObservation g_p1_flow;
+std::ostream &P1FlowRecord(const char *event);
+std::ostream &P1FlowWire(std::ostream &out, const sc_bv<256> &wire);
+std::string P1FlowBytes(const std::vector<uint8_t> &bytes);
 
 class D2DLinkUnit : public sc_module {
 public:
@@ -135,6 +152,8 @@ public:
 
     // drain 不变量：bounded 模式除数据/控制 FIFO 外，回程中的信用及当前输出 pulse 也必须清空。
     void forward_behavioral(long cyc); // V4 聚合代表消息
+    void BindP1FlowWindow(int reopen_cycle) { p1_flow_reopen_cycle_ = reopen_cycle; }
+    void TraceP1FlowTerminal() const;
     long residual() const {
         long saf_packets = 0;
         for (const auto &kv : saf_flows_)
@@ -196,6 +215,19 @@ public:
     }
 
 private:
+    bool P1FlowGateClosed(long cycle) const {
+        return p1_flow_reopen_cycle_ < 0 ||
+               (p1_flow_reopen_cycle_ > 0 && cycle < p1_flow_reopen_cycle_);
+    }
+    void TraceP1FlowEdge(const char *event, const sc_bv<256> &wire,
+                         long maturity = -1) const;
+    void TraceP1FlowState(long cycle, long saf, bool mature,
+                          bool ctrl_mature, bool next_ready,
+                          bool next_ctrl_ready, bool data_commit = false,
+                          bool ctrl_commit = false, bool data_grant = false,
+                          bool ctrl_grant = false);
+    int p1_flow_reopen_cycle_ = 0;
+    std::optional<std::array<long, 18>> p1_flow_previous_state_;
     void RecordDataServiceInterval(long start_cycle,
                                    long end_cycle_exclusive) noexcept;
     void MarkDataServiceIntervalsIncomplete() noexcept {

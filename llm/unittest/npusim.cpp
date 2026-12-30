@@ -138,6 +138,13 @@ Define_bool_opt("--p5-memory-probe-selftest",
 
 Define_bool_opt("--program-one-shot", g_flag_program_one_shot, false,
                 "execute a Program artifact once without primitive refill");
+// P1-EXEC-001 rev2: frozen program-identity pre-check. The flag names the
+// exact NPUP SHA-256 the caller expects; any mismatch is rejected before
+// InitPlatform so zero simulation state is submitted (loader-front reject).
+Define_string_opt("--program-expected-sha256",
+                  g_flag_program_expected_sha256, std::string{},
+                  "require --program bytes to match this SHA-256 before "
+                  "platform initialization; reject with identity diagnostic");
 
 Define_string_opt("--linked-manifest-sequence",
                   g_flag_linked_manifest_sequence, std::string{},
@@ -193,6 +200,8 @@ Define_string_opt("--p5-memory-probe", g_flag_p5_memory_probe,
 Define_string_opt("--p6-memory-probe", g_flag_p6_memory_probe,
                   std::string{},
                   "test-only P6 multi-core/multi-region probe sidecar");
+Define_string_opt("--p1-flow-observation", g_flag_p1_flow_observation,
+                  std::string{}, "test-only FLOW case identity and DATA gate");
 Define_string_opt("--p8-double-buffer-probe",
                   g_flag_p8_double_buffer_probe, std::string{},
                   "test-only P8 HBM/SRAM double-buffer probe sidecar");
@@ -327,6 +336,111 @@ Define_bool_opt("--workload-rendezvous-selftest",
                 "run workload rendezvous validation self-test and exit");
 
 namespace {
+struct P1FlowRun {
+    std::string run;
+    std::string scenario;
+    int attempt;
+    int reopen_cycle;
+    bool behavioral;
+    uint64_t first_size;
+    bool two_epochs;
+};
+
+P1FlowRun LoadP1FlowRun(const std::string &path) {
+    std::ifstream input(path);
+    const auto document = nlohmann::json::parse(input);
+    if (!document.is_object() || document.size() != 3 ||
+        !document.at("attempt").is_number_integer())
+        throw std::invalid_argument("FLOW observation must bind run, case and attempt");
+    const auto run = document.at("run").get<std::string>();
+    const auto scenario = document.at("case").get<std::string>();
+    const int attempt = document.at("attempt").get<int>();
+    if (run != "run_cb1f0192070b" || attempt < 1 || attempt > 2)
+        throw std::invalid_argument("FLOW observation run or attempt is outside the approved vector");
+    const bool normal = scenario == "p1-flow-normal";
+    const bool bounded = scenario == "p1-flow-bounded";
+    const bool persistent = scenario == "p1-flow-persistent";
+    const bool early = scenario == "p1-flow-early-reuse";
+    const bool behavioral = scenario == "p1-flow-behavioral";
+    if (!normal && !bounded && !persistent && !early && !behavioral)
+        throw std::invalid_argument("unknown FLOW observation case");
+    return {run, scenario, attempt,
+            persistent ? -1 : (bounded || behavioral ? 1024 : 0),
+            behavioral, normal ? 128U : 2048U, early};
+}
+
+template <typename LinkVisitor>
+void VisitP1FlowLinks(const std::vector<sc_object *> &objects,
+                      const LinkVisitor &visit) {
+    for (auto *object : objects) {
+        if (auto *link = dynamic_cast<D2DLinkUnit *>(object))
+            visit(*link);
+        VisitP1FlowLinks(object->get_child_objects(), visit);
+    }
+}
+
+void TraceP1FlowWave(sc_trace_file *wave) {
+    VisitP1FlowLinks(sc_get_top_level_objects(), [&](D2DLinkUnit &link) {
+        const auto key = "flow_link_" + std::to_string(link.link_idx);
+        sc_trace(wave, link.in_sent, key + "_data_in_valid");
+        sc_trace(wave, link.in_avail, key + "_data_in_ready");
+        sc_trace(wave, link.out_sent, key + "_data_out_valid");
+        sc_trace(wave, link.out_avail, key + "_data_out_ready");
+        sc_trace(wave, link.in_ctrl_sent, key + "_ctrl_in_valid");
+        sc_trace(wave, link.in_ctrl_avail, key + "_ctrl_in_ready");
+        sc_trace(wave, link.out_ctrl_sent, key + "_ctrl_out_valid");
+        sc_trace(wave, link.out_ctrl_avail, key + "_ctrl_out_ready");
+        sc_trace(wave, link.data_credit_return, key + "_data_credit");
+        sc_trace(wave, link.ctrl_credit_return, key + "_ctrl_credit");
+    });
+}
+
+void TraceP1FlowTerminal(Monitor &monitor, const P1FlowRun &flow) {
+    P1FlowRecord("simulation_terminal") << " watchdog=" << g_protocol_stall_detected
+        << " watchdog_cycle=" << g_protocol_stall_cycle
+        << " last_progress_cycle=" << g_protocol_last_progress
+        << " progress=" << g_protocol_progress << std::endl;
+    VisitP1FlowLinks(sc_get_top_level_objects(),
+                     [](D2DLinkUnit &link) { link.TraceP1FlowTerminal(); });
+    for (const auto &link : g_d2d_links) {
+        const auto &port = g_die_ports.ports[link.local_port];
+        const int core = link.local_die * CORES_PER_DIE + port.tile;
+        const auto &router = *monitor.routerMonitor->routers[core];
+        P1FlowRecord("router_terminal")
+            << " router=" << core << " dir=" << port.side
+            << " data_available=" << router.d2d_data_credits[port.side]
+            << " ctrl_available=" << router.d2d_ctrl_credits[port.side]
+            << " data_queued=" << router.buffer_o[port.side].size()
+            << " ctrl_queued=" << router.ctrl_buffer_o[port.side].size()
+            << " residual=" << router.residual() << std::endl;
+    }
+    for (const int core : {0, 16}) {
+        const int address = core == 0 ? 4096 : 12288;
+        const WorkerCore &worker = *monitor.workerCores[core];
+        const auto snapshot = worker.sram_access->DebugPeek(address, 4096);
+        P1FlowRecord("sram_terminal")
+            << " core=" << core << " address=" << address
+            << " payload=" << P1FlowBytes(snapshot.payload)
+            << " valid=" << P1FlowBytes(snapshot.valid)
+            << " endpoint_residual=" << worker.executor->P2pEndpointResidual()
+            << std::endl;
+    }
+    for (int epoch = 1; epoch <= (flow.two_epochs ? 2 : 1); ++epoch) {
+        const uint64_t address = epoch == 1 ? 0x110000 : 0x112000;
+        const uint64_t bytes = epoch == 1 ? flow.first_size : 128;
+        const auto snapshot = monitor.hbmRuntime->DebugPeek(address, 1, bytes);
+        size_t present = 0;
+        for (const auto &chunk : snapshot.chunks)
+            present += std::count_if(chunk.backend.present.begin(),
+                                    chunk.backend.present.end(),
+                                    [](uint8_t value) { return value != 0; });
+        P1FlowRecord("consumer_terminal")
+            << " core=16 die=1 slot=12307 epoch=" << epoch
+            << " address=" << address << " present=" << present
+            << " payload=" << P1FlowBytes(snapshot.payload) << std::endl;
+    }
+}
+
 const std::string kDefaultWorkloadConfig =
     std::string(NPUSIM_SOURCE_ROOT) + "/llm/test/default/workload.json";
 
@@ -1606,6 +1720,21 @@ int sc_main(int argc, char *argv[]) {
                              "exclusive with single-program flags";
         return 2;
     }
+    if (!g_flag_program_expected_sha256.empty() &&
+        g_flag_program.empty()) {
+        LOG_ERROR(CONFIG)
+            << "--program-expected-sha256 requires --program";
+        return 2;
+    }
+    if (!g_flag_program_expected_sha256.empty() &&
+        (g_flag_program_expected_sha256.size() != 64 ||
+         g_flag_program_expected_sha256.find_first_not_of(
+             "0123456789abcdef") != std::string::npos)) {
+        LOG_ERROR(CONFIG)
+            << "--program-expected-sha256 must be a 64-char lowercase hex "
+               "SHA-256";
+        return 2;
+    }
 
     const bool program_io_any =
         !g_flag_linked_manifest.empty() || !g_flag_program_io.empty();
@@ -2192,6 +2321,29 @@ int sc_main(int argc, char *argv[]) {
             } else {
                 program_bytes = ReadProgramFile(g_flag_program);
             }
+            // P1-EXEC program-identity pre-check: bytes-only, before any
+            // decode/platform work, so a mismatch never submits simulation
+            // state (zero-simulation loader-front reject).
+            if (!g_flag_program_expected_sha256.empty()) {
+                const std::string actual_sha256 =
+                    frontend::program_io::Sha256Hex(program_bytes);
+                std::cout << "[P1 PROGRAM IDENTITY] stage=program_identity"
+                          << " resource_key=npup field_path=sha256"
+                          << " source=--program-expected-sha256"
+                          << " expected="
+                          << g_flag_program_expected_sha256
+                          << " actual=" << actual_sha256
+                          << " bytes=" << program_bytes.size();
+                if (actual_sha256 != g_flag_program_expected_sha256) {
+                    std::cout << " pass=0\n";
+                    std::cout.flush();
+                    throw std::runtime_error(
+                        "program identity mismatch: expected_sha256=" +
+                        g_flag_program_expected_sha256 + " actual_sha256=" +
+                        actual_sha256);
+                }
+                std::cout << " pass=1\n";
+            }
             const ProgramArtifact decoded_program = DecodeProgramArtifact(
                 sequence_mode ? sequence_program_bytes.front() : program_bytes);
             if (program_io_requested) {
@@ -2288,11 +2440,32 @@ int sc_main(int argc, char *argv[]) {
     // 不读取或伪造 workload JSON。
     std::unique_ptr<config_helper_program> program_helper;
     std::unique_ptr<config_helper_program_sequence> sequence_helper;
+    std::optional<P1FlowRun> p1_flow_run;
     try {
+        if (!g_flag_p1_flow_observation.empty()) {
+            if (!program_mode || sequence_mode || !p6_memory_probe_spec ||
+                g_flag_program_expected_sha256.empty())
+                throw std::invalid_argument(
+                    "FLOW observation requires one hash-bound Program and P6 memory probe");
+            p1_flow_run = LoadP1FlowRun(g_flag_p1_flow_observation);
+        }
         if (program_mode) {
             SYSTEM_MODE = SIM_DATAFLOW;
             InitPlatform(g_flag_hardware_config, g_flag_simulation_config,
                          g_flag_mapping_config);
+            if (p1_flow_run) {
+                const bool behavioral = g_d2d_cfg.backend == BACKEND_BEHAVIORAL;
+                if (behavioral != p1_flow_run->behavioral ||
+                    behavioral != SPEC_USE_BEHA_NOC ||
+                    (!behavioral && g_d2d_cfg.mode != MODE_BOUNDED_SAF) ||
+                    DIE_COUNT != 2 || CORES_PER_DIE != 16 ||
+                    (p1_flow_run->reopen_cycle > 0 &&
+                     p1_flow_run->reopen_cycle >= g_protocol_watchdog_cycles))
+                    throw std::invalid_argument(
+                        "FLOW observation backend, topology or gate window differs from the approved vector");
+                g_p1_flow.enabled = true;
+                g_p1_flow.reopen_cycle = p1_flow_run->reopen_cycle;
+            }
             if (sequence_mode)
                 sequence_helper =
                     std::make_unique<config_helper_program_sequence>(
@@ -2822,6 +2995,10 @@ int sc_main(int argc, char *argv[]) {
 
     sc_trace_file *tf = sc_create_vcd_trace_file("Cchip_1");
     sc_clock clk("clk", CYCLE, SC_NS);
+    if (p1_flow_run) {
+        sc_trace(tf, clk, "flow_clock");
+        TraceP1FlowWave(tf);
+    }
 
     if (sequence_mode) {
         if (!external_authority_spans.empty()) {
@@ -3248,6 +3425,17 @@ int sc_main(int argc, char *argv[]) {
                       << " pending=0 dirty=0 pinned=0 pass=1" << std::endl;
         }
     } else {
+        if (p1_flow_run)
+            P1FlowRecord("program_before_submit")
+                << " run=" << p1_flow_run->run << " case=" << p1_flow_run->scenario
+                << " attempt=" << p1_flow_run->attempt
+                << " program_sha256=" << g_flag_program_expected_sha256
+                << " clock_domain=systemc_noc_sram"
+                << " cycle_ticks=" << sc_time(CYCLE, SC_NS).value()
+                << " ticks_per_ns=" << sc_time(1, SC_NS).value()
+                << " gate_reopen_cycle=" << p1_flow_run->reopen_cycle
+                << " watchdog_cycles=" << g_protocol_watchdog_cycles
+                << " behavioral=" << p1_flow_run->behavioral << std::endl;
         sc_start();
         if (full_adamw_pager) {
             full_adamw_pager->RequireComplete();
@@ -3268,6 +3456,16 @@ int sc_main(int argc, char *argv[]) {
     const uint64_t makespan_cycles =
         sc_time_stamp().value() / sc_time(CYCLE, SC_NS).value();
     std::cout << "[SIM_RESULT] makespan_cycles=" << makespan_cycles << "\n";
+    bool p1_flow_terminal_failed = false;
+    if (p1_flow_run) {
+        try {
+            TraceP1FlowTerminal(*monitor, *p1_flow_run);
+        } catch (const std::exception &error) {
+            P1FlowRecord("terminal_capture_failed") << std::endl;
+            LOG_ERROR(SYSTEM) << "FLOW terminal capture failed: " << error.what();
+            p1_flow_terminal_failed = true;
+        }
+    }
     if (g_flag_moe_swizzle_runtime_markers &&
         !moe_swizzle_calibration_requested) {
         try {
@@ -4171,6 +4369,8 @@ int sc_main(int argc, char *argv[]) {
     if (p5_memory_probe_failed)
         return 4;
     if (p6_memory_probe_failed)
+        return 5;
+    if (p1_flow_terminal_failed)
         return 5;
     if (p8_double_buffer_probe_failed)
         return 6;

@@ -1,9 +1,11 @@
 #include "memory/sram/sram_access_unit.h"
 
+#include "die/d2d_link.h"
 #include "macros/macros.h"
 #include "trace/Event_engine.h"
 #include <algorithm>
 #include <cmath>
+#include <iostream>
 #include <stdexcept>
 
 namespace sram {
@@ -27,6 +29,22 @@ uint64_t CyclesBetween(const sc_time &begin, const sc_time &end) {
 
 bool IsWriteLike(Command command) {
     return command == Command::kWrite || command == Command::kClear;
+}
+
+bool IsP1FlowRange(int core, uint64_t address, uint64_t bytes) {
+    if (!g_p1_flow.enabled)
+        return false;
+    const uint64_t base = core == 0 ? 4096 : 12288;
+    return (core == 0 || core == 16) && address >= base &&
+           address < base + 4096 && bytes <= base + 4096 - address;
+}
+
+std::ostream &TraceP1FlowSram(const char *event, int core,
+                             const Request &request) {
+    return P1FlowRecord(event) << " core=" << core
+        << " initiator=" << static_cast<int>(request.initiator)
+        << " command=" << static_cast<int>(request.command)
+        << " address=" << request.address << " bytes=" << request.size_bytes;
 }
 
 } // namespace
@@ -263,6 +281,9 @@ uint64_t AccessUnit::DeclareRangeLease(Initiator initiator, Command command,
     }
     active_.push_back(lease);
     leases_.emplace(lease->lease_id, lease);
+    if (IsP1FlowRange(core_id_, address, size_bytes))
+        TraceP1FlowSram("sram_lease_enter", core_id_, lease->request)
+            << " lease=" << lease->lease_id << std::endl;
     return lease->lease_id;
 }
 
@@ -287,6 +308,10 @@ void AccessUnit::ReleaseRangeLease(uint64_t lease_id) {
         throw std::logic_error("SRAM range lease is absent from active set");
     active_.erase(active_it);
     leases_.erase(it);
+    if (IsP1FlowRange(core_id_, lease->request.address,
+                      lease->request.size_bytes))
+        TraceP1FlowSram("sram_lease_exit", core_id_, lease->request)
+            << " lease=" << lease->lease_id << std::endl;
     lease->done.notify(SC_ZERO_TIME);
 }
 
@@ -353,6 +378,12 @@ Response AccessUnit::Access(const Request &request) {
     Response response;
     response.issue_time = sc_time_stamp();
     const uint64_t trace_request_id = next_trace_id_++;
+    const bool flow = IsP1FlowRange(core_id_, request.address,
+                                    request.size_bytes);
+    if (flow)
+        TraceP1FlowSram("sram_request", core_id_, request)
+            << " request=" << trace_request_id
+            << " lease=" << request.hazard_lease << std::endl;
     if (request.size_bytes == 0)
         throw std::invalid_argument("SRAM request size must be non-zero");
     if (request.command == Command::kWrite &&
@@ -391,6 +422,15 @@ Response AccessUnit::Access(const Request &request) {
             }
         }
         if (blocker) {
+            if (flow)
+                TraceP1FlowSram("sram_hazard_wait", core_id_, request)
+                    << " request=" << trace_request_id
+                    << " blocking_lease=" << blocker->lease_id
+                    << " blocking_initiator="
+                    << static_cast<int>(blocker->request.initiator)
+                    << " blocking_address=" << blocker->request.address
+                    << " blocking_bytes=" << blocker->request.size_bytes
+                    << std::endl;
             auto &counter =
                 stats_.by_initiator_command[InitiatorIndex(request.initiator)]
                                            [CommandIndex(request.command)];
@@ -404,6 +444,9 @@ Response AccessUnit::Access(const Request &request) {
     }
 
     response.service_begin = sc_time_stamp();
+    if (flow)
+        TraceP1FlowSram("sram_service", core_id_, request)
+            << " request=" << trace_request_id << std::endl;
     TraceStage("SRAM_queue", "E", trace_request_id);
     const char *data_stage = request.command == Command::kRead
                                  ? "SRAM_read"
@@ -432,6 +475,9 @@ Response AccessUnit::Access(const Request &request) {
         else
             storage_.Clear(request.address, request.size_bytes);
     } catch (...) {
+        if (flow)
+            TraceP1FlowSram("sram_failure", core_id_, request)
+                << " request=" << trace_request_id << std::endl;
         TraceStage(data_stage, "E", trace_request_id, "failed=1");
         RemoveActive(active);
         throw;
@@ -459,6 +505,14 @@ Response AccessUnit::Access(const Request &request) {
     trace.completion_time = response.completion_time;
     trace_.push_back(trace);
     RemoveActive(active);
+    if (flow) {
+        const auto &bytes = request.command == Command::kRead
+            ? response.payload : request.payload;
+        TraceP1FlowSram("sram_return", core_id_, request)
+            << " request=" << trace_request_id
+            << " lease=" << request.hazard_lease
+            << " payload=" << P1FlowBytes(bytes) << std::endl;
+    }
     return response;
 }
 

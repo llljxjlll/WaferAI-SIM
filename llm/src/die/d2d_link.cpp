@@ -7,10 +7,102 @@
 #include "memory/hbm_mem_wire.h"
 #include "utils/msg_utils.h"
 #include <algorithm>
+#include <iostream>
 #include <limits>
 #include <set>
 #include <sstream>
 #include <stdexcept>
+
+P1FlowObservation g_p1_flow;
+
+std::ostream &P1FlowRecord(const char *event) {
+    return std::cout << "[P1_FLOW] event=" << event
+                     << " tick=" << sc_time_stamp().value()
+                     << " delta=" << sc_delta_count();
+}
+
+std::ostream &P1FlowWire(std::ostream &out, const sc_bv<256> &wire) {
+    if (IsMemWireFlit(wire))
+        return out << " wire=memory";
+    const Msg m = DeserializeMsg(wire);
+    return out << " wire=message type=" << static_cast<int>(m.msg_type_)
+               << " src=" << m.source_ << " dst=" << m.des_
+               << " tag=" << m.tag_id_ << " subflow=" << m.subflow_
+               << " seq=" << m.seq_id_ << " tail=" << m.is_end_
+               << " endpoint=" << (m.p2p_endpoint_ &&
+                                   m.offset_ == P2P_ENDPOINT_MSG_MARKER);
+}
+
+std::string P1FlowBytes(const std::vector<uint8_t> &bytes) {
+    constexpr char digits[] = "0123456789abcdef";
+    std::string result;
+    result.reserve(bytes.size() * 2);
+    for (const uint8_t value : bytes) {
+        result.push_back(digits[value >> 4]);
+        result.push_back(digits[value & 0xf]);
+    }
+    return result;
+}
+
+void D2DLinkUnit::TraceP1FlowEdge(const char *event, const sc_bv<256> &wire,
+                                   long maturity) const {
+    if (!g_p1_flow.enabled)
+        return;
+    auto &out = P1FlowRecord(event);
+    out << " link=" << link_idx << " maturity_cycle=" << maturity;
+    P1FlowWire(out, wire) << std::endl;
+}
+
+void D2DLinkUnit::TraceP1FlowState(
+    long cycle, long saf, bool mature, bool ctrl_mature, bool next_ready,
+    bool next_ctrl_ready, bool data_commit, bool ctrl_commit, bool data_grant,
+    bool ctrl_grant) {
+    if (!g_p1_flow.enabled)
+        return;
+    // Post-transition queue state and pre-update registered signals.
+    const std::array<const char *, 18> fields{
+        "gate", "remote_ready", "remote_ctrl_ready", "in_valid",
+        "in_ctrl_valid", "saf", "inflight", "rx", "control", "mature",
+        "ctrl_mature", "next_ready", "next_ctrl_ready", "data_commit",
+        "ctrl_commit", "data_grant", "ctrl_grant", "progress"};
+    const std::array<long, 18> state{
+        P1FlowGateClosed(cycle), out_avail.read(), out_ctrl_avail.read(),
+        in_sent.read(), in_ctrl_sent.read(), saf,
+        static_cast<long>(behavioral.enabled
+            ? behavioral_endpoint_data_events_.size() : fifo_.size()),
+        static_cast<long>(rx_fifo_.size()),
+        static_cast<long>(behavioral.enabled
+            ? behavioral_endpoint_ctrl_events_.size() : cfifo_.size()),
+        mature, ctrl_mature, next_ready, next_ctrl_ready, data_commit,
+        ctrl_commit, data_grant, ctrl_grant, g_protocol_progress};
+    if (p1_flow_previous_state_ == state)
+        return;
+    p1_flow_previous_state_ = state;
+    auto &out = P1FlowRecord("link_state");
+    out << " link=" << link_idx << " cycle=" << cycle << " phase=post_link";
+    for (size_t i = 0; i < state.size(); ++i)
+        out << ' ' << fields[i] << '=' << state[i];
+    out << std::endl;
+}
+
+void D2DLinkUnit::TraceP1FlowTerminal() const {
+    if (!g_p1_flow.enabled)
+        return;
+    size_t saf = mem_saf_fifo_.size();
+    for (const auto &entry : saf_flows_)
+        saf += entry.second.packets.size();
+    P1FlowRecord("link_terminal")
+        << " link=" << link_idx << " saf=" << saf
+        << " inflight=" << fifo_.size() << " rx=" << rx_fifo_.size()
+        << " control=" << cfifo_.size()
+        << " behavioral_data=" << behavioral_endpoint_data_events_.size()
+        << " behavioral_ctrl=" << behavioral_endpoint_ctrl_events_.size()
+        << " legacy_data=" << behavioral_data_events_.size()
+        << " legacy_ctrl=" << behavioral_ctrl_events_.size()
+        << " reserved_flows=" << saf_expected_.size()
+        << " credits_returning=" << CreditResidual()
+        << " residual=" << residual() << std::endl;
+}
 
 namespace {
 inline void MixWord(unsigned long long &h, unsigned long long w);
@@ -468,6 +560,8 @@ void D2DLinkUnit::forward_behavioral(long cyc) {
                     "behavioral P2P endpoint DATA exceeded advertised capacity");
             behavioral_endpoint_data_events_.emplace(
                 cyc + (long)delay, payload);
+            TraceP1FlowEdge("behavioral_data_capture", payload,
+                            cyc + static_cast<long>(delay));
         } else {
             behavioral_data_events_.emplace(cyc + (long)delay, payload);
         }
@@ -497,6 +591,7 @@ void D2DLinkUnit::forward_behavioral(long cyc) {
                     "behavioral P2P endpoint control exceeded advertised capacity");
             behavioral_endpoint_ctrl_events_.emplace(
                 cyc + latency, payload);
+            TraceP1FlowEdge("behavioral_ctrl_capture", payload, cyc + latency);
         } else {
             behavioral_ctrl_events_.emplace(cyc + latency, payload);
         }
@@ -524,7 +619,8 @@ void D2DLinkUnit::forward_behavioral(long cyc) {
     const bool data_ready = endpoint_data_first
         ? endpoint_data->first <= cyc
         : data != behavioral_data_events_.end() && data->first <= cyc;
-    if (data_ready && out_avail.read()) {
+    if (data_ready && out_avail.read() &&
+        !(endpoint_data_first && P1FlowGateClosed(cyc))) {
         const sc_bv<256> payload = endpoint_data_first
             ? endpoint_data->second : data->second;
         out_channel.write(payload);
@@ -532,9 +628,11 @@ void D2DLinkUnit::forward_behavioral(long cyc) {
         CountType(g_d2d_link_out_by_type, payload);
         CountLink(link_idx, false, payload);
         ProbeData(g_d2d_data_out, payload, cyc);
-        if (endpoint_data_first)
+        if (endpoint_data_first) {
+            TraceP1FlowEdge("behavioral_data_release", payload,
+                            endpoint_data->first);
             behavioral_endpoint_data_events_.erase(endpoint_data);
-        else
+        } else
             behavioral_data_events_.erase(data);
         g_d2d_link_out_pkts++;
         g_protocol_progress++;
@@ -557,9 +655,11 @@ void D2DLinkUnit::forward_behavioral(long cyc) {
         out_ctrl_sent.write(true);
         CountType(g_d2d_link_out_by_type, payload);
         CountLink(link_idx, false, payload);
-        if (endpoint_ctrl_first)
+        if (endpoint_ctrl_first) {
+            TraceP1FlowEdge("behavioral_ctrl_release", payload,
+                            endpoint_ctrl->first);
             behavioral_endpoint_ctrl_events_.erase(endpoint_ctrl);
-        else
+        } else
             behavioral_ctrl_events_.erase(ctrl);
         g_d2d_link_out_pkts++;
         g_protocol_progress++;
@@ -589,6 +689,12 @@ void D2DLinkUnit::forward_behavioral(long cyc) {
             (behavioral_endpoint_ctrl_last_advertised_ ? 1U : 0U);
     in_avail.write(next_data_advertised);
     in_ctrl_avail.write(next_ctrl_advertised);
+    TraceP1FlowState(cyc, 0, data_ready, ctrl_ready, next_data_advertised,
+                     next_ctrl_advertised,
+                     behavioral_endpoint_data_last_advertised_,
+                     behavioral_endpoint_ctrl_last_advertised_,
+                     behavioral_endpoint_data_input_granted_,
+                     behavioral_endpoint_ctrl_input_granted_);
     behavioral_endpoint_data_input_granted_ =
         behavioral_endpoint_data_last_advertised_;
     behavioral_endpoint_ctrl_input_granted_ =
@@ -735,14 +841,15 @@ void D2DLinkUnit::forward_bounded_saf(long cyc) {
     ctrl_credit_active_ = false;
 
     // 1. RX -> remote router. A full RX stage backpressures the mature inflight head.
-    if (!rx_fifo_.empty() && out_avail.read()) {
+    if (!rx_fifo_.empty() && out_avail.read() && !P1FlowGateClosed(cyc)) {
+        TraceP1FlowEdge("rx_release", rx_fifo_.front());
         out_channel.write(rx_fifo_.front());
         out_sent.write(true);
         rx_fifo_.pop_front();
         g_protocol_progress++;
     } else {
         out_sent.write(false);
-        if (!rx_fifo_.empty() && !out_avail.read())
+        if (!rx_fifo_.empty() && (!out_avail.read() || P1FlowGateClosed(cyc)))
             downstream_stall++;
     }
 
@@ -750,6 +857,7 @@ void D2DLinkUnit::forward_bounded_saf(long cyc) {
     bool mature = !fifo_.empty() && fifo_.front().first <= cyc;
     if (mature && (int)rx_fifo_.size() < bound.rx_depth) {
         sc_bv<256> payload = fifo_.front().second;
+        TraceP1FlowEdge("inflight_arrive", payload, fifo_.front().first);
         fifo_.pop_front();
         rx_fifo_.push_back(payload);
         CountType(g_d2d_link_out_by_type, payload);
@@ -785,6 +893,7 @@ void D2DLinkUnit::forward_bounded_saf(long cyc) {
             tokens -= bound.rate.den;
             data_credit_toggle_ = !data_credit_toggle_;
             data_credit_return.write(data_credit_toggle_);
+            TraceP1FlowEdge("saf_release_credit_emit", payload, cyc + latency);
         } else {
         FlowKey key = saf_ready_.front();
         auto fit = saf_flows_.find(key);
@@ -802,6 +911,7 @@ void D2DLinkUnit::forward_bounded_saf(long cyc) {
         // SAF stage freed exactly one physical slot; return one DATA credit to the upstream router.
         data_credit_toggle_ = !data_credit_toggle_;
         data_credit_return.write(data_credit_toggle_);
+        TraceP1FlowEdge("saf_release_credit_emit", payload, cyc + latency);
         if (fit->second.packets.empty()) {
             int expected = fit->second.expected;
             ReleaseWholeFlowSafLink(link_idx, key, expected);
@@ -834,6 +944,7 @@ void D2DLinkUnit::forward_bounded_saf(long cyc) {
         out_ctrl_sent.write(true);
         ctrl_credit_toggle_ = !ctrl_credit_toggle_;
         ctrl_credit_return.write(ctrl_credit_toggle_);
+        TraceP1FlowEdge("ctrl_release_credit_emit", payload);
         CountType(g_d2d_link_out_by_type, payload);
         CountLink(link_idx, false, payload);
         g_d2d_link_out_pkts++;
@@ -863,6 +974,7 @@ void D2DLinkUnit::forward_bounded_saf(long cyc) {
         }
         }
         cfifo_.push_back({cyc + latency, payload});
+        TraceP1FlowEdge("ctrl_capture", payload, cyc + latency);
         CountType(g_d2d_link_in_by_type, payload);
         CountLink(link_idx, true, payload);
         g_d2d_link_in_pkts++;
@@ -880,6 +992,7 @@ void D2DLinkUnit::forward_bounded_saf(long cyc) {
             throw std::runtime_error("bounded SAF stage overflow despite path reservation");
         }
         sc_bv<256> payload = in_channel.read();
+        TraceP1FlowEdge("saf_capture", payload);
         if (IsMemWireFlit(payload)) {
             mem_saf_fifo_.push_back(payload);
         } else {
@@ -926,6 +1039,7 @@ void D2DLinkUnit::forward_bounded_saf(long cyc) {
     bool saf_room = saf_occ < bound.saf_depth;
     bool ctrl_room = (int)cfifo_.size() < bound.ctrl_depth;
     in_avail.write(saf_room);
+    TraceP1FlowState(cyc, saf_occ, mature, ctrl_mature, saf_room, ctrl_room);
     in_ctrl_avail.write(ctrl_room);
     if (!saf_room) saf_full_cycles++;
     if ((int)fifo_.size() >= bound.data_depth) inflight_full_cycles++;
