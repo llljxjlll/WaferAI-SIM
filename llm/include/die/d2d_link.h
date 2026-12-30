@@ -16,6 +16,7 @@
 #include "memory/hbm_mem_wire.h"
 #include <array>
 #include <deque>
+#include <iostream>
 #include <iosfwd>
 #include <map>
 #include <optional>
@@ -89,6 +90,33 @@ extern P1FlowObservation g_p1_flow;
 std::ostream &P1FlowRecord(const char *event);
 std::ostream &P1FlowWire(std::ostream &out, const sc_bv<256> &wire);
 std::string P1FlowBytes(const std::vector<uint8_t> &bytes);
+
+// Read-only observation of the hash-bound two-core Program. The FLOW
+// monitor and directed DATA gate consult only g_p1_flow.
+struct P1CommonObservation {
+    bool enabled = false;
+    static constexpr int core_count = 2;
+    static constexpr uint32_t forward_fsm = 0x4e100001;
+    static constexpr uint32_t reverse_fsm = 0x4e100002;
+    static constexpr uint64_t chunk = 32;
+    static constexpr uint64_t comm = 12352;
+
+    bool Core(int core) const { return enabled && core >= 0 && core < core_count; }
+    static constexpr uint64_t Source(int core) { return core == 0 ? 2144 : 2112; }
+    static constexpr uint64_t Output(int core) { return core == 0 ? 64 : 96; }
+    static constexpr uint64_t Receive(int core) { return core == 0 ? comm + chunk : comm; }
+};
+
+inline P1CommonObservation g_p1_common;
+
+inline std::ostream &P1CommonRecord(const char *event) {
+    static uint64_t sequence = 0;
+    return std::cout << "[P1_COMMON] event=" << event
+                     << " domain=systemc"
+                     << " tick=" << sc_core::sc_time_stamp().value()
+                     << " delta=" << sc_core::sc_delta_count()
+                     << " seq=" << ++sequence;
+}
 
 class D2DLinkUnit : public sc_module {
 public:

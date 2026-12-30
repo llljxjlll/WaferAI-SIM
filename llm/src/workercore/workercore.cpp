@@ -85,13 +85,21 @@ bool IsP2pEndpointMessage(const Msg &message) {
             message.msg_type_ == MSG_TYPE::ACK);
 }
 
+bool IsP1CommonP2p(int core, uint32_t fsm) {
+    return g_p1_common.Core(core) &&
+           (fsm == P1CommonObservation::forward_fsm ||
+            fsm == P1CommonObservation::reverse_fsm);
+}
+
 void TraceP1FlowP2p(const char *event, int core, uint32_t fsm,
                      const P2pFlowKey *flow = nullptr,
                      const P2pEndpointHandle *handle = nullptr,
                      uint64_t address = 0, uint64_t bytes = 0) {
-    if (!g_p1_flow.enabled || (core != 0 && core != 16))
+    const bool flow_observation = g_p1_flow.enabled && (core == 0 || core == 16);
+    const bool common = IsP1CommonP2p(core, fsm);
+    if (!flow_observation && !common)
         return;
-    auto &out = P1FlowRecord(event);
+    auto &out = common ? P1CommonRecord(event) : P1FlowRecord(event);
     out << " core=" << core << " rank=" << (core == 0 ? 0 : 1)
         << " fsm=" << fsm;
     if (flow)
@@ -865,6 +873,9 @@ void WorkerCoreExecutor::commit_p2p_delivery(P2pRxDelivery delivery) {
         write.address = destination->second;
         write.size_bytes = delivery.bytes.size();
         write.payload = delivery.bytes;
+        if (IsP1CommonP2p(cid, fsm_id))
+            TraceP1FlowP2p("rx_data_ready", cid, fsm_id, &flow,
+                           &delivery.handle, write.address, write.size_bytes);
         TraceP1FlowP2p("noc_write_request", cid, fsm_id, &flow,
                        &delivery.handle, write.address, write.size_bytes);
         (void)sram_access->Access(write);
@@ -1010,7 +1021,7 @@ void WorkerCoreExecutor::execute_dte_send_endpoint(
 
     P2pTxIssue issue = p2p_endpoint->IssueSend(*prim, bytes);
     const P2pEndpointHandle handle = issue.handle;
-    if (g_p1_flow.enabled) {
+    if (g_p1_flow.enabled || IsP1CommonP2p(cid, handle.fsm_id)) {
         const auto declaration = ParseP2pPayloadRequest(issue.messages.request);
         TraceP1FlowP2p("tx_submit", cid, handle.fsm_id, &declaration.flow,
                        &handle, 0, prim->length_bytes);
@@ -1208,7 +1219,11 @@ void WorkerCoreExecutor::execute_dte_async(Dte_async_prim *prim) {
                 wait(ev_p2p_progress);
             TraceP1FlowP2p("endpoint_wait_exit", cid, tracked->second.fsm_id,
                            nullptr, &tracked->second);
+            const auto retired_handle = tracked->second;
             p2p_async_handles.erase(tracked);
+            if (IsP1CommonP2p(cid, retired_handle.fsm_id))
+                TraceP1FlowP2p("endpoint_token_release", cid,
+                               retired_handle.fsm_id, nullptr, &retired_handle);
         } else {
             dte_control->WaitToken(prim->token);
         }
@@ -2172,6 +2187,11 @@ void WorkerCoreExecutor::worker_core_execute() {
                     !p2p_endpoint->Drained())
                     throw std::logic_error(
                         "SEND_DONE observed inconsistent P2P drain state");
+                if (g_p1_common.Core(cid))
+                    P1CommonRecord("worker_done_admission")
+                        << " core=" << cid
+                        << " endpoint=" << P2pEndpointResidual()
+                        << " dte_tokens=" << DteOutstandingCount() << std::endl;
             }
             // 触发 send_logic
             if (!SPEC_SEND_RECV_PARALLEL) {
@@ -2268,9 +2288,24 @@ void WorkerCoreExecutor::worker_core_execute() {
             else if (const auto *collective =
                          dynamic_cast<Collective_data_v1_prim *>(p);
                      collective != nullptr &&
-                     collective->mode == CollectiveDataV1PrimMode::REDUCE)
+                     collective->mode == CollectiveDataV1PrimMode::REDUCE) {
                 marker_kind = MoeSwizzleRuntimeIntervalKind::LOCAL_REDUCE;
-            else if (dynamic_cast<Sram_lifecycle *>(p) != nullptr)
+                // task_logic runs taskCoreDefault, waits the returned delay,
+                // then notifies ev_block. The falling edge above is this
+                // same queued primitive's actual unlock.
+                if (g_p1_common.Core(cid))
+                    P1CommonRecord("local_reduce_unlock")
+                        << " core=" << cid << " op=LOCAL_REDUCE"
+                        << " group=" << collective->key.group_id
+                        << " collective=" << collective->key.collective_id
+                        << " epoch=" << collective->key.epoch
+                        << " phase=" << collective->phase_id
+                        << " source=" << collective->source_address_bytes
+                        << " dest=" << collective->destination_address_bytes
+                        << " inputs=" << collective->input_count
+                        << " stride=" << collective->input_stride_bytes
+                        << " bytes=" << collective->length_bytes << std::endl;
+            } else if (dynamic_cast<Sram_lifecycle *>(p) != nullptr)
                 marker_kind = MoeSwizzleRuntimeIntervalKind::SRAM_LIFECYCLE;
             if (marker_kind.has_value())
                 moe_swizzle_runtime_intervals.push_back(

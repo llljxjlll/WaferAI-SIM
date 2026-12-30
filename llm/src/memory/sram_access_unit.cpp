@@ -39,9 +39,35 @@ bool IsP1FlowRange(int core, uint64_t address, uint64_t bytes) {
            address < base + 4096 && bytes <= base + 4096 - address;
 }
 
+bool IsP1CommonRequest(int core, const Request &request) {
+    using Scope = P1CommonObservation;
+    if (!g_p1_common.Core(core) || request.size_bytes != Scope::chunk)
+        return false;
+    switch (request.initiator) {
+    case Initiator::kCompute:
+        return request.command == Command::kRead
+            ? (request.address == Scope::comm ||
+               request.address == Scope::comm + Scope::chunk)
+            : request.command == Command::kWrite &&
+                  request.address == Scope::Output(core);
+    case Initiator::kDte:
+        return request.command == Command::kRead &&
+               request.address == Scope::Source(core);
+    case Initiator::kNocRx:
+        return request.command == Command::kWrite &&
+               request.address == Scope::Receive(core);
+    default:
+        return false;
+    }
+}
+
 std::ostream &TraceP1FlowSram(const char *event, int core,
                              const Request &request) {
-    return P1FlowRecord(event) << " core=" << core
+    const bool common = IsP1CommonRequest(core, request);
+    auto &out = common ? P1CommonRecord(event) : P1FlowRecord(event);
+    if (common)
+        out << " process=" << sc_core::sc_get_current_process_handle().name();
+    return out << " core=" << core
         << " initiator=" << static_cast<int>(request.initiator)
         << " command=" << static_cast<int>(request.command)
         << " address=" << request.address << " bytes=" << request.size_bytes;
@@ -281,7 +307,8 @@ uint64_t AccessUnit::DeclareRangeLease(Initiator initiator, Command command,
     }
     active_.push_back(lease);
     leases_.emplace(lease->lease_id, lease);
-    if (IsP1FlowRange(core_id_, address, size_bytes))
+    if (IsP1FlowRange(core_id_, address, size_bytes) ||
+        IsP1CommonRequest(core_id_, lease->request))
         TraceP1FlowSram("sram_lease_enter", core_id_, lease->request)
             << " lease=" << lease->lease_id << std::endl;
     return lease->lease_id;
@@ -312,6 +339,10 @@ void AccessUnit::ReleaseRangeLease(uint64_t lease_id) {
                       lease->request.size_bytes))
         TraceP1FlowSram("sram_lease_exit", core_id_, lease->request)
             << " lease=" << lease->lease_id << std::endl;
+    if (IsP1CommonRequest(core_id_, lease->request))
+        TraceP1FlowSram("sram_lease_exit", core_id_, lease->request)
+            << " lease=" << lease->lease_id
+            << " remaining_refs=" << lease.use_count() - 1 << std::endl;
     lease->done.notify(SC_ZERO_TIME);
 }
 
@@ -378,9 +409,10 @@ Response AccessUnit::Access(const Request &request) {
     Response response;
     response.issue_time = sc_time_stamp();
     const uint64_t trace_request_id = next_trace_id_++;
-    const bool flow = IsP1FlowRange(core_id_, request.address,
-                                    request.size_bytes);
-    if (flow)
+    const bool common = IsP1CommonRequest(core_id_, request);
+    const bool observe = common ||
+        IsP1FlowRange(core_id_, request.address, request.size_bytes);
+    if (observe)
         TraceP1FlowSram("sram_request", core_id_, request)
             << " request=" << trace_request_id
             << " lease=" << request.hazard_lease << std::endl;
@@ -422,7 +454,7 @@ Response AccessUnit::Access(const Request &request) {
             }
         }
         if (blocker) {
-            if (flow)
+            if (observe)
                 TraceP1FlowSram("sram_hazard_wait", core_id_, request)
                     << " request=" << trace_request_id
                     << " blocking_lease=" << blocker->lease_id
@@ -444,7 +476,7 @@ Response AccessUnit::Access(const Request &request) {
     }
 
     response.service_begin = sc_time_stamp();
-    if (flow)
+    if (observe)
         TraceP1FlowSram("sram_service", core_id_, request)
             << " request=" << trace_request_id << std::endl;
     TraceStage("SRAM_queue", "E", trace_request_id);
@@ -475,11 +507,15 @@ Response AccessUnit::Access(const Request &request) {
         else
             storage_.Clear(request.address, request.size_bytes);
     } catch (...) {
-        if (flow)
+        if (observe)
             TraceP1FlowSram("sram_failure", core_id_, request)
                 << " request=" << trace_request_id << std::endl;
         TraceStage(data_stage, "E", trace_request_id, "failed=1");
         RemoveActive(active);
+        if (common)
+            TraceP1FlowSram("sram_active_release", core_id_, request)
+                << " request=" << trace_request_id
+                << " remaining_refs=" << active.use_count() - 1 << std::endl;
         throw;
     }
 
@@ -505,7 +541,11 @@ Response AccessUnit::Access(const Request &request) {
     trace.completion_time = response.completion_time;
     trace_.push_back(trace);
     RemoveActive(active);
-    if (flow) {
+    if (common)
+        TraceP1FlowSram("sram_active_release", core_id_, request)
+            << " request=" << trace_request_id
+            << " remaining_refs=" << active.use_count() - 1 << std::endl;
+    if (observe) {
         const auto &bytes = request.command == Command::kRead
             ? response.payload : request.payload;
         TraceP1FlowSram("sram_return", core_id_, request)

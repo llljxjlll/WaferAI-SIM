@@ -202,6 +202,8 @@ Define_string_opt("--p6-memory-probe", g_flag_p6_memory_probe,
                   "test-only P6 multi-core/multi-region probe sidecar");
 Define_string_opt("--p1-flow-observation", g_flag_p1_flow_observation,
                   std::string{}, "test-only FLOW case identity and DATA gate");
+Define_string_opt("--p1-common-observation", g_flag_p1_common_observation,
+                  std::string{}, "read-only observation of the frozen two-core Program");
 Define_string_opt("--p8-double-buffer-probe",
                   g_flag_p8_double_buffer_probe, std::string{},
                   "test-only P8 HBM/SRAM double-buffer probe sidecar");
@@ -541,6 +543,66 @@ std::string ReadRegularTextFile(
     if (!text.empty() && !stream.read(text.data(), text.size()))
         throw std::runtime_error("cannot read " + description + ": " + path);
     return text;
+}
+
+struct P1CommonRun {
+    std::string run;
+    std::string scenario;
+    std::string role;
+    std::string profile;
+    int attempt;
+};
+
+P1CommonRun LoadP1CommonRun(const ProgramArtifact &program) {
+    const auto document = nlohmann::json::parse(
+        ReadRegularTextFile("common observation", g_flag_p1_common_observation,
+                            4096));
+    if (!document.is_object() || document.size() != 6 ||
+        document.at("schema") != "p1-common-observation-v1" ||
+        !document.at("attempt").is_number_integer())
+        throw std::invalid_argument("invalid common observation descriptor");
+    P1CommonRun observation{
+        document.at("run").get<std::string>(),
+        document.at("case").get<std::string>(),
+        document.at("role").get<std::string>(),
+        document.at("profile").get<std::string>(),
+        document.at("attempt").get<int>()};
+    const auto identity = [](const std::string &value) {
+        return !value.empty() && value.size() <= 96 &&
+            value.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_-") ==
+                std::string::npos;
+    };
+    if (!identity(observation.run) || !identity(observation.scenario) ||
+        (observation.role != "developer" && observation.role != "reviewer") ||
+        (observation.profile != "tx8" && observation.profile != "wafer") ||
+        observation.attempt < 1 || observation.attempt > 2)
+        throw std::invalid_argument("invalid common run identity");
+
+    const std::vector<uint64_t> cores{0, 1};
+    const auto &envelope = program.envelope;
+    if (program.cores.size() != cores.size() || program.cores[0].core_id != 0 ||
+        program.cores[1].core_id != 1 || envelope.active_cores != cores ||
+        envelope.terminal_cores != cores || envelope.expected_done_cores != cores ||
+        g_flag_program_expected_sha256 !=
+            "166feddcca331627cfb8a1597e6649b13e112722cdfbeb448b28fd8ed76e3a65" ||
+        g_flag_trace_window != 1000000)
+        throw std::invalid_argument("common Program, mapping or trace window differs");
+
+    const auto verify_file = [](const char *label, const std::string &path,
+                                const char *digest) {
+        if (frontend::program_io::Sha256Hex(ReadRegularTextFile(label, path)) != digest)
+            throw std::invalid_argument(std::string("common identity mismatch: ") + label);
+    };
+    verify_file("P6 probe", g_flag_p6_memory_probe,
+                "42c322345c8e87d7e4bfbc298e9622e883c068e326966460357ff7a00edb70e5");
+    verify_file("simulation config", g_flag_simulation_config,
+                "32bce414f159454eff62612d46ffb2d9b85d75fad8e31973af94329bb7b5ce3c");
+    verify_file("mapping config", g_flag_mapping_config,
+                "99a357b646bc6d0d81ac188c8bfffcbf6ab8f8f72a5d262fe81624f6f9a9a66c");
+    verify_file("hardware config", g_flag_hardware_config, observation.profile == "tx8"
+        ? "518e1f4eb1846a34ea5d785e7f857dcd6309aec76dfd1f47381f084f189a6136"
+        : "941d42c2e8fdd2f60665339a1d7ab9b4baeeefc662d350d0dfe34ca5aa68c55b");
+    return observation;
 }
 
 std::vector<std::string> SplitSequencePaths(const std::string &value,
@@ -2113,6 +2175,7 @@ int sc_main(int argc, char *argv[]) {
         sequence_program_io_resolved;
     std::optional<p5_probe::Spec> p5_memory_probe_spec;
     std::optional<p6_probe::Spec> p6_memory_probe_spec;
+    std::optional<P1CommonRun> p1_common_run;
     std::optional<p8_double_buffer_probe::Spec>
         p8_double_buffer_probe_spec;
     std::optional<frontend::program_io::ResolvedContract>
@@ -2346,6 +2409,14 @@ int sc_main(int argc, char *argv[]) {
             }
             const ProgramArtifact decoded_program = DecodeProgramArtifact(
                 sequence_mode ? sequence_program_bytes.front() : program_bytes);
+            if (!g_flag_p1_common_observation.empty()) {
+                if (sequence_mode || !p6_memory_probe_requested ||
+                    !g_flag_p1_flow_observation.empty() || program_io_requested ||
+                    g_flag_program_one_shot)
+                    throw std::invalid_argument(
+                        "common observation requires the ordinary single-Program P6 entry");
+                p1_common_run = LoadP1CommonRun(decoded_program);
+            }
             if (program_io_requested) {
                 const std::string manifest = ReadRegularTextFile(
                     "linked Program manifest", g_flag_linked_manifest,
@@ -2419,6 +2490,8 @@ int sc_main(int argc, char *argv[]) {
                     p8_double_buffer_probe::Load(probe_path);
             }
         } else {
+            if (!g_flag_p1_common_observation.empty())
+                throw std::invalid_argument("common observation requires --program");
             ValidateConfigInputs(
                 g_flag_workload_config, g_flag_hardware_config,
                 g_flag_simulation_config, g_flag_mapping_config);
@@ -2453,6 +2526,10 @@ int sc_main(int argc, char *argv[]) {
             SYSTEM_MODE = SIM_DATAFLOW;
             InitPlatform(g_flag_hardware_config, g_flag_simulation_config,
                          g_flag_mapping_config);
+            if (p1_common_run &&
+                (CORES_PER_DIE != 16 ||
+                 DIE_COUNT != (p1_common_run->profile == "tx8" ? 1 : 2)))
+                throw std::invalid_argument("common platform topology differs");
             if (p1_flow_run) {
                 const bool behavioral = g_d2d_cfg.backend == BACKEND_BEHAVIORAL;
                 if (behavioral != p1_flow_run->behavioral ||
@@ -2839,6 +2916,27 @@ int sc_main(int argc, char *argv[]) {
             p6_memory_probe_applied =
                 p6_probe::ApplyBeforeSimulation(
                     *p6_memory_probe_spec, bindings);
+            if (p1_common_run) {
+                using Scope = P1CommonObservation;
+                using sram::Command;
+                using sram::Initiator;
+                for (int core = 0; core < Scope::core_count; ++core) {
+                    const auto &regions = bindings.sram_by_core.at(core)->regions();
+                    if (regions.Resolve("comm", 64, 2 * Scope::chunk,
+                                        Initiator::kCompute, Command::kRead)
+                                .address != Scope::comm ||
+                        regions.Resolve("comm", Scope::Receive(core) - 12288,
+                                        Scope::chunk, Initiator::kNocRx, Command::kWrite)
+                                .address != Scope::Receive(core) ||
+                        regions.Resolve("double_a", Scope::Output(core), Scope::chunk,
+                                        Initiator::kCompute, Command::kWrite)
+                                .address != Scope::Output(core) ||
+                        regions.Resolve("double_b", Scope::Source(core) - 2048,
+                                        Scope::chunk, Initiator::kDte, Command::kRead)
+                                .address != Scope::Source(core))
+                        throw std::invalid_argument("common effective SRAM scope differs");
+                }
+            }
         } catch (const std::exception &error) {
             LOG_ERROR(CONFIG)
                 << "P6 memory probe pre-simulation apply failed: "
@@ -3425,6 +3523,21 @@ int sc_main(int argc, char *argv[]) {
                       << " pending=0 dirty=0 pinned=0 pass=1" << std::endl;
         }
     } else {
+        if (p1_common_run) {
+            const auto &common = *p1_common_run;
+            g_p1_common.enabled = true;
+            P1CommonRecord("program_before_submit")
+                << " run=" << common.run << " case=" << common.scenario
+                << " role=" << common.role << " profile=" << common.profile
+                << " attempt=" << common.attempt
+                << " program_sha256=" << g_flag_program_expected_sha256
+                << " cycle_ticks=" << sc_time(CYCLE, SC_NS).value()
+                << " ticks_per_ns=" << sc_time(1, SC_NS).value()
+                << " core0_die=" << 0 / CORES_PER_DIE
+                << " core1_die=" << 1 / CORES_PER_DIE
+                << " cores_per_die=" << CORES_PER_DIE
+                << " dies=" << DIE_COUNT << std::endl;
+        }
         if (p1_flow_run)
             P1FlowRecord("program_before_submit")
                 << " run=" << p1_flow_run->run << " case=" << p1_flow_run->scenario
@@ -4138,6 +4251,22 @@ int sc_main(int argc, char *argv[]) {
                     }
                     dte_tokens += core->DteOutstandingCount();
                     event_residual += core->EventResidual();
+                    if (g_p1_common.Core(core->cid)) {
+                        using Scope = P1CommonObservation;
+                        const auto &access = *core->sram_access;
+                        P1CommonRecord("core_terminal") << " core=" << core->cid
+                            << " endpoint=" << endpoint.Total()
+                            << " dte_tokens=" << core->DteOutstandingCount()
+                            << " event_pending=" << core->EventResidual()
+                            << " sram_outstanding=" << access.outstanding()
+                            << " source_busy=" << access.IsRangeBusy(
+                                {Scope::Source(core->cid), Scope::chunk})
+                            << " comm_busy=" << access.IsRangeBusy(
+                                {Scope::comm, 2 * Scope::chunk})
+                            << " output_busy=" << access.IsRangeBusy(
+                                {Scope::Output(core->cid), Scope::chunk})
+                            << std::endl;
+                    }
                     const auto &p2p = core->P2pStats();
                     if (p2p.source_read_bytes != 0 || p2p.wire_bytes != 0 ||
                         p2p.wire_fragments != 0 ||
@@ -4239,6 +4368,13 @@ int sc_main(int argc, char *argv[]) {
         }
         LOG_INFO(SYSTEM)
             << "[P5 P2P TIMING DRAIN] residual=" << timing_residual;
+        if (g_p1_common.enabled)
+            P1CommonRecord("protocol_terminal")
+                << " endpoint=" << endpoint_residual << " timing=" << timing_residual
+                << " dte_tokens=" << dte_tokens << " event_pending=" << event_residual
+                << " reserved=" << WholeFlowSafReservedPackets()
+                << " group_reserved=" << WholeFlowSafGroupReservedPackets()
+                << " watchdog=" << g_protocol_stall_detected << std::endl;
         LOG_INFO(SYSTEM)
             << "[COLL_DRAIN] tree_entries=" << CollectiveTreeEntryCount()
             << " reduce_nodes=" << CollectiveReduceNodeCount()
@@ -4284,6 +4420,12 @@ int sc_main(int argc, char *argv[]) {
                          << (credit_ok(sc_get_top_level_objects(), true) ? 1 : 0)
                          << " ctrl_balanced="
                          << (credit_ok(sc_get_top_level_objects(), false) ? 1 : 0);
+        if (g_p1_common.enabled)
+            P1CommonRecord("router_terminal")
+                << " residual=" << resid(sc_get_top_level_objects())
+                << " data_balanced=" << credit_ok(sc_get_top_level_objects(), true)
+                << " ctrl_balanced=" << credit_ok(sc_get_top_level_objects(), false)
+                << std::endl;
     }
     {
         std::function<long(const std::vector<sc_object *> &)> resid =
@@ -4299,6 +4441,11 @@ int sc_main(int argc, char *argv[]) {
         LOG_INFO(SYSTEM) << "[DRAIN] d2d_link_residual="
                          << resid(sc_get_top_level_objects()) +
                                 D2DBehavioralFlowResidual() + V5DynamicActivePins();
+        if (g_p1_common.enabled)
+            P1CommonRecord("link_terminal")
+                << " residual=" << resid(sc_get_top_level_objects()) +
+                    D2DBehavioralFlowResidual() + V5DynamicActivePins()
+                << std::endl;
     }
 
     LOG_INFO(SYSTEM) << "[START_DATA] "
