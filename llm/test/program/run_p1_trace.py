@@ -404,7 +404,9 @@ def execute(args):
             check(actual == plan["tools"][name], "tool_identity", name)
             receipt["inputs"][name] = actual
         probe = read_json(work / "probe-p6.json")
-        receipt["resource_checks"] = exe.requests(probe, read_json(work / "hardware.json"), False)
+        receipt["resource_checks"] = exe.requests(
+            probe, read_json(work / "hardware.json"), False,
+            source=exe.CONFIG_SOURCE_PATHS[profile])
         for name, key in (("input.json", "initializations"),
                           ("expected-output.json", "verifications")):
             check(exe.encode(probe[key]) == (work / name).read_bytes(), "probe_oracle", name)

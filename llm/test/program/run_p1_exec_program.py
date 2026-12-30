@@ -120,7 +120,7 @@ def freeze_programs(work, receipt):
         receipt[scenario]["artifact"] = identity(artifact)
 
 
-def requests(probe, hardware, cross):
+def requests(probe, hardware, cross, *, source):
     regions = {entry["name"]: entry for entry in hardware["memory"]["sram"]["regions"]}
     bindings = (
         [(probe["source"], "dte", "offset_bytes", "length_bytes", 0),
@@ -145,7 +145,7 @@ def requests(probe, hardware, cross):
                  and 0 < offset < offset + length < size
                  and (cross or offset % 2 == 0))
         require(valid, key, f"memory.sram.regions.{name}",
-                "matching region with access and two nonempty guards", entry, RESOURCE)
+                "matching region with access and two nonempty guards", entry, source)
         start = entry["base_bytes"] + offset
         result.append({**key, "core": item["core"], "address_unit": "byte",
                        "absolute_range_bytes": [start, start + length]})
@@ -289,7 +289,8 @@ def run_case(args, work, receipt):
                 probe["scenario"], args.probe)
         (work / "input.json").write_bytes(encode(probe["initializations"]))
         (work / "expected-output.json").write_bytes(encode(probe["verifications"]))
-    receipt["resource_checks"] = requests(probe, json.loads(hardware.read_bytes()), cross)
+    receipt["resource_checks"] = requests(
+        probe, json.loads(hardware.read_bytes()), cross, source=origin)
     receipt["preflight"] = "passed"
 
     executable = Path(os.environ["WAFERCTL_NPUSIM"])
