@@ -199,7 +199,8 @@ def recompute(edges, probe, descriptor):
             check(row.get("process", "").endswith(".task_logic"), "wrong_consumer", row)
         leave = one("local_reduce_unlock", core=dst, op="LOCAL_REDUCE", group=0,
                     collective=0, epoch=0, phase=0, source=COMM[0], dest=OUTPUT[dst],
-                    inputs=2, stride=32, bytes=32)
+                    inputs=2, bytes=32)
+        check((leave["stride"] or leave["bytes"]) == 32, "reduce_input_stride", leave)
         before(rx_release, reads[0]["service"], reads[0]["returned"],
                reads[1]["service"], reads[1]["returned"], output["returned"], leave)
         before(one("endpoint_token_release", core=dst, fsm=FSM[dst], token=SEND[dst]),
@@ -287,6 +288,60 @@ def offline_examples(edges, probe, descriptor):
     return {"rejected": list(mutations), "overlap_deduplicated": True}
 
 
+def wave_clock(path, result):
+    waveform = path.read_text(errors="replace")
+    sections = re.split(r"\$enddefinitions\s+\$end", waveform, maxsplit=1)
+    check(len(sections) == 2, "missing_synchronization", "VCD definitions absent")
+    header, changes = sections
+    scale = re.search(r"\$timescale\s+(\d+)\s+(fs|ps|ns)\s+\$end", header)
+    signals = re.findall(r"(?m)^\$var\s+wire\s+1\s+(\S+)\s+common_clock\s+\$end$", header)
+    marker = result["marker"]
+    fs = {"fs": 1, "ps": 1000, "ns": 1000000}
+    check(scale and int(scale[1]) * fs[scale[2]] * marker["ticks_per_ns"] == 1000000 and
+          len(signals) == 1, "missing_synchronization", "common VCD clock or tick scale")
+    signal = signals[0]
+    tick = 0
+    level = None
+    rising = []
+    initial = None
+    for line in changes.splitlines():
+        if line.startswith("#"):
+            following = int(line[1:])
+            check(following > tick, "missing_synchronization", "non-increasing VCD time")
+            tick = following
+        elif line[1:] == signal and line[:1] in ("0", "1"):
+            value = int(line[0])
+            if level is None:
+                initial = (tick, value)
+            elif level == 0 and value == 1:
+                rising.append(tick)
+            level = value
+
+    cycle = marker["cycle_ticks"]
+    terminal = result["main_components_tick"]["drain"]
+    check(tick == terminal and initial == (marker["tick"], 1) and len(rising) >= 2 and
+          rising[0] - marker["tick"] == cycle and
+          all(b - a == cycle for a, b in zip(rising, rising[1:])) and
+          0 <= terminal - rising[-1] <= cycle,
+          "missing_synchronization", "clock epoch, period, continuity or terminal tick differs")
+    window_edges = {}
+    for name, window in result["windows"].items():
+        absolute = marker["tick"] + window["raw_ticks"]
+        before_or_at = max((edge for edge in rising if edge <= absolute),
+                           default=marker["tick"])
+        after_or_at = min((edge for edge in rising if edge >= absolute),
+                          default=terminal)
+        check(marker["tick"] <= before_or_at <= absolute <= after_or_at <= terminal and
+              after_or_at - before_or_at <= cycle,
+              "missing_synchronization", [name, absolute, before_or_at, after_or_at])
+        window_edges[name] = dict(absolute_tick=absolute, at_or_after_tick=after_or_at,
+                                  at_or_before_tick=before_or_at)
+    return dict(signal="common_clock", vcd_id=signal, initial_tick=initial[0],
+                resolution=f"{scale[1]} {scale[2]}", terminal_tick=tick,
+                period_ticks=rising[1] - rising[0], rising_ticks=rising,
+                window_end_brackets=window_edges)
+
+
 def raw_checks(work, receipt, descriptor):
     log = (work / RAW[0]).read_text(errors="replace")
     probe = read_json(work / "probe-p6.json")
@@ -300,14 +355,7 @@ def raw_checks(work, receipt, descriptor):
     makespan = exe.n0.marker_rows(log, "[SIM_RESULT] ")
     check(makespan == [{"makespan_cycles": str(terminal_tick // marker["cycle_ticks"])}],
           "heartbeat_mismatch", makespan)
-    waveform = (work / RAW[2]).read_text(errors="replace")
-    scale = re.search(r"\$timescale\s+(\d+)\s+(fs|ps|ns)\s+\$end", waveform[:4096])
-    fs = {"fs": 1, "ps": 1000, "ns": 1000000}
-    check(scale and int(scale[1]) * fs[scale[2]] * marker["ticks_per_ns"] == 1000000,
-          "wave_resolution_mismatch", scale.group(0) if scale else waveform[:500])
-    timestamps = re.findall(r"(?m)^#(\d+)$", waveform)
-    check(timestamps and int(timestamps[-1]) == terminal_tick,
-          "wave_terminal_mismatch", timestamps[-1:] + [terminal_tick])
+    result["wave_clock"] = wave_clock(work / RAW[2], result)
     result["offline"] = offline_examples(edges, probe, descriptor)
     return result, edges
 

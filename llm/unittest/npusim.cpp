@@ -3093,6 +3093,8 @@ int sc_main(int argc, char *argv[]) {
 
     sc_trace_file *tf = sc_create_vcd_trace_file("Cchip_1");
     sc_clock clk("clk", CYCLE, SC_NS);
+    if (p1_common_run)
+        sc_trace(tf, clk, "common_clock");
     if (p1_flow_run) {
         sc_trace(tf, clk, "flow_clock");
         TraceP1FlowWave(tf);
