@@ -35,3 +35,14 @@ and independently authored interval endpoints. Fragment 0 has raw ticks 4 and
 12 in fast at 1/2 ns per tick. Fragment 1 has ticks 2 and 4 in slow at 2 ns per
 tick. The half-open union is [2,8) ns with duration 6 ns. These clocks and
 intervals belong only to the controlled request backend.
+
+## Replay inputs
+
+Live HWIF runs use the hash-bound common P1 Program, original P6 probe and
+CPU expectations, and the selected P2 hardware. The before/after P1 VCD
+comparison uses the legacy configuration and its original hash-bound observation
+flag. Live causal order and service ownership come from HWIF JSONL.
+
+The controlled CTest stages the repository DRAMSys config path inside its
+evidence workspace so the wafer fixture resolves the same relative memspec
+reference as the managed live execution.

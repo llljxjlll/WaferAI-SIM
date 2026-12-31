@@ -2,12 +2,14 @@
 """Run the controlled HWIF contract or replay a digest-bound live case."""
 import argparse
 import base64
+import json
 from fractions import Fraction
 import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 
 import run_p1_trace as trace
 
@@ -100,6 +102,11 @@ def check_contract(result, fixture):
 def contract(binary, output):
     fixture_path = HERE / "p2_hwif_requests.json"
     fixture = READ(fixture_path)
+    # The wafer memspec uses the existing ../DRAMSys/configs convention.
+    # Preserve the managed test sandbox's bind at the source path.
+    configs = output / "DRAMSys" / "configs"
+    configs.parent.mkdir()
+    configs.symlink_to(ROOT / "DRAMSys" / "configs", target_is_directory=True)
     for name in ("tx8_reference", "wafer_research"):
         work = output / name
         work.mkdir()
@@ -110,8 +117,8 @@ def contract(binary, output):
         WRITE(work / "argv.json", {"argv": argv, "cwd": str(work)})
         with (work / "contract.log").open("xb") as log:
             status = subprocess.run(argv, cwd=work, stdout=log, stderr=subprocess.STDOUT).returncode
+        WRITE(work / "exit.json", {"exit": status})
         CHECK(status == 0, "contract_process", [name, status])
-        import json
         prefix = "[P2 HWIF CONTRACT] "
         matches = [line[len(prefix):] for line in (work / "contract.log").read_text().splitlines()
                    if line.startswith(prefix)]
@@ -123,7 +130,6 @@ def contract(binary, output):
 
 
 def live_checks(work, expected_program, run, probe):
-    import json
     table = READ(work / "hwif.jsonl.effective.json")
     CHECK(REF(work / "hwif.jsonl.effective.json")["sha256"] ==
           REF(work / "hwif.jsonl.repeated.json")["sha256"], "effective_digest", work)
@@ -143,8 +149,10 @@ def live_checks(work, expected_program, run, probe):
         positions = [row["seq"] for row in edges]
         CHECK(positions == sorted(set(positions)), "live_causality", positions)
 
-    order(one("program_bound", program_sha256=expected_program), one("submit", scope="program"),
-          one("accept", scope="program"), one("complete", scope="program"))
+    submitted = one("submit", scope="program")
+    terminal = one("complete", scope="program")
+    order(one("program_bound", program_sha256=expected_program), submitted,
+          one("accept", scope="program"), terminal)
     CHECK(not any(row["edge"] == "failure" for row in rows), "live_failure", work)
     for row in (row for row in rows if row["edge"] == "service_begin"):
         port, owner = row["path"]
@@ -165,9 +173,12 @@ def live_checks(work, expected_program, run, probe):
                        if item["core"] == peer_id and item["region"] == "double_b")
         expected_bytes = list(base64.b64decode(payload["bytes_base64"]))
         address = trace.COMM[peer_id]
-        read = one("read", tile=peer_id, initiator="dte", address=trace.SOURCE[peer_id])
-        write = one("write", tile=tile_id, initiator="noc_rx", address=address)
-        consume = one("read", tile=tile_id, initiator="compute", address=address)
+        read = one("read", tile=peer_id, initiator="dte", address=trace.SOURCE[peer_id],
+                   bytes=len(expected_bytes))
+        write = one("write", tile=tile_id, initiator="noc_rx", address=address,
+                    bytes=len(expected_bytes))
+        consume = one("read", tile=tile_id, initiator="compute", address=address,
+                      bytes=len(expected_bytes))
         visible = one("visible", tile=tile_id, address=address, process=write["process"])
         order(read, write, one("response", parent=write["parent"]), visible, consume,
               one("last_consume", tile=tile_id), one("drain", scope="tile", tile=tile_id,
@@ -182,15 +193,17 @@ def live_checks(work, expected_program, run, probe):
     one("drain", scope="link", residual=0)
     one("drain", scope="protocol", endpoint=0, timing=0, dte_tokens=0,
         event_pending=0, reserved=0, group_reserved=0, watchdog=False)
+    systemc = table["clocks"]["systemc"]
+    elapsed = (terminal["tick"] - submitted["tick"]) * Fraction(systemc["numerator"],
+                                                               systemc["denominator"])
     return {"effective_sha256": REF(work / "hwif.jsonl.effective.json")["sha256"],
-            "edge_count": len(rows), "service": service_measurement(rows, table["clocks"]),
+            "program_window_ns": str(elapsed), "edge_count": len(rows), "service": service_measurement(rows, table["clocks"]),
             "unobserved": {edge: reason for edge, reason in (
                 ("blocked", "no blocking edge in this representative execution"),
                 ("failure", "positive live execution")) if not any(row["edge"] == edge for row in rows)}}
 
 
 def live(args):
-    import json
     work = Path.cwd()
     receipt = {"schema": "p2-hwif-live-v1", "result": "failed", "cwd": str(work),
                "managed_run": os.environ["WAFERCTL_RUN_DIR"]}
@@ -207,11 +220,9 @@ def live(args):
                                           text=True).split() == [plan["candidate"], plan["tree"]],
               "candidate", ROOT)
         profile = plan["profile"]
-        descriptor = {"schema": "p1-common-observation-v1",
-                      **{key: plan[key] for key in ("run", "case", "role", "profile", "attempt")}}
         config_name = {"tx8": "tx8_reference", "wafer": "wafer_research"}[profile]
-        expected = {**trace.FIXED, "hardware.json": REF(HERE / f"p2_hwif_{config_name}.json")["sha256"],
-                    "observation.json": trace.exe.digest(trace.exe.encode(descriptor))}
+        expected = {**trace.FIXED,
+                    "hardware.json": REF(HERE / f"p2_hwif_{config_name}.json")["sha256"]}
         CHECK(plan["files"].keys() == expected.keys(), "input_paths", plan["files"].keys())
         for name, digest in expected.items():
             item = plan["files"][name]
@@ -230,7 +241,6 @@ def live(args):
                 "--simulation-config", str(work / "simulation.json"),
                 "--mapping-config", str(work / "mapping.spec"), "--trace-window", "1000000",
                 "--p6-memory-probe", str(work / "probe-p6.json"),
-                "--p1-common-observation", str(work / "observation.json"),
                 "--p2-hwif-events", str(work / "hwif.jsonl"), "--p2-hwif-run", run]
         receipt.update(candidate=plan["candidate"], tree=plan["tree"], run_id=run,
                        inputs={name: REF(work / name) for name in expected}, binary=REF(binary),
@@ -238,11 +248,17 @@ def live(args):
         WRITE(work / "simulator-launch.json", receipt)
         with (work / "npusim.log").open("xb") as output:
             receipt["npusim"]["exit"] = subprocess.run(argv, stdout=output, stderr=subprocess.STDOUT).returncode
-        raw = (*trace.RAW, "hwif.jsonl", "hwif.jsonl.effective.json", "hwif.jsonl.repeated.json")
-        CHECK(all((work / name).is_file() for name in raw), "raw_missing", raw)
+        log = (work / "npusim.log").read_text(errors="replace")
+        actual = trace.exe.digest((work / "program.npup").read_bytes())
+        trace.exe.verify_run(SimpleNamespace(case="common", profile=profile), work, receipt,
+                             log, receipt["npusim"]["exit"], probe, program, actual, False)
+        raw = ("npusim.log", "events.json", "hwif.jsonl", "hwif.jsonl.effective.json",
+               "hwif.jsonl.repeated.json")
+        missing = [name for name in raw if not (work / name).is_file()]
+        CHECK(not missing, "raw_missing", missing)
+        if (work / "Cchip_1.vcd").is_file():
+            raw += ("Cchip_1.vcd",)
         CHECK(sum((work / name).stat().st_size for name in raw) <= trace.RAW_BUDGET, "raw_budget", raw)
-        p1, _ = trace.raw_checks(work, receipt, descriptor)
-        WRITE(work / "p1-recomputed.json", p1)
         WRITE(work / "hwif-recomputed.json", live_checks(work, program, run, probe))
         receipt.update(result="passed", outputs={name: REF(work / name) for name in raw})
     except (OSError, RuntimeError, ValueError, KeyError, TypeError) as error:
