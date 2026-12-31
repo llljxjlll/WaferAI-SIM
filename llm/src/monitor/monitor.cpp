@@ -18,6 +18,7 @@
 #include "memory/hbm_runtime.h"
 #include "memory/hbm_network.h"
 #include <algorithm>
+#include <iostream>
 #include <limits>
 
 // 独立统计 SystemC 层级中的 RouterUnit / WorkerCore 实例数（按类型 dynamic_cast，
@@ -470,6 +471,7 @@ void Monitor::init() {
     // V2-d2：仿真器内部协议进展 watchdog（主动诊断，不依赖外部 wall-clock 超时）
     new ProtocolWatchdog("protocol_watchdog");
     int link_seq = 0; // V2-c：与 g_d2d_link_stats 下标一一对应（按 g_d2d_links 顺序创建）
+    int flow_matches = 0;
     for (const auto &l : g_d2d_links) {
         const D2DPort &pa = g_die_ports.ports[l.local_port];
         const D2DPort &pb = g_die_ports.ports[l.remote_port];
@@ -506,6 +508,32 @@ void Monitor::init() {
         }
         auto *link = new D2DLinkUnit(sc_gen_unique_name("d2d_link"), pa.latency,
                                      link_seq++, bound, behavioral);
+        if (g_p1_flow.enabled) {
+            const bool selected = Ta == g_p1_flow.source_router &&
+                                  Tb == g_p1_flow.destination_router;
+            if (selected) {
+                ++flow_matches;
+                link->BindP1FlowWindow(g_p1_flow.reopen_cycle);
+            }
+            P1FlowRecord("link_binding")
+                << " link=" << link->link_idx << " instance=" << link->name()
+                << " src_router=" << Ta << " dst_router=" << Tb
+                << " src_die=" << l.local_die << " dst_die=" << l.remote_die
+                << " src_port=" << l.local_port << " dst_port=" << l.remote_port
+                << " src_dir=" << SA << " dst_dir=" << SB
+                << " selected=" << selected
+                << " reopen_cycle=" << (selected ? g_p1_flow.reopen_cycle : 0)
+                << " saf_capacity=" << bound.saf_depth
+                << " inflight_capacity=" << bound.data_depth
+                << " rx_capacity=" << bound.rx_depth
+                << " ctrl_capacity=" << bound.ctrl_depth
+                << " event_capacity=" << (behavioral.enabled
+                    ? behavioral.endpoint_event_capacity : 0)
+                << " link_latency_cycles=" << pa.latency
+                << " link_group=" << l.link_group
+                << " group_service=" << (bound.whole_flow_saf &&
+                                          l.link_group >= 0) << std::endl;
+        }
         // 上游 A：读其边缘输出（channel/sent = channel[SA][Ta]），驱动其 avail 输入
         link->in_channel(channel[SA][Ta]);
         link->in_sent(data_sent[SA][Ta]);
@@ -541,6 +569,8 @@ void Monitor::init() {
         B->ctrl_channel_i[SB](*sB_ctrl_channel);
         B->ctrl_sent_i[SB](*sB_ctrl_sent);
     }
+    if (g_p1_flow.enabled && flow_matches != 1)
+        throw std::runtime_error("FLOW directed link must match exactly once");
 
     // 独立层级计数（非自报）：routers/workers 应等于 TOTAL_CORES；links 为实例化的 D2DLinkUnit 数
     int hier_routers = 0, hier_workers = 0, hier_links = 0;

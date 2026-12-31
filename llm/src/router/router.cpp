@@ -1,9 +1,11 @@
 #include "router/router.h"
+#include "die/d2d_link.h"
 #include "die/port.h"
 #include "monitor/watchdog.h"
 #include "monitor/start_data_tracker.h"
 #include "memory/hbm_network.h"
 #include "utils/print_utils.h"
+#include <iostream>
 
 long g_max_output_lock_ref = 0;
 
@@ -18,6 +20,11 @@ void MaybeReleaseV5DynamicPin(const Msg &m, int rid, Directions dir) {
         return;
     ReleaseV5DynamicPort(DieOfGlobal(rid), dir,
                          FlowKey{m.source_, m.tag_id_, m.subflow_});
+}
+
+std::ostream &TraceP1Router(const char *event, int router, int direction) {
+    return P1FlowRecord(event) << " router=" << router << " dir=" << direction
+                               << " phase=router_execute";
 }
 } // namespace
 
@@ -264,6 +271,9 @@ void RouterUnit::router_execute() {
                 if (d2d_data_credits[i] >= d2d_data_credit_capacity[i])
                     throw std::runtime_error("D2D data credit overflow");
                 d2d_data_credits[i]++;
+                if (g_p1_flow.enabled)
+                    TraceP1Router("router_data_credit_receive", rid, i)
+                        << " available=" << d2d_data_credits[i] << std::endl;
                 flag_trigger = true;
             }
             d2d_data_credit_seen[i] = data_event;
@@ -272,6 +282,9 @@ void RouterUnit::router_execute() {
                 if (d2d_ctrl_credits[i] >= d2d_ctrl_credit_capacity[i])
                     throw std::runtime_error("D2D control credit overflow");
                 d2d_ctrl_credits[i]++;
+                if (g_p1_flow.enabled)
+                    TraceP1Router("router_ctrl_credit_receive", rid, i)
+                        << " available=" << d2d_ctrl_credits[i] << std::endl;
                 flag_trigger = true;
             }
             d2d_ctrl_credit_seen[i] = pulse;
@@ -310,6 +323,9 @@ void RouterUnit::router_execute() {
                 CountDieRouterPkt(i, from_c2c); // V2-c：本 die NoC 活动
 
                 buffer_i[i].emplace(temp);
+                if (g_p1_flow.enabled && from_c2c)
+                    P1FlowWire(TraceP1Router("router_data_ingress", rid, i),
+                               temp) << std::endl;
 
                 // need trigger again
                 flag_trigger = true;
@@ -329,6 +345,9 @@ void RouterUnit::router_execute() {
                 CountDieRouterPkt(i, from_c2c); // V2-c：本 die NoC 活动
 
                 ctrl_buffer_i[i].emplace(temp);
+                if (g_p1_flow.enabled && from_c2c)
+                    P1FlowWire(TraceP1Router("router_ctrl_ingress", rid, i),
+                               temp) << std::endl;
 
                 // need trigger again
                 flag_trigger = true;
@@ -366,6 +385,11 @@ void RouterUnit::router_execute() {
             if (blocked) {
                 if (buffer_o[i].size()) {
                     int d = DieOfGlobal(rid);
+                    if (g_p1_flow.enabled && IsC2CEgressEdge(rid, Directions(i)))
+                        P1FlowWire(TraceP1Router("router_data_block", rid, i)
+                            << " available=" << d2d_data_credits[i]
+                            << " ready=" << channel_avail_i[i].read(),
+                            buffer_o[i].front()) << std::endl;
                     if (IsC2CEgressEdge(rid, Directions(i)))
                         g_d2d_source_stalls++;
                     else if (d >= 0 && d < (int)g_die_noc_stalls.size())
@@ -409,6 +433,10 @@ void RouterUnit::router_execute() {
             }
             if (d2d_data_credit_enabled[i])
                 d2d_data_credits[i]--;
+            if (g_p1_flow.enabled && IsC2CEgressEdge(rid, Directions(i)))
+                P1FlowWire(TraceP1Router("router_data_send", rid, i)
+                    << " available=" << d2d_data_credits[i]
+                    << " ready=" << channel_avail_i[i].read(), temp) << std::endl;
             int d = DieOfGlobal(rid);
             if (!IsC2CEgressEdge(rid, Directions(i)) && d >= 0 &&
                 d < (int)g_die_noc_sends.size())
@@ -451,6 +479,11 @@ void RouterUnit::router_execute() {
             ctrl_output_gate[i].MarkSent();
             if (d2d_ctrl_credit_enabled[i])
                 d2d_ctrl_credits[i]--;
+            if (g_p1_flow.enabled && IsC2CEgressEdge(rid, Directions(i)))
+                P1FlowWire(TraceP1Router("router_ctrl_send", rid, i)
+                    << " available=" << d2d_ctrl_credits[i]
+                    << " ready=" << ctrl_channel_avail_i[i].read(), temp)
+                    << std::endl;
             if (IsMemWireFlit(temp)) {
                 if (ActiveHBMNetwork())
                     ActiveHBMNetwork()->RecordHop(rid, i, temp);
