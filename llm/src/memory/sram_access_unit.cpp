@@ -1,3 +1,4 @@
+#include "hwif/hwif.h"
 #include "memory/sram/sram_access_unit.h"
 
 #include "die/d2d_link.h"
@@ -215,6 +216,9 @@ void AccessUnit::TryGrantBeats() {
         bank_busy_.at(selected->bank) = true;
         ++port_users_[selected_initiator][ci];
         selected->granted = true;
+        if (hwif::Enabled())
+            hwif::Observe("grant", {{"tile", core_id_}, {"waiter", selected->sequence},
+                                    {"owner", hwif::BankKey(core_id_, selected->bank)}});
         rr_next_initiator_ = (selected_initiator + 1) % 5;
         selected->granted_event.notify(SC_ZERO_TIME);
     }
@@ -231,8 +235,17 @@ AccessUnit::AcquireBeat(const Beat &beat, const Request &request,
     waiter->sequence = next_beat_sequence_++;
     waiter->enqueue_time = sc_time_stamp();
     pending_beats_.push_back(waiter);
+    if (hwif::Enabled())
+        hwif::Observe("enqueue", {{"tile", core_id_}, {"waiter", waiter->sequence},
+            {"parent", hwif::AccessKey(core_id_, trace_request_id)}, {"address", beat.address},
+            {"bytes", beat.size_bytes}, {"owner", hwif::BankKey(core_id_, beat.bank)}});
     TryGrantBeats();
     if (!waiter->granted) {
+        if (hwif::Enabled())
+            hwif::Observe("blocked", {{"tile", core_id_}, {"waiter", waiter->sequence},
+                {"parent", hwif::AccessKey(core_id_, trace_request_id)},
+                {"owner", hwif::BankKey(core_id_, beat.bank)},
+                {"reason", waiter->saw_bank_block ? "bank_busy" : "port_busy"}});
         TraceStage("SRAM_bank_wait", "B", trace_request_id,
                    "bank=" + std::to_string(beat.bank));
         while (!waiter->granted) wait(waiter->granted_event);
@@ -335,6 +348,10 @@ void AccessUnit::ReleaseRangeLease(uint64_t lease_id) {
         throw std::logic_error("SRAM range lease is absent from active set");
     active_.erase(active_it);
     leases_.erase(it);
+    if (hwif::Enabled())
+        hwif::Observe("lease_release", {{"tile", core_id_}, {"lease", lease_id},
+            {"address", lease->request.address}, {"bytes", lease->request.size_bytes},
+            {"residual_refs", lease.use_count() - 1}});
     if (IsP1FlowRange(core_id_, lease->request.address,
                       lease->request.size_bytes))
         TraceP1FlowSram("sram_lease_exit", core_id_, lease->request)
@@ -409,6 +426,23 @@ Response AccessUnit::Access(const Request &request) {
     Response response;
     response.issue_time = sc_time_stamp();
     const uint64_t trace_request_id = next_trace_id_++;
+    const bool hwif_enabled = hwif::Enabled();
+    hwif::Json hwif_command;
+    if (hwif_enabled) {
+        const auto direction = sram::ToString(request.command);
+        const bool read = request.command == Command::kRead;
+        hwif_command = {{"parent", hwif::AccessKey(core_id_, trace_request_id)},
+            {"tile", core_id_}, {"direction", direction}, {"address", request.address},
+            {"bytes", request.size_bytes}, {"initiator", sram::ToString(request.initiator)},
+            {"port", hwif::PortKey(core_id_, request.initiator, request.command)},
+            {"source_domain", read ? hwif::Json("spm") : hwif::Json()},
+            {"destination_domain", read ? hwif::Json() : hwif::Json("spm")},
+            {"dependencies", nullptr}, {"slot", nullptr}, {"generation", nullptr},
+            {"lease", request.hazard_lease},
+            {"process", sc_core::sc_get_current_process_handle().name()}};
+        hwif::Observe("submit", hwif_command);
+        hwif::RequireTile(core_id_);
+    }
     const bool common = IsP1CommonRequest(core_id_, request);
     const bool observe = common ||
         IsP1FlowRange(core_id_, request.address, request.size_bytes);
@@ -416,29 +450,46 @@ Response AccessUnit::Access(const Request &request) {
         TraceP1FlowSram("sram_request", core_id_, request)
             << " request=" << trace_request_id
             << " lease=" << request.hazard_lease << std::endl;
-    if (request.size_bytes == 0)
-        throw std::invalid_argument("SRAM request size must be non-zero");
-    if (request.command == Command::kWrite &&
-        request.payload.size() != request.size_bytes)
-        throw std::invalid_argument(
-            "SRAM write payload length must equal request size");
-    if (request.command != Command::kWrite && !request.payload.empty())
-        throw std::invalid_argument(
-            "SRAM read/clear must not carry a payload");
-    if (!request.byte_enable.empty() &&
-        (request.command != Command::kWrite ||
-         request.byte_enable.size() != request.size_bytes))
-        throw std::invalid_argument(
-            "SRAM byte-enable is valid only for a full-sized write");
-    if (request.command == Command::kClear)
-        regions_.LocateAbsolute(request.address, request.size_bytes);
-    else
-        regions_.ResolveAbsolute(request.address, request.size_bytes,
-                                 request.initiator, request.command);
+    try {
+        if (request.size_bytes == 0)
+            throw std::invalid_argument("SRAM request size must be non-zero");
+        if (request.command == Command::kWrite &&
+            request.payload.size() != request.size_bytes)
+            throw std::invalid_argument(
+                "SRAM write payload length must equal request size");
+        if (request.command != Command::kWrite && !request.payload.empty())
+            throw std::invalid_argument(
+                "SRAM read/clear must not carry a payload");
+        if (!request.byte_enable.empty() &&
+            (request.command != Command::kWrite ||
+             request.byte_enable.size() != request.size_bytes))
+            throw std::invalid_argument(
+                "SRAM byte-enable is valid only for a full-sized write");
+        if (request.command == Command::kClear)
+            regions_.LocateAbsolute(request.address, request.size_bytes);
+        else
+            regions_.ResolveAbsolute(request.address, request.size_bytes,
+                                     request.initiator, request.command);
+    } catch (const std::exception &error) {
+        if (hwif_enabled) {
+            auto fields = hwif_command;
+            fields["reason"] = error.what();
+            hwif::Observe("failure", std::move(fields));
+        }
+        throw;
+    }
+    if (hwif_enabled)
+        hwif::Observe("accept", hwif_command);
 
     TraceStage("SRAM_queue", "B", trace_request_id);
-    while (admitted_ >= regions_.config().queue_depth)
+    while (admitted_ >= regions_.config().queue_depth) {
+        if (hwif_enabled) {
+            auto fields = hwif_command;
+            fields["reason"] = "queue_capacity";
+            hwif::Observe("blocked", std::move(fields));
+        }
         wait(capacity_available_);
+    }
     ++admitted_;
     stats_.peak_queued = std::max(stats_.peak_queued, admitted_);
 
@@ -454,6 +505,12 @@ Response AccessUnit::Access(const Request &request) {
             }
         }
         if (blocker) {
+            if (hwif_enabled) {
+                auto fields = hwif_command;
+                fields["reason"] = "range_hazard";
+                fields["blocking_lease"] = blocker->lease_id;
+                hwif::Observe("blocked", std::move(fields));
+            }
             if (observe)
                 TraceP1FlowSram("sram_hazard_wait", core_id_, request)
                     << " request=" << trace_request_id
@@ -491,11 +548,33 @@ Response AccessUnit::Access(const Request &request) {
     const auto beats = BuildBeats(request);
     try {
         for (size_t index = 0; index < beats.size(); ++index) {
-            auto waiter = AcquireBeat(beats[index], request, trace_request_id);
+            const auto &beat = beats[index];
+            auto waiter = AcquireBeat(beat, request, trace_request_id);
+            hwif::Json fragment;
+            if (hwif_enabled) {
+                const auto owner = hwif::BankKey(core_id_, beat.bank);
+                const auto offset = beat.address - request.address;
+                std::vector<uint8_t> mask(beat.size_bytes, 1);
+                if (!request.byte_enable.empty())
+                    for (size_t byte = 0; byte < mask.size(); ++byte)
+                        mask[byte] = request.byte_enable.at(offset + byte);
+                fragment = {{"parent", hwif_command.at("parent")}, {"tile", core_id_},
+                    {"fragment", index}, {"waiter", waiter->sequence},
+                    {"address", beat.address}, {"bytes", beat.size_bytes}, {"mask", mask},
+                    {"direction", hwif_command.at("direction")},
+                    {"path", {hwif_command.at("port"), owner}}, {"owner", owner},
+                    {"response", hwif_command.at("parent").get<std::string>() +
+                                     "/fragment/" + std::to_string(index)}};
+                hwif::Observe("service_begin", fragment);
+            }
             waiter->service_cycles = 1 + (index == 0 ? base : 0);
             wait(sc_time(
                 static_cast<double>(waiter->service_cycles * CYCLE), SC_NS));
+            if (hwif_enabled)
+                hwif::Observe("service_end", fragment);
             ReleaseBeat(waiter);
+            if (hwif_enabled)
+                hwif::Observe("beat_release", fragment);
         }
 
         if (request.command == Command::kRead)
@@ -506,7 +585,16 @@ Response AccessUnit::Access(const Request &request) {
                            request.byte_enable);
         else
             storage_.Clear(request.address, request.size_bytes);
+        if (hwif_enabled) {
+            auto fields = hwif_command;
+            fields["payload"] = request.command == Command::kRead ? response.payload : request.payload;
+            fields["mask"] = request.byte_enable.empty()
+                ? std::vector<uint8_t>(request.size_bytes, 1) : request.byte_enable;
+            hwif::Observe(request.command == Command::kRead ? "read" : "write", fields);
+        }
     } catch (...) {
+        if (hwif_enabled)
+            hwif::Observe("failure", hwif_command);
         if (observe)
             TraceP1FlowSram("sram_failure", core_id_, request)
                 << " request=" << trace_request_id << std::endl;
@@ -541,6 +629,12 @@ Response AccessUnit::Access(const Request &request) {
     trace.completion_time = response.completion_time;
     trace_.push_back(trace);
     RemoveActive(active);
+    if (hwif_enabled) {
+        hwif_command["residual_refs"] = active.use_count() - 1;
+        hwif::Observe("release", hwif_command);
+        hwif_command["payload"] = request.command == Command::kRead ? response.payload : request.payload;
+        hwif::Observe("response", hwif_command);
+    }
     if (common)
         TraceP1FlowSram("sram_active_release", core_id_, request)
             << " request=" << trace_request_id

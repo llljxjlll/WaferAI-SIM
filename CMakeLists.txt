@@ -670,6 +670,16 @@ if(BUILD_TESTING)
         TIMEOUT 300
         LABELS "dte;control-core;integration;runtime")
 
+    add_test(NAME p2_hwif_contract_selftest
+        COMMAND ${PYTHON_EXECUTABLE} -B
+            ${CMAKE_SOURCE_DIR}/llm/test/program/run_p2_hwif.py
+            contract --npusim $<TARGET_FILE:npusim>)
+    set_tests_properties(p2_hwif_contract_selftest PROPERTIES
+        WORKING_DIRECTORY "${program_runtime_dir}"
+        RUN_SERIAL TRUE
+        TIMEOUT 120
+        LABELS "isa;program;hwif")
+
     set(program_io_e1_t_runner
         "${CMAKE_SOURCE_DIR}/llm/test/frontend/integration/run_program_io_e1_t.py")
     add_test(NAME program_io_e1_t_runtime
