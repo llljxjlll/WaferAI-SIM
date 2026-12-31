@@ -1,0 +1,36 @@
+{
+  "schema": "p2-hwif-requests-v1",
+  "run_id": "p2-hwif-contract",
+  "clocks": {
+    "fast": {"numerator": 1, "denominator": 2, "unit": "ns"},
+    "slow": {"numerator": 2, "denominator": 1, "unit": "ns"}
+  },
+  "command": {
+    "id": "copy-1", "tile": 0, "source_domain": "spm", "destination_domain": "spm",
+    "bytes": 8, "dependencies": ["input-ready"], "slot": 2, "generation": 3
+  },
+  "transactions": [
+    {"parent": "copy-1", "fragment": 0, "endpoint": "representative.source",
+     "direction": "read", "address": 4096, "mask": [1,1,1,1],
+     "response": "r0", "clock": "fast", "begin": 4, "end": 12},
+    {"parent": "copy-1", "fragment": 1, "endpoint": "representative.destination",
+     "direction": "write", "address": 12288, "mask": [1,1,1,1],
+     "response": "r1", "clock": "slow", "begin": 2, "end": 4}
+  ],
+  "negative": [
+    {"name": "unknown_endpoint", "fragment": 0, "field": "endpoint", "value": "missing.port"},
+    {"name": "disabled_tile", "fragment": 0, "field": "tile", "value": 0},
+    {"name": "illegal_address", "fragment": 0, "field": "address", "value": 16384},
+    {"name": "cross_region", "fragment": 0, "field": "address", "value": 8190},
+    {"name": "mask", "fragment": 1, "field": "mask", "value": [1,1,2,1]},
+    {"name": "mask_width", "fragment": 1, "field": "mask", "value": [1,1,1,1,1,1,1,1,1]}
+  ],
+  "expected": {
+    "paths": ["tile/0/spm/dte/read", "tile/0/spm/noc_rx/write"],
+    "owners": ["tile/0/spm/bank/0", "tile/0/spm/bank/0"],
+    "intervals_ns": [[2,6],[4,8]],
+    "union_ns": 6,
+    "diagnostic_keys": ["missing.port", "tile/0", "tile/0/spm/dte/read",
+                        "tile/0/spm/dte/read", "tile/0/spm/noc_rx/write", "tile/0/spm/noc_rx/write"]
+  }
+}
