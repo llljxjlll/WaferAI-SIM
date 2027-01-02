@@ -7,6 +7,7 @@
 #include <systemc>
 #include <algorithm>
 #include <array>
+#include <cstdio>
 #include <fstream>
 #include <iostream>
 #include <set>
@@ -21,6 +22,10 @@ std::string run;
 Json effective;
 Json repeated;
 uint64_t sequence = 0;
+bool enabled = false;
+bool sink_failed = false;
+std::string test_sink_edge;
+bool test_fault_fired = false;
 
 std::string TileKey(uint64_t tile) {
     return "tile/" + std::to_string(tile);
@@ -267,16 +272,24 @@ Diagnostic Inject(const Json &table, const Command &command, const Transaction &
     return {};
 }
 
-bool Enabled() { return events.is_open(); }
+bool Enabled() noexcept { return enabled; }
+bool SinkAvailable() noexcept { return enabled && !sink_failed; }
+bool TestEdge(const char *edge) noexcept { return test_sink_edge == edge; }
 
-void Begin(const std::string &path, const std::string &run_id) {
+void Begin(const std::string &path, const std::string &run_id,
+           const std::string &fault_edge) {
     if (path.empty() || run_id.empty())
         throw std::invalid_argument("HWIF observation path and run ID are required");
+    if (!fault_edge.empty() && fault_edge != "grant" && fault_edge != "service_end" &&
+        fault_edge != "lease_release" && fault_edge != "visible" && fault_edge != "failure")
+        throw std::invalid_argument("HWIF unknown test sink edge " + fault_edge);
     output_path = path;
     run = run_id;
+    test_sink_edge = fault_edge;
+    enabled = true;
     events.open(path);
     if (!events)
-        throw std::runtime_error("HWIF cannot open " + path);
+        RecordObservationError("open", "cannot open event stream");
 }
 
 void Configure(const Json &hardware) {
@@ -293,38 +306,66 @@ void Configure(const Json &hardware) {
 void RequireTile(uint64_t tile) {
     const auto key = TileKey(tile);
     if (!effective.at("tile").contains(key) || !effective.at("tile").at(key).at("enabled").get<bool>()) {
-        Observe("failure", {{"field", "tile"}, {"resource", key}, {"value", tile},
-                            {"reason", "unknown or disabled tile"}});
+        Observe("failure", [&] { return Json{{"field", "tile"}, {"resource", key},
+            {"value", tile}, {"reason", "unknown or disabled tile"}}; });
         throw std::invalid_argument("HWIF tile disabled or unknown " + key);
     }
 }
 
 void BindProgram(const std::string &digest) {
-    Observe("program_bound", {{"program_sha256", digest}});
+    Observe("program_bound", [&] { return Json{{"program_sha256", digest}}; });
 }
 
 void WriteEffective() {
-    effective["clocks"] = {
-        {"systemc", {{"numerator", 1}, {"denominator", sc_core::sc_time(1, sc_core::SC_NS).value()},
-                     {"unit", "ns"}}}};
-    repeated["clocks"] = effective.at("clocks");
-    const auto write = [](const std::string &path, const Json &table) {
-        std::ofstream output(path);
-        output << table.dump(2) << '\n';
-        output.close();
-        if (!output)
-            throw std::runtime_error("HWIF cannot save " + path);
-    };
-    write(output_path + ".effective.json", effective);
-    write(output_path + ".repeated.json", repeated);
+    try {
+        const Json clocks = {
+            {"systemc", {{"numerator", 1}, {"denominator", sc_core::sc_time(1, sc_core::SC_NS).value()},
+                         {"unit", "ns"}}}};
+        const auto write = [&](const std::string &path, Json table) {
+            table["clocks"] = clocks;
+            std::ofstream output(path);
+            output << table.dump(2) << '\n';
+            output.close();
+            if (!output)
+                throw std::runtime_error("HWIF cannot save " + path);
+        };
+        write(output_path + ".effective.json", effective);
+        write(output_path + ".repeated.json", repeated);
+    } catch (const std::exception &error) {
+        RecordObservationError("effective", error.what());
+    } catch (...) {
+        RecordObservationError("effective", "unknown observation exception");
+    }
 }
 
-void Observe(const char *edge, Json fields) {
-    if (!Enabled()) return;
-    events << Raw(run, edge, "systemc", sc_core::sc_time_stamp().value(),
-                  sc_core::sc_delta_count(), ++sequence, std::move(fields)).dump() << std::endl;
-    if (!events)
-        throw std::runtime_error("HWIF cannot save event stream");
+void RecordObservationError(const char *edge, const char *reason) noexcept {
+    sink_failed = true;
+    std::fprintf(stderr, "[HWIF OBSERVATION FAILED] edge=%s reason=%s\n", edge, reason);
+    std::fflush(stderr);
+}
+
+void WriteEvent(const char *edge, Json fields) {
+    const auto tick = sc_core::sc_time_stamp().value();
+    const auto delta = sc_core::sc_delta_count();
+    const uint64_t next = sequence + 1;
+    const auto row = Raw(run, edge, "systemc", tick, delta, next, std::move(fields));
+    const auto serialized = row.dump();
+    const bool inject = TestEdge(edge) && !test_fault_fired;
+    if (inject) {
+        test_fault_fired = true;
+        events.setstate(std::ios::badbit);
+    }
+    events << serialized << std::endl;
+    if (!events) {
+        if (!inject)
+            throw std::runtime_error("HWIF cannot save event stream");
+        // The injected stream error is one-shot. Preserve the rejected row
+        // separately and keep observing the real downstream edges.
+        std::fprintf(stderr, "[HWIF TEST SINK FAILED] %s\n", serialized.c_str());
+        std::fflush(stderr);
+        events.clear();
+    }
+    sequence = next;
 }
 
 void RunContract(const std::string &hardware_path, const std::string &request_path) {

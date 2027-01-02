@@ -46,3 +46,17 @@ flag. Live causal order and service ownership come from HWIF JSONL.
 The controlled CTest stages the repository DRAMSys config path inside its
 evidence workspace so the wafer fixture resolves the same relative memspec
 reference as the managed live execution.
+The live event sink isolates field construction, serialization and writes
+from simulator control flow. Functional terminal records include the existing
+simulator return code and `correct_exit`. Sink errors are reported separately
+on stderr. A failed live postcheck leaves the completed P6 result in
+`p6_result`, reports the first postcheck failure and exits nonzero.
+
+The rev3 fault matrix uses the explicit `--p2-hwif-test-sink-edge` option.
+The first matching serialization encounters a stream error before the row is
+written. Its rejected row appears in the diagnostic and is absent from the
+raw event stream, with a corresponding sequence gap. Test-only resource rows
+record actual notify calls and Bank, port or lease state at the original
+transition. The checker also uses the original P6 verifier, FLOW ledger or
+P2P ACK trace for the applicable case. The separate raw-missing test retains
+the original event stream after P6 succeeds and checks the original raw path.

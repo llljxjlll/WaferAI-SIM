@@ -209,6 +209,8 @@ Define_string_opt("--p2-hwif-run", g_flag_p2_hwif_run,
                   std::string{}, "P2 HWIF run identity");
 Define_string_opt("--p2-hwif-contract", g_flag_p2_hwif_contract,
                   std::string{}, "P2 controlled transaction fixture");
+Define_string_opt("--p2-hwif-test-sink-edge", g_flag_p2_hwif_test_sink_edge,
+                  std::string{}, "test-only HWIF one-shot event sink failure");
 Define_string_opt("--p1-common-observation", g_flag_p1_common_observation,
                   std::string{}, "read-only observation of the frozen two-core Program");
 Define_string_opt("--p8-double-buffer-probe",
@@ -2198,6 +2200,10 @@ int sc_main(int argc, char *argv[]) {
         external_dma_program;
     std::vector<ExternalAuthoritySpan> external_authority_spans;
     try {
+        if (!g_flag_p2_hwif_test_sink_edge.empty() &&
+            (g_flag_p2_hwif_events.empty() || g_flag_p2_hwif_run.empty() ||
+             !g_flag_p2_hwif_contract.empty()))
+            throw std::invalid_argument("HWIF test sink edge requires live observation");
         if (!g_flag_p2_hwif_contract.empty()) {
             if (program_mode || !g_flag_p2_hwif_events.empty() || !g_flag_p2_hwif_run.empty())
                 throw std::invalid_argument("HWIF contract is a standalone mode");
@@ -2208,7 +2214,8 @@ int sc_main(int argc, char *argv[]) {
         if (!g_flag_p2_hwif_events.empty() || !g_flag_p2_hwif_run.empty()) {
             if (!program_mode || sequence_mode || g_flag_program_expected_sha256.empty())
                 throw std::invalid_argument("HWIF observation requires a single hash-bound Program");
-            hwif::Begin(g_flag_p2_hwif_events, g_flag_p2_hwif_run);
+            hwif::Begin(g_flag_p2_hwif_events, g_flag_p2_hwif_run,
+                        g_flag_p2_hwif_test_sink_edge);
         }
         if (program_mode) {
             ValidatePlatformConfigInputs(
@@ -2523,6 +2530,8 @@ int sc_main(int argc, char *argv[]) {
     } catch (const std::exception &error) {
         LOG_ERROR(CONFIG) << "Configuration preflight failed: "
                           << error.what();
+        hwif::Observe("failure", [&] { return hwif::Json{{"scope", "program"},
+            {"stage", "preflight"}, {"functional_exit", 2}, {"reason", error.what()}}; });
         if (program_io_requested)
             PrintProgramIoStatus("resolve", "unresolved", 0, 0,
                                  "unavailable", false);
@@ -2603,6 +2612,8 @@ int sc_main(int argc, char *argv[]) {
     } catch (const std::exception &error) {
         LOG_ERROR(CONFIG) << "Configuration initialization failed: "
                           << error.what();
+        hwif::Observe("failure", [&] { return hwif::Json{{"scope", "program"},
+            {"stage", "initialization"}, {"functional_exit", 2}, {"reason", error.what()}}; });
         return 2;
     }
 
@@ -3581,7 +3592,7 @@ int sc_main(int argc, char *argv[]) {
                 << " watchdog_cycles=" << g_protocol_watchdog_cycles
                 << " behavioral=" << p1_flow_run->behavioral << std::endl;
         if (hwif::Enabled())
-            hwif::Observe("submit", {{"scope", "program"}, {"tiles", hwif_tiles}});
+            hwif::Observe("submit", [&] { return hwif::Json{{"scope", "program"}, {"tiles", hwif_tiles}}; });
         sc_start();
         if (full_adamw_pager) {
             full_adamw_pager->RequireComplete();
@@ -4285,10 +4296,10 @@ int sc_main(int argc, char *argv[]) {
                     dte_tokens += core->DteOutstandingCount();
                     event_residual += core->EventResidual();
                     if (hwif::Enabled())
-                        hwif::Observe("drain", {{"scope", "tile"}, {"tile", core->cid},
+                        hwif::Observe("drain", [&] { return hwif::Json{{"scope", "tile"}, {"tile", core->cid},
                             {"sram_outstanding", core->sram_access->outstanding()},
                             {"endpoint", endpoint.Total()}, {"dte_tokens", core->DteOutstandingCount()},
-                            {"event_pending", core->EventResidual()}});
+                            {"event_pending", core->EventResidual()}}; });
                     if (g_p1_common.Core(core->cid)) {
                         using Scope = P1CommonObservation;
                         const auto &access = *core->sram_access;
@@ -4407,10 +4418,10 @@ int sc_main(int argc, char *argv[]) {
         LOG_INFO(SYSTEM)
             << "[P5 P2P TIMING DRAIN] residual=" << timing_residual;
         if (hwif::Enabled())
-            hwif::Observe("drain", {{"scope", "protocol"}, {"endpoint", endpoint_residual},
+            hwif::Observe("drain", [&] { return hwif::Json{{"scope", "protocol"}, {"endpoint", endpoint_residual},
                 {"timing", timing_residual}, {"dte_tokens", dte_tokens}, {"event_pending", event_residual},
                 {"reserved", WholeFlowSafReservedPackets()}, {"group_reserved", WholeFlowSafGroupReservedPackets()},
-                {"watchdog", g_protocol_stall_detected}});
+                {"watchdog", g_protocol_stall_detected}}; });
         if (g_p1_common.enabled)
             P1CommonRecord("protocol_terminal")
                 << " endpoint=" << endpoint_residual << " timing=" << timing_residual
@@ -4464,9 +4475,9 @@ int sc_main(int argc, char *argv[]) {
                          << " ctrl_balanced="
                          << (credit_ok(sc_get_top_level_objects(), false) ? 1 : 0);
         if (hwif::Enabled())
-            hwif::Observe("drain", {{"scope", "router"}, {"residual", resid(sc_get_top_level_objects())},
+            hwif::Observe("drain", [&] { return hwif::Json{{"scope", "router"}, {"residual", resid(sc_get_top_level_objects())},
                 {"data_balanced", credit_ok(sc_get_top_level_objects(), true)},
-                {"ctrl_balanced", credit_ok(sc_get_top_level_objects(), false)}});
+                {"ctrl_balanced", credit_ok(sc_get_top_level_objects(), false)}}; });
         if (g_p1_common.enabled)
             P1CommonRecord("router_terminal")
                 << " residual=" << resid(sc_get_top_level_objects())
@@ -4489,8 +4500,8 @@ int sc_main(int argc, char *argv[]) {
                          << resid(sc_get_top_level_objects()) +
                                 D2DBehavioralFlowResidual() + V5DynamicActivePins();
         if (hwif::Enabled())
-            hwif::Observe("drain", {{"scope", "link"}, {"residual", resid(sc_get_top_level_objects()) +
-                D2DBehavioralFlowResidual() + V5DynamicActivePins()}});
+            hwif::Observe("drain", [&] { return hwif::Json{{"scope", "link"}, {"residual", resid(sc_get_top_level_objects()) +
+                D2DBehavioralFlowResidual() + V5DynamicActivePins()}}; });
         if (g_p1_common.enabled)
             P1CommonRecord("link_terminal")
                 << " residual=" << resid(sc_get_top_level_objects()) +
@@ -4556,30 +4567,23 @@ int sc_main(int argc, char *argv[]) {
         LOG_ERROR(SYSTEM) << "Unable to open file for writing timestamp";
     }
     delete event_engine;
-    if (hwif::Enabled()) {
-        const bool failed = g_protocol_stall_detected || p5_memory_probe_failed ||
-            p6_memory_probe_failed || p1_flow_terminal_failed ||
-            p8_double_buffer_probe_failed || program_io_failed;
-        hwif::Observe(failed ? "failure" : "complete",
-                      {{"scope", "program"}, {"watchdog", g_protocol_stall_detected},
-                       {"p6_probe_failed", p6_memory_probe_failed}});
-    }
     // V2-d2：协议 watchdog 判定停顿 ⇒ 仿真器**主动**非零退出（不依赖测试框架超时）。
-    if (g_protocol_stall_detected) {
+    if (g_protocol_stall_detected)
         LOG_ERROR(SYSTEM) << "[PROTO_WAIT] simulation aborted by protocol "
                              "progress watchdog at cycle "
                           << g_protocol_stall_cycle;
-        return 3;
-    }
-    if (p5_memory_probe_failed)
-        return 4;
-    if (p6_memory_probe_failed)
-        return 5;
-    if (p1_flow_terminal_failed)
-        return 5;
-    if (p8_double_buffer_probe_failed)
-        return 6;
-    if (program_io_failed)
-        return 7;
-    return 0;
+    const int functional_exit = [&] {
+        if (g_protocol_stall_detected) return 3;
+        if (p5_memory_probe_failed) return 4;
+        if (p6_memory_probe_failed || p1_flow_terminal_failed) return 5;
+        if (p8_double_buffer_probe_failed) return 6;
+        if (program_io_failed) return 7;
+        return 0;
+    }();
+    const bool failed = functional_exit != 0 || !correct_exit;
+    hwif::Observe(failed ? "failure" : "complete", [&] { return hwif::Json{
+        {"scope", "program"}, {"watchdog", g_protocol_stall_detected},
+        {"p6_probe_failed", p6_memory_probe_failed}, {"functional_exit", functional_exit},
+        {"correct_exit", correct_exit}}; });
+    return functional_exit;
 }

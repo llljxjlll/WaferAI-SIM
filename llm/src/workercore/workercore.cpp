@@ -881,10 +881,10 @@ void WorkerCoreExecutor::commit_p2p_delivery(P2pRxDelivery delivery) {
                        &delivery.handle, write.address, write.size_bytes);
         (void)sram_access->Access(write);
         if (hwif::Enabled())
-            hwif::Observe("visible", {{"tile", cid}, {"fsm", fsm_id},
+            hwif::Observe("visible", [&] { return hwif::Json{{"tile", cid}, {"fsm", fsm_id},
                 {"address", write.address}, {"bytes", write.size_bytes},
                 {"slot", delivery.handle.token}, {"generation", delivery.handle.round},
-                {"process", sc_core::sc_get_current_process_handle().name()}});
+                {"process", sc_core::sc_get_current_process_handle().name()}}; });
         TraceP1FlowP2p("noc_write_return", cid, fsm_id, &flow,
                        &delivery.handle, write.address, write.size_bytes);
         const P2pTimingMetadata timing =
@@ -1228,8 +1228,8 @@ void WorkerCoreExecutor::execute_dte_async(Dte_async_prim *prim) {
             const auto retired_handle = tracked->second;
             p2p_async_handles.erase(tracked);
             if (hwif::Enabled())
-                hwif::Observe("endpoint_release", {{"tile", cid}, {"fsm", retired_handle.fsm_id},
-                     {"slot", retired_handle.token}, {"generation", retired_handle.round}});
+                hwif::Observe("endpoint_release", [&] { return hwif::Json{{"tile", cid}, {"fsm", retired_handle.fsm_id},
+                     {"slot", retired_handle.token}, {"generation", retired_handle.round}}; });
             if (IsP1CommonP2p(cid, retired_handle.fsm_id))
                 TraceP1FlowP2p("endpoint_token_release", cid,
                                retired_handle.fsm_id, nullptr, &retired_handle);
@@ -2303,11 +2303,11 @@ void WorkerCoreExecutor::worker_core_execute() {
                 // then notifies ev_block. The falling edge above is this
                 // same queued primitive's actual unlock.
                 if (hwif::Enabled())
-                    hwif::Observe("last_consume", {{"tile", cid},
+                    hwif::Observe("last_consume", [&] { return hwif::Json{{"tile", cid},
                         {"source", collective->source_address_bytes},
                         {"destination", collective->destination_address_bytes},
                         {"inputs", collective->input_count}, {"stride", collective->input_stride_bytes},
-                        {"bytes", collective->length_bytes}});
+                        {"bytes", collective->length_bytes}}; });
                 if (g_p1_common.Core(cid))
                     P1CommonRecord("local_reduce_unlock")
                         << " core=" << cid << " op=LOCAL_REDUCE"

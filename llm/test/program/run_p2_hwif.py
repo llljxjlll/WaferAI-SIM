@@ -12,6 +12,7 @@ import tempfile
 from types import SimpleNamespace
 
 import run_p1_trace as trace
+import run_p1_flow_program as flow
 
 HERE = Path(__file__).resolve().parent
 ROOT = trace.exe.ROOT
@@ -203,22 +204,32 @@ def live_checks(work, expected_program, run, probe):
                 ("failure", "positive live execution")) if not any(row["edge"] == edge for row in rows)}}
 
 
+def bound_plan(args, schema, case, attempt):
+    plan = json.loads(trace.exe.bound(args.plan, args.plan_sha256))
+    approval = READ(Path(os.environ["WAFERCTL_APPROVAL_RECORD"]))
+    CHECK(plan["schema"] == schema and
+          (plan["role"], plan["case"], plan["attempt"]) == (args.role, case, attempt) and
+          plan["card_sha256"] == approval["task_card_sha256"] and plan["run"] == approval["run_id"],
+          "plan_identity", args.plan)
+    trace.exe.bound(Path(approval["task_card_path"]), plan["card_sha256"])
+    CHECK(ROOT == Path(approval["roles"][args.role]) == Path(os.environ["WAFERCTL_SOURCE_ROOT"])
+          and subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD", "HEAD^{tree}"],
+                                      text=True).split() == [plan["candidate"], plan["tree"]],
+          "candidate", ROOT)
+    return plan, approval
+
+
 def live(args):
     work = Path.cwd()
     receipt = {"schema": "p2-hwif-live-v1", "result": "failed", "cwd": str(work),
                "managed_run": os.environ["WAFERCTL_RUN_DIR"]}
     try:
-        plan = json.loads(trace.exe.bound(args.plan, args.plan_sha256))
-        approval = READ(Path(os.environ["WAFERCTL_APPROVAL_RECORD"]))
-        CHECK(plan["schema"] == "p2-hwif-live-plan-v1" and
-              (plan["role"], plan["case"], plan["attempt"]) == (args.role, args.case, args.attempt) and
-              plan["card_sha256"] == approval["task_card_sha256"] and plan["run"] == approval["run_id"],
-              "plan_identity", args.plan)
-        trace.exe.bound(Path(approval["task_card_path"]), plan["card_sha256"])
-        CHECK(ROOT == Path(approval["roles"][args.role]) == Path(os.environ["WAFERCTL_SOURCE_ROOT"])
-              and subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD", "HEAD^{tree}"],
-                                          text=True).split() == [plan["candidate"], plan["tree"]],
-              "candidate", ROOT)
+        plan, approval = bound_plan(args, "p2-hwif-live-plan-v1", args.case, args.attempt)
+        CHECK(bool(args.inject_postcheck_fault) == (args.case == "hwif-postcheck-fault"),
+              "postcheck_vector", args.case)
+        if args.inject_postcheck_fault:
+            CHECK(approval.get("task") == "P2-HWIF-001" and approval.get("revision") == 3
+                  and plan["profile"] == "tx8" and args.attempt == 1, "postcheck_approval", args.plan)
         profile = plan["profile"]
         config_name = {"tx8": "tx8_reference", "wafer": "wafer_research"}[profile]
         expected = {**trace.FIXED,
@@ -252,9 +263,17 @@ def live(args):
         actual = trace.exe.digest((work / "program.npup").read_bytes())
         trace.exe.verify_run(SimpleNamespace(case="common", profile=profile), work, receipt,
                              log, receipt["npusim"]["exit"], probe, program, actual, False)
+        receipt["p6_result"] = receipt.pop("result")
+        receipt["result"] = "failed"
+        if args.inject_postcheck_fault == "raw-missing":
+            raw_path = work / "hwif.jsonl"
+            retained = work / "hwif.jsonl.injected-original"
+            CHECK(raw_path.is_file() and not retained.exists(), "postcheck_injection_input", raw_path)
+            raw_path.rename(retained)
+            receipt["postcheck_injection"] = {"source": str(raw_path), "retained": REF(retained)}
         raw = ("npusim.log", "events.json", "hwif.jsonl", "hwif.jsonl.effective.json",
                "hwif.jsonl.repeated.json")
-        missing = [name for name in raw if not (work / name).is_file()]
+        missing = [str(work / name) for name in raw if not (work / name).is_file()]
         CHECK(not missing, "raw_missing", missing)
         if (work / "Cchip_1.vcd").is_file():
             raw += ("Cchip_1.vcd",)
@@ -262,11 +281,204 @@ def live(args):
         WRITE(work / "hwif-recomputed.json", live_checks(work, program, run, probe))
         receipt.update(result="passed", outputs={name: REF(work / name) for name in raw})
     except (OSError, RuntimeError, ValueError, KeyError, TypeError) as error:
+        receipt["result"] = "failed"
         receipt["failure"] = str(error)
     finally:
         WRITE(work / "p2-hwif-receipt.json", receipt)
     print(receipt["result"], receipt.get("failure", ""), flush=True)
     return 0 if receipt["result"] == "passed" else 1
+
+
+def one(rows, **fields):
+    found = [row for row in rows if all(row.get(key) == value for key, value in fields.items())]
+    CHECK(len(found) == 1, "edge_count", [fields, len(found)])
+    return found[0]
+
+
+def check_bank_fault(rows, lost, table):
+    # Reconcile actual release state against all observed acquisitions, even
+    # when another waiter is granted immediately by ReleaseBeat.
+    active_banks = {}
+    ports = {}
+    for row in rows:
+        edge = row["edge"]
+        if edge == ("grant_notified" if lost["edge"] == "grant" else "grant"):
+            identity = {key: row[key] for key in ("tile", "waiter", "owner")}
+            start = one(rows, edge="service_begin", **identity)
+            owner, port = start["owner"], start["path"][0]
+            CHECK(owner not in active_banks, "bank_double_grant", row)
+            active_banks[owner] = row["waiter"]
+            ports[port] = ports.get(port, 0) + 1
+            limit = table["resources"][port]["count"]["final"]
+            CHECK(0 < ports[port] <= limit, "port_oversubscribed", row)
+            if edge == "grant_notified":
+                CHECK(row["bank_busy"] and row["port"] == port and row["port_users"] == ports[port],
+                      "grant_notify_state", row)
+        elif edge == "beat_freed":
+            owner, port = row["owner"], row["port"]
+            CHECK(active_banks.pop(owner) == row["waiter"] and not row["bank_busy"],
+                  "bank_release_state", row)
+            ports[port] -= 1
+            CHECK(row["port_users"] == ports[port] >= 0, "port_release_state", row)
+    CHECK(not active_banks and not any(ports.values()), "bank_port_drain", ports)
+    key = {name: lost[name] for name in ("tile", "waiter", "owner")}
+    start = one(rows, edge="service_begin", **key)
+    freed = one(rows, edge="beat_freed", **key)
+    ended = one(rows, edge="service_end", **key) if lost["edge"] == "grant" else lost
+    release = one(rows, edge="beat_release", **key)
+    response = one(rows, edge="response", parent=start["parent"])
+    one(rows, edge="release", parent=start["parent"], residual_refs=0)
+    tile = table["tile"][f'tile/{start["tile"]}']["spm"]
+    overhead = tile[f'{start["direction"]}_base_latency_cycles']["final"] if start["fragment"] == 0 else 0
+    clock = table["clocks"]["systemc"]
+    interval = Fraction((ended["tick"] - start["tick"]) * clock["numerator"], clock["denominator"])
+    CHECK(interval == 2 * (1 + overhead) and
+          start["seq"] < ended["seq"] < freed["seq"] < release["seq"] < response["seq"],
+          "service_and_release", key)
+    if lost["edge"] == "grant":
+        notify = one(rows, edge="grant_notified", **key)
+        CHECK(lost["seq"] < notify["seq"] < start["seq"], "grant_notify_order", key)
+    reused = [row for row in rows if row["edge"] == "service_begin" and
+              row["owner"] == start["owner"] and row["seq"] > freed["seq"]]
+    CHECK(reused, "bank_reuse", key)
+    return {"first_use": start, "freed": freed, "reused": reused[0], "final_port_users": ports}
+
+
+def check_visible_fault(work, rows, lost, probe, table):
+    tile, fsm = lost["tile"], lost["fsm"]
+    peer = 1 - tile
+    source = one(probe["initializations"], core=peer, region="double_b")
+    payload = list(base64.b64decode(source["bytes_base64"]))
+    keys = {"tile": tile, "address": lost["address"], "bytes": len(payload), "payload": payload}
+    write = one(rows, edge="write", initiator="noc_rx", **keys)
+    returned = one(rows, edge="response", parent=write["parent"])
+    consumed = one(rows, edge="read", initiator="compute", **keys)
+    CHECK(write["seq"] < returned["seq"] < lost["seq"] < consumed["seq"] and
+          write["process"] == lost["process"], "write_visibility_consume", lost)
+    events = READ(work / "events.json")["traceEvents"]
+    acks = [row for row in events if row.get("name") == "P2P_completion_ack" and
+            row["args"]["fsm_id"] == fsm]
+    sent = one(acks, cat=f"Core {tile:03d}")
+    received = one(acks, cat=f"Core {peer:03d}")
+    scale = table["clocks"]["systemc"]
+
+    def micros(row):
+        return Fraction(row["tick"] * scale["numerator"], 1000 * scale["denominator"])
+
+    CHECK(sent["args"]["bytes"] == len(payload) and received["args"]["bytes"] == 0 and
+          micros(lost) == Fraction(str(sent["ts"])) <= Fraction(str(received["ts"])) <= micros(consumed),
+          "completion_ack_order", acks)
+    return {"write": write, "consumer_read": consumed, "ack_send": sent, "ack_receive": received}
+
+
+def check_sink_child(work, child, status, log, binary):
+    edge = child["edge"]
+    CHECK(status == child["expected_functional_exit"], "functional_exit", [edge, status])
+    prefix = "[HWIF TEST SINK FAILED] "
+    faults = [json.loads(line[len(prefix):]) for line in log.splitlines() if line.startswith(prefix)]
+    CHECK(len(faults) == 1 and faults[0]["edge"] == edge and
+          "[HWIF OBSERVATION FAILED]" not in log, "sink_injection", [edge, faults])
+    lost, = faults
+    rows = [json.loads(line) for line in (work / "hwif.jsonl").read_text().splitlines()]
+    CHECK([row["seq"] for row in rows] == [seq for seq in range(1, len(rows) + 2) if seq != lost["seq"]]
+          and {row["run_id"] for row in rows} == {lost["run_id"]}, "dropped_sink_row", lost)
+    program = REF(work / "program.npup")
+    one(rows, edge="program_bound", program_sha256=program["sha256"])
+    one(rows, edge="submit", scope="program")
+    one(rows, edge="accept", scope="program")
+    table = READ(work / "hwif.jsonl.effective.json")
+    result = {"fault": lost, "observation_result": "sink_write_failed",
+              "functional_exit": status, "binary": binary, "program": program}
+    if edge in ("lease_release", "failure"):
+        descriptor = READ(work / "observation.json")
+        ledger = [flow.parse_edge(line) for line in log.splitlines() if line.startswith("[P1_FLOW] ")]
+        original_errors = [line for line in log.splitlines() if "[PROTO_WAIT]" in line]
+        flow_receipt = {"attempt": descriptor["attempt"], "inputs": {"program.npup": program},
+                        "npusim_markers": ["[PROTO_WAIT]"] if original_errors else []}
+        flow.verify(descriptor["case"], status, ledger, READ(work / "expected-output.json"), flow_receipt)
+        result["flow"] = flow_receipt
+        if edge == "failure":
+            terminal = flow_receipt["blocker"]["terminal"]
+            CHECK((terminal["watchdog_cycle"], terminal["last_progress_cycle"]) == (20365, 364)
+                  and lost["scope"] == "program" and lost["watchdog"] and lost["functional_exit"] == 3
+                  and log.index("[PROTO_WAIT]") < log.index(prefix), "original_watchdog", terminal)
+            result["first_functional_error"] = original_errors[0]
+            return result
+        notify = one(rows, edge="lease_notified", **{key: lost[key] for key in ("tile", "lease", "address", "bytes")})
+        first, second = flow_receipt["transaction_chain"]
+        CHECK(not notify["in_active"] and notify["in_leases"] == 0 and
+              lost["seq"] < notify["seq"] and lost["tick"] == notify["tick"] ==
+              first["reader_retire"]["tick"] and lost["lease"] == first["reader_retire"]["lease"] and
+              notify["tick"] <= second["write_return"]["tick"] < second["first_and_last_sram_read"]["tick"],
+              "lease_wakeup", [lost, notify])
+        result["lease_notify"] = notify
+    else:
+        probe = READ(work / "probe-p6.json")
+        for filename, key in (("input.json", "initializations"), ("expected-output.json", "verifications")):
+            CHECK(trace.exe.encode(probe[key]) == (work / filename).read_bytes(), "probe_oracle", filename)
+        p6 = {}
+        trace.exe.verify_run(SimpleNamespace(case="common", profile="tx8"), work, p6,
+                             log, status, probe, program["sha256"], program["sha256"], False)
+        result["p6"] = p6
+        result["functional_witness"] = (check_visible_fault(work, rows, lost, probe, table)
+                                        if edge == "visible" else check_bank_fault(rows, lost, table))
+    one(rows, edge="complete", scope="program", functional_exit=0, correct_exit=True)
+    one(rows, edge="drain", scope="protocol", endpoint=0, timing=0, dte_tokens=0, event_pending=0)
+    one(rows, edge="drain", scope="router", residual=0, data_balanced=True, ctrl_balanced=True)
+    one(rows, edge="drain", scope="link", residual=0)
+    return result
+
+
+def fault_sink(args):
+    work = Path.cwd()
+    report = {"result": "failed", "children": [], "managed_run": os.environ["WAFERCTL_RUN_DIR"]}
+    try:
+        plan, approval = bound_plan(args, "p2-hwif-sink-plan-v1", "hwif-sink-fault", 1)
+        CHECK(approval.get("task") == "P2-HWIF-001" and approval.get("revision") == 3,
+              "sink_approval", args.plan)
+        template_path = Path(approval["task_card_path"]).with_name("FAULT-PLAN-TEMPLATE.json")
+        template = json.loads(trace.exe.bound(template_path, approval["frozen"][template_path.name]))
+        children = template["faults"][args.role]
+        binary = REF(Path(os.environ["WAFERCTL_NPUSIM"]))
+        CHECK(binary == plan["tools"]["npusim"] and {item["edge"] for item in children} ==
+              plan["inputs"].keys(), "fault_binding", args.plan)
+        for child in children:
+            edge = child["edge"]
+            cwd = Path(child["cwd"].replace("@managed_work@", str(work)))
+            argv = [arg.replace("@managed_work@", str(work)) for arg in child["argv"]]
+            CHECK(cwd.parent == work and argv[0] == binary["path"], "sink_child_location", cwd)
+            cwd.mkdir()
+            bound = plan["inputs"][edge]
+            CHECK(bound.keys() == {("program.npup" if name == "program" else name) for name in child["inputs"]},
+                  "sink_child_inputs", edge)
+            for name, original in child["inputs"].items():
+                data = trace.exe.bound(Path(original["path"]), original["sha256"])
+                name = "program.npup" if name == "program" else name
+                if name == "hardware.json" and child["hardware_derivation"]["mode"] == "add_only_hwif_object":
+                    source = child["hardware_derivation"]["source"]
+                    config = json.loads(data)
+                    CHECK("hwif" not in config, "existing_hwif_object", edge)
+                    config["hwif"] = json.loads(trace.exe.bound(Path(source["path"]), source["sha256"]))["hwif"]
+                    data = trace.exe.encode(config)
+                CHECK(bound[name]["sha256"] == trace.exe.digest(data) and bound[name]["bytes"] == len(data),
+                      "sink_child_input_digest", name)
+                with (cwd / name).open("xb") as output:
+                    output.write(data)
+            launch = {"argv": argv, "cwd": str(cwd), "inputs": {name: REF(cwd / name) for name in bound}}
+            WRITE(cwd / "simulator-launch.json", launch)
+            with (cwd / "npusim.log").open("xb") as output:
+                status = subprocess.run(argv, cwd=cwd, stdout=output, stderr=subprocess.STDOUT).returncode
+            WRITE(cwd / "simulator-exit.json", {"exit": status})
+            result = check_sink_child(cwd, child, status, (cwd / "npusim.log").read_text(errors="replace"), binary)
+            WRITE(cwd / "validated.json", result)
+            report["children"].append({"edge": edge, "exit": status, "witness": REF(cwd / "validated.json")})
+        report["result"] = "passed"
+    except (OSError, RuntimeError, ValueError, KeyError, TypeError) as error:
+        report["failure"] = str(error)
+    finally:
+        WRITE(work / "fault-sink-receipt.json", report)
+    print(report["result"], report.get("failure", ""), flush=True)
+    return 0 if report["result"] == "passed" else 1
 
 
 def main():
@@ -280,9 +492,16 @@ def main():
     replay.add_argument("--attempt", type=int, required=True)
     replay.add_argument("--plan", type=Path, required=True)
     replay.add_argument("--plan-sha256", required=True)
+    replay.add_argument("--inject-postcheck-fault", choices=("raw-missing",))
+    sink = commands.add_parser("fault-sink")
+    sink.add_argument("--role", required=True)
+    sink.add_argument("--plan", type=Path, required=True)
+    sink.add_argument("--plan-sha256", required=True)
     args = parser.parse_args()
     if args.mode == "live":
         return live(args)
+    if args.mode == "fault-sink":
+        return fault_sink(args)
     # CTest preserves the exact output directory path in its log.
     output = Path(tempfile.mkdtemp(prefix="p2-hwif-contract-", dir=Path.cwd()))
     print(f"HWIF contract evidence {output}", flush=True)

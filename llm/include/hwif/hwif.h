@@ -4,6 +4,7 @@
 
 #include <nlohmann/json.hpp>
 #include <cstdint>
+#include <exception>
 #include <functional>
 #include <string>
 #include <vector>
@@ -56,12 +57,30 @@ Diagnostic Inject(const Json &effective, const Command &command,
 
 Json Expand(const Json &hardware);
 void Configure(const Json &hardware);
-void Begin(const std::string &path, const std::string &run_id);
+void Begin(const std::string &path, const std::string &run_id,
+           const std::string &test_sink_edge);
 void BindProgram(const std::string &digest);
 void RequireTile(uint64_t tile);
 void WriteEffective();
-bool Enabled();
-void Observe(const char *edge, Json fields = Json::object());
+bool Enabled() noexcept;
+bool TestEdge(const char *edge) noexcept;
+bool SinkAvailable() noexcept;
+void WriteEvent(const char *edge, Json fields);
+void RecordObservationError(const char *edge, const char *reason) noexcept;
+
+// Build fields inside the same boundary as serialization and the sink.
+template <typename Fields>
+void Observe(const char *edge, Fields fields) noexcept {
+    if (!SinkAvailable())
+        return;
+    try {
+        WriteEvent(edge, fields());
+    } catch (const std::exception &error) {
+        RecordObservationError(edge, error.what());
+    } catch (...) {
+        RecordObservationError(edge, "unknown observation exception");
+    }
+}
 std::string PortKey(int tile, sram::Initiator initiator,
                     sram::Command command);
 std::string BankKey(int tile, uint64_t bank);
