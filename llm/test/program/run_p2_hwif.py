@@ -228,7 +228,7 @@ def live(args):
         CHECK(bool(args.inject_postcheck_fault) == (args.case == "hwif-postcheck-fault"),
               "postcheck_vector", args.case)
         if args.inject_postcheck_fault:
-            CHECK(approval.get("task") == "P2-HWIF-001" and approval.get("revision") == 3
+            CHECK(approval.get("task") == "P2-HWIF-001" and approval.get("revision") in (3, 4)
                   and plan["profile"] == "tx8" and args.attempt == 1, "postcheck_approval", args.plan)
         profile = plan["profile"]
         config_name = {"tx8": "tx8_reference", "wafer": "wafer_research"}[profile]
@@ -344,34 +344,155 @@ def check_bank_fault(rows, lost, table):
     return {"first_use": start, "freed": freed, "reused": reused[0], "final_port_users": ports}
 
 
-def check_visible_fault(work, rows, lost, probe, table):
-    tile, fsm = lost["tile"], lost["fsm"]
+VISIBLE_KEYS = ("fsm", "tile", "generation", "slot", "address", "bytes")
+
+
+def load_healthy_reference(plan, binary):
+    reference = plan["healthy_reference"]
+    managed = Path(reference["managed_run"])
+    work = managed / "work"
+    run = f'{plan["run"]}/{plan["role"]}/hwif-live-tx8/1'
+    CHECK(managed != Path(os.environ["WAFERCTL_RUN_DIR"]), "healthy_managed_run", managed)
+    paths = {"manifest": managed / "manifest.json",
+             "supervisor": managed / "tmp/target-exit-status.json",
+             "receipt": work / "p2-hwif-receipt.json",
+             "launch": work / "simulator-launch.json",
+             "case_evidence": Path(reference["case_evidence"]["path"])}
+    for name, path in paths.items():
+        CHECK(reference[name] == REF(path), "healthy_original_digest", path)
+    receipt = READ(paths["receipt"])
+    manifest = READ(paths["manifest"])
+    supervisor = READ(paths["supervisor"])
+    launch = READ(paths["launch"])
+    evidence = READ(paths["case_evidence"])
+    CHECK(evidence["case"] == "hwif-live-tx8" and evidence["verdict"] == "passed" and
+          evidence["outer_exit"] == evidence["managed_exit"] == evidence["simulator_exits"]["npusim"] == 0 and
+          (evidence["candidate"], evidence["tree"], evidence["managed_run"]) ==
+          (plan["candidate"], plan["tree"], str(managed)), "healthy_case_verdict", evidence)
+    CHECK(receipt["result"] == receipt["p6_result"] == "passed" and
+          receipt["npusim"]["exit"] == manifest["result"]["exit_code"] == supervisor["exit_status"] == 0 and
+          not (supervisor["signaled"] or supervisor["timed_out"] or manifest["worktree"]["dirty"]) and
+          receipt["candidate"] == manifest["worktree"]["head"] == plan["candidate"] and
+          receipt["tree"] == plan["tree"] and manifest["worktree"]["top"] == str(ROOT) and
+          receipt["binary"] == launch["binary"] == binary and
+          receipt["managed_run"] == str(managed) and manifest["run_id"] == managed.name and
+          receipt["cwd"] == supervisor["cwd"] == str(work) and
+          receipt["run_id"] == launch["run_id"] == run and
+          receipt["inputs"] == launch["inputs"] and
+          launch["npusim"] == {key: receipt["npusim"][key] for key in ("argv", "cwd")},
+          "healthy_execution_identity", managed)
+    CHECK(receipt["inputs"].keys() == trace.FIXED.keys() | {"hardware.json"} and
+          receipt["outputs"].keys() >= {"hwif.jsonl", "hwif.jsonl.effective.json",
+                                        "hwif.jsonl.repeated.json", "events.json", "npusim.log"},
+          "healthy_original_set", managed)
+    for kind in ("inputs", "outputs"):
+        CHECK(reference[kind] == receipt[kind], "healthy_original_binding", kind)
+        for name, expected in reference[kind].items():
+            CHECK(REF(work / name) == expected, "healthy_original_digest", name)
+    rows = [json.loads(line) for line in (work / "hwif.jsonl").read_text().splitlines()]
+    CHECK([(row["seq"], row["run_id"]) for row in rows] ==
+          [(seq, run) for seq in range(1, len(rows) + 1)] and
+          "[HWIF TEST SINK FAILED]" not in (work / "npusim.log").read_text(),
+          "healthy_raw_identity", managed)
+    return work, receipt, rows
+
+
+def visible_ack_chain(work, rows, visible, probe, table):
+    tile, fsm = visible["tile"], visible["fsm"]
+    CHECK(tile in (0, 1), "visible_destination", visible)
     peer = 1 - tile
     source = one(probe["initializations"], core=peer, region="double_b")
-    payload = list(base64.b64decode(source["bytes_base64"]))
-    keys = {"tile": tile, "address": lost["address"], "bytes": len(payload), "payload": payload}
+    destination = one(probe["initializations"], core=tile, region="comm")
+    data = base64.b64decode(source["bytes_base64"])
+    size = len(data)
+    payload = list(data)
+    address = trace.COMM[peer]
+    checksum = flow.crc32c(data)
+    CHECK(visible["generation"] > 0 and
+          (fsm, visible["slot"], visible["address"], visible["bytes"]) ==
+          (trace.FSM[peer], trace.RECV[tile], address, size) and
+          checksum == source["checksum"] and data ==
+          base64.b64decode(destination["expected_after_bytes_base64"])[peer * size:(peer + 1) * size],
+          "visible_transaction", visible)
+    source_read = one(rows, edge="read", tile=peer, initiator="dte",
+                      address=trace.SOURCE[peer], bytes=size)
+    keys = {"tile": tile, "address": address, "bytes": size}
     write = one(rows, edge="write", initiator="noc_rx", **keys)
-    returned = one(rows, edge="response", parent=write["parent"])
+    returned = one(rows, edge="response", parent=write["parent"], **keys)
     consumed = one(rows, edge="read", initiator="compute", **keys)
-    CHECK(write["seq"] < returned["seq"] < lost["seq"] < consumed["seq"] and
-          write["process"] == lost["process"], "write_visibility_consume", lost)
-    events = READ(work / "events.json")["traceEvents"]
-    acks = [row for row in events if row.get("name") == "P2P_completion_ack" and
-            row["args"]["fsm_id"] == fsm]
-    sent = one(acks, cat=f"Core {tile:03d}")
-    received = one(acks, cat=f"Core {peer:03d}")
-    scale = table["clocks"]["systemc"]
+    submitted = one(rows, edge="submit", parent=consumed["parent"], **keys)
+    last = one(rows, edge="last_consume", tile=tile)
+    drain = one(rows, edge="drain", scope="tile", tile=tile, sram_outstanding=0,
+                endpoint=0, dte_tokens=0, event_pending=0)
+    stages = (source_read, write, returned, visible, submitted, consumed, last, drain)
+    seq = [row["seq"] for row in stages]
+    CHECK(seq == sorted(set(seq)) and write["process"] == returned["process"] == visible["process"] and
+          consumed["process"] == submitted["process"] and consumed["process"].endswith(".task_logic") and
+          all(row["payload"] == payload and row["mask"] == [1] * size
+              for row in (source_read, write, consumed)) and returned["payload"] == payload,
+          "write_visibility_consume", stages)
 
-    def micros(row):
-        return Fraction(row["tick"] * scale["numerator"], 1000 * scale["denominator"])
+    # Chrome trace uses microseconds (Event_engine.cpp); preserve its decimal
+    # timestamps and convert both sources to rational nanoseconds.
+    events = json.loads((work / "events.json").read_bytes(), parse_float=str)["traceEvents"]
+    flow_events = [row for row in events if row.get("args", {}).get("fsm_id") == fsm]
+    acks = [row for row in flow_events if row.get("name") == "P2P_completion_ack"]
+    sent = one(acks, cat=f"Core {tile:03d}", ph="i")
+    received = one(acks, cat=f"Core {peer:03d}", ph="i")
+    local = one(flow_events, name="P2P_rx_local_complete", cat=sent["cat"], ph="i")
 
-    CHECK(sent["args"]["bytes"] == len(payload) and received["args"]["bytes"] == 0 and
-          micros(lost) == Fraction(str(sent["ts"])) <= Fraction(str(received["ts"])) <= micros(consumed),
-          "completion_ack_order", acks)
-    return {"write": write, "consumer_read": consumed, "ack_send": sent, "ack_receive": received}
+    def ns(row):
+        scale = table["clocks"][row["domain"]]
+        CHECK(scale["unit"] == "ns" and scale["numerator"] > 0 and scale["denominator"] > 0,
+              "invalid_timebase", scale)
+        return Fraction(row["tick"] * scale["numerator"], scale["denominator"])
+
+    def trace_ns(row):
+        return 1000 * Fraction(row["ts"])
+
+    times = (ns(visible), trace_ns(sent), trace_ns(received), ns(consumed))
+    CHECK(len(acks) == 2 and sent["args"]["bytes"] == size and sent["args"]["checksum"] == checksum and
+          received["args"]["bytes"] == received["args"]["checksum"] == 0 and
+          local["args"]["bytes"] == size and local["args"]["checksum"] == checksum and
+          flow_events.index(local) < flow_events.index(sent) < flow_events.index(received) and
+          ns(source_read) <= ns(write) <= ns(returned) <= times[0] <= trace_ns(local) <= times[1] <
+          times[2] <= ns(submitted) <= times[3] <= ns(last) <= ns(drain),
+          "completion_ack_order", [local, *acks])
+    return {"write": write, "visible": visible, "consumer_read": consumed, "ack_send": sent,
+            "ack_receive": received, "local_complete": local, "checksum": checksum,
+            "times_ns": [str(time) for time in times],
+            "adjacent_ns": [str(right - left) for left, right in zip(times, times[1:])]}
 
 
-def check_sink_child(work, child, status, log, binary):
+def check_visible_fault(work, rows, lost, probe, table, healthy):
+    baseline, receipt, original_rows = healthy
+    for name, expected in receipt["inputs"].items():
+        CHECK((work / name).read_bytes() == (baseline / name).read_bytes(),
+              "visible_input_bytes", expected)
+    effective = "hwif.jsonl.effective.json"
+    CHECK((work / effective).read_bytes() == (baseline / effective).read_bytes(),
+          "visible_effective_resources", work)
+    original_argv = receipt["npusim"]["argv"]
+    fault_argv = READ(work / "simulator-launch.json")["argv"]
+    relocated = [str(work / Path(arg).name) if Path(arg).parent == baseline else arg for arg in original_argv]
+    relocated[relocated.index("--p2-hwif-run") + 1] = lost["run_id"]
+    CHECK(fault_argv == relocated + ["--p2-hwif-test-sink-edge", "visible"], "visible_fault_only", fault_argv)
+    original_visible = one(original_rows, edge="visible", fsm=lost["fsm"])
+    CHECK(all(original_visible[key] == lost[key] for key in VISIBLE_KEYS),
+          "visible_reference_transaction", original_visible)
+    observed = sorted([*rows, lost], key=lambda row: row["seq"])
+    ticks = [(row["tick"], row["delta"]) for row in observed]
+    CHECK(ticks == sorted(ticks), "visible_fault_raw_order", lost)
+    CHECK(not any(row["edge"] == "visible" and row["fsm"] == lost["fsm"] for row in rows),
+          "visible_drop_unique", lost)
+    normal = visible_ack_chain(baseline, original_rows, original_visible, probe, READ(baseline / effective))
+    injected = visible_ack_chain(work, rows, lost, probe, table)
+    CHECK(normal["adjacent_ns"] == injected["adjacent_ns"], "completion_ack_adjacent_deltas",
+          {"healthy": normal["adjacent_ns"], "injected": injected["adjacent_ns"]})
+    return {"healthy": normal, "injected": injected}
+
+
+def check_sink_child(work, child, status, log, binary, healthy=None):
     edge = child["edge"]
     CHECK(status == child["expected_functional_exit"], "functional_exit", [edge, status])
     prefix = "[HWIF TEST SINK FAILED] "
@@ -420,7 +541,7 @@ def check_sink_child(work, child, status, log, binary):
         trace.exe.verify_run(SimpleNamespace(case="common", profile="tx8"), work, p6,
                              log, status, probe, program["sha256"], program["sha256"], False)
         result["p6"] = p6
-        result["functional_witness"] = (check_visible_fault(work, rows, lost, probe, table)
+        result["functional_witness"] = (check_visible_fault(work, rows, lost, probe, table, healthy)
                                         if edge == "visible" else check_bank_fault(rows, lost, table))
     one(rows, edge="complete", scope="program", functional_exit=0, correct_exit=True)
     one(rows, edge="drain", scope="protocol", endpoint=0, timing=0, dte_tokens=0, event_pending=0)
@@ -434,7 +555,7 @@ def fault_sink(args):
     report = {"result": "failed", "children": [], "managed_run": os.environ["WAFERCTL_RUN_DIR"]}
     try:
         plan, approval = bound_plan(args, "p2-hwif-sink-plan-v1", "hwif-sink-fault", 1)
-        CHECK(approval.get("task") == "P2-HWIF-001" and approval.get("revision") == 3,
+        CHECK(approval.get("task") == "P2-HWIF-001" and approval.get("revision") == 4,
               "sink_approval", args.plan)
         template_path = Path(approval["task_card_path"]).with_name("FAULT-PLAN-TEMPLATE.json")
         template = json.loads(trace.exe.bound(template_path, approval["frozen"][template_path.name]))
@@ -442,6 +563,8 @@ def fault_sink(args):
         binary = REF(Path(os.environ["WAFERCTL_NPUSIM"]))
         CHECK(binary == plan["tools"]["npusim"] and {item["edge"] for item in children} ==
               plan["inputs"].keys(), "fault_binding", args.plan)
+        healthy = load_healthy_reference(plan, binary)
+        report["healthy_reference"] = plan["healthy_reference"]
         for child in children:
             edge = child["edge"]
             cwd = Path(child["cwd"].replace("@managed_work@", str(work)))
@@ -469,7 +592,8 @@ def fault_sink(args):
             with (cwd / "npusim.log").open("xb") as output:
                 status = subprocess.run(argv, cwd=cwd, stdout=output, stderr=subprocess.STDOUT).returncode
             WRITE(cwd / "simulator-exit.json", {"exit": status})
-            result = check_sink_child(cwd, child, status, (cwd / "npusim.log").read_text(errors="replace"), binary)
+            result = check_sink_child(cwd, child, status,
+                                      (cwd / "npusim.log").read_text(errors="replace"), binary, healthy)
             WRITE(cwd / "validated.json", result)
             report["children"].append({"edge": edge, "exit": status, "witness": REF(cwd / "validated.json")})
         report["result"] = "passed"
