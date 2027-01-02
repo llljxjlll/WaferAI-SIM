@@ -1,3 +1,4 @@
+#include "hwif/hwif.h"
 #include <cmath>
 #include <map>
 #include <regex>
@@ -319,6 +320,7 @@ void ParseHardwareConfig(json j) {
     ValidateMemAttach();
     ValidateAddressPolicy();
     ValidateHbmMemSpecConsistency();
+    hwif::Configure(j);
 }
 
 void ParseSimulationConfig(json j) {

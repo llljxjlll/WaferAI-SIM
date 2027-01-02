@@ -1,3 +1,4 @@
+#include "hwif/hwif.h"
 #include "monitor/monitor.h"
 #pragma push_macro("DUMMY")
 #undef DUMMY
@@ -601,6 +602,8 @@ void Monitor::start_simu() {
     if (startup_ready_event_ != nullptr)
         wait(*startup_ready_event_);
     start_o.write(true);
+    if (hwif::Enabled())
+        hwif::Observe("accept", [&] { return hwif::Json{{"scope", "program"}}; });
     wait(preparations_done_i.posedge_event());
     // 开始发送数据
     // memInterface->clear_write_buffer();
